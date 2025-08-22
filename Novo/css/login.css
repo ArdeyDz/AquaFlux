@@ -1,0 +1,191 @@
+/* Reset básico para todos os elementos da página */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Tamanho da imagem da logo */
+.FotoLogo {
+  width: 20%;
+}
+
+/* Corpo da página com fundo em degradê e centralização vertical e horizontal do conteúdo */
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #209cb4 0%, #353994 100%);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Container do formulário (ex: login, cadastro) */
+.container {
+  background: white;
+  padding: 40px;
+  border-radius: 15px;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+  width: 100%;
+  max-width: 400px;
+  animation: slideUp 0.6s ease-out;
+}
+
+/* Animação suave ao aparecer: sobe com fade */
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Centraliza e estiliza o título e subtítulo da página */
+.logo {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.logo h1 {
+  color: #26a7e1;
+  font-size: 2.8em;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.logo h2 {
+  color: #666;
+  font-size: 1.3em;
+  font-weight: normal;
+}
+
+/* Espaçamento entre os campos do formulário */
+.form-group {
+  margin-bottom: 20px;
+}
+
+/* Estilo dos campos de entrada (input) */
+input {
+  width: 100%;
+  padding: 15px;
+  border: 2px solid #e1e5e9;
+  border-radius: 8px;
+  font-size: 16px;
+  transition: border-color 0.3s ease;
+}
+
+/* Efeito ao focar no campo de input */
+input:focus {
+  outline: none;
+  border-color: #353994;
+}
+
+/* Botão de "sair", menor e simples */
+.sair {
+  width: 20%;
+  padding: 7px;
+  background: linear-gradient(135deg,#209cb4 0%, #353994 100%);
+  color: white;
+  border: none;
+  border-radius: 5px;
+}
+
+/* Botão principal com gradiente, branco e cantos arredondados */
+.btn-primary {
+  width: 100%;
+  padding: 15px;
+  background: linear-gradient(135deg,#209cb4 0%, #353994 100%);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+/* Efeito ao passar o mouse sobre o botão */
+.btn-primary:hover {
+  transform: translateY(-2px);
+}
+
+/* Quando o botão estiver desativado */
+.btn-primary:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Links de acesso (ex: criar conta, login, etc.) */
+.links {
+  text-align: center;
+  margin-top: 20px;
+}
+
+.links a {
+  color: #353994;
+  text-decoration: none;
+  font-weight: 500;
+  margin: 0 10px;
+  display: inline-block;
+  margin-top: 10px;
+}
+
+.links a:hover {
+  text-decoration: underline;
+}
+
+/* Mensagens de erro ou sucesso (ex: login incorreto) */
+.message {
+  padding: 10px;
+  margin: 15px 0;
+  border-radius: 5px;
+  text-align: center;
+  font-weight: 500;
+}
+
+/* Estilo para mensagem de erro */
+.message.error {
+  background: #ffe6e6;
+  color: #d63384;
+  border: 1px solid #f5c6cb;
+}
+
+/* Estilo para mensagem de sucesso */
+.message.success {
+  background: #d1e7dd;
+  color: #0f5132;
+  border: 1px solid #badbcc;
+}
+
+/* Ícone de carregamento animado (loading) */
+.loading {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 3px solid #f3f3f3;
+  border-top: 3px solid #353994;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-right: 10px;
+}
+
+/* Animação de rotação para o loading */
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Link de "Esqueci a senha" */
+.forgot-password {
+  text-align: center;
+  margin-top: 15px;
+}
+
+.forgot-password a {
+  color: #999;
+  font-size: 14px;
+}

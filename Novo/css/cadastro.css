@@ -1,0 +1,203 @@
+/* Reset básico para remover margens e paddings padrão dos navegadores */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Estilização da imagem da logo */
+.FotoLogo {
+  width: 20%;
+}
+
+/* Estilo geral do corpo da página */
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #209cb4 0%,  #353994 100%);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Botão de sair (aparentemente localizado em algum canto da página) */
+.sair {
+  width: 20%;
+  padding: 7px;
+  background: linear-gradient(135deg,#209cb4 0%,  #353994 100%);
+  color: white;
+  border: none;
+  border-radius: 5px;
+}
+
+/* Container principal que envolve todo o conteúdo do formulário */
+.container {
+  background: white;
+  padding: 40px;
+  border-radius: 15px;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+  width: 100%;
+  max-width: 450px;
+  animation: slideUp 0.6s ease-out;
+}
+
+/* Animação de entrada suave para o container */
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Estilização da área do logo/título */
+.logo {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.logo h1 {
+  color: #26a7e1;
+  font-size: 2.5em;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.logo h2 {
+  color: #666;
+  font-size: 1.2em;
+  font-weight: normal;
+}
+
+/* Área com botões de tipo de cadastro (por exemplo: aluno, empresa, etc.) */
+.tipo-cadastro {
+  display: flex;
+  margin-bottom: 25px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 2px solid #e1e5e9;
+}
+
+/* Cada botão da área de tipo de cadastro */
+.tipo-option {
+  flex: 1;
+  padding: 12px;
+  background: #f8f9fa;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: 500;
+}
+
+/* Botão ativo na área de tipo de cadastro */
+.tipo-option.active {
+  background: #353994;
+  color: white;
+}
+
+/* Agrupamento de campos do formulário */
+.form-group {
+  margin-bottom: 20px;
+}
+
+/* Estilização dos campos de input do formulário */
+input {
+  width: 100%;
+  padding: 15px;
+  border: 2px solid #e1e5e9;
+  border-radius: 8px;
+  font-size: 16px;
+  transition: border-color 0.3s ease;
+}
+
+/* Efeito visual ao focar no input */
+input:focus {
+  outline: none;
+  border-color: #353994 ;
+}
+
+/* Botão principal para ações como "cadastrar" ou "enviar" */
+.btn-primary {
+  width: 100%;
+  padding: 15px;
+  background: linear-gradient(135deg, #209cb4 0%,  #353994 100%);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+/* Efeito de "subir" ao passar o mouse sobre o botão */
+.btn-primary:hover {
+  transform: translateY(-2px);
+}
+
+/* Estado visual do botão quando desabilitado */
+.btn-primary:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Área com link para login ou outra página */
+.login-link {
+  text-align: center;
+  margin-top: 20px;
+}
+
+.login-link a {
+  color: #667eea;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.login-link a:hover {
+  text-decoration: underline;
+}
+
+/* Estilo das mensagens de sucesso ou erro */
+.message {
+  padding: 10px;
+  margin: 15px 0;
+  border-radius: 5px;
+  text-align: center;
+  font-weight: 500;
+}
+
+/* Estilo específico para mensagens de erro */
+.message.error {
+  background: #ffe6e6;
+  color: #d63384;
+  border: 1px solid #f5c6cb;
+}
+
+/* Estilo específico para mensagens de sucesso */
+.message.success {
+  background: #d1e7dd;
+  color: #0f5132;
+  border: 1px solid #badbcc;
+}
+
+/* Indicador de carregamento em forma de spinner */
+.loading {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 3px solid #f3f3f3;
+  border-top: 3px solid #353994;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-right: 10px;
+}
+
+/* Animação do spinner de carregamento */
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
