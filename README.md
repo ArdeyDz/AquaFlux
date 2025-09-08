@@ -25,29 +25,29 @@ condomínios a reduzirem desperdícios, cortarem custos e contribuírem para um 
 
 ## Caminhos
     📦novo
- ┣ 📂css
- ┃ ┣ 📜cadastro.css
- ┃ ┣ 📜configbombas.css
- ┃ ┣ 📜dados.css
- ┃ ┣ 📜home.css
- ┃ ┣ 📜index.css
- ┃ ┣ 📜login.css
- ┃ ┗ 📜user-info.css
- ┣ 📂img
- ┃ ┗ 📜Aquaflux.png
- ┣ 📂javascript
- ┃ ┣ 📜cadastro.js
- ┃ ┣ 📜home.js
- ┃ ┣ 📜infouser.js
- ┃ ┣ 📜login.js
- ┃ ┗ 📜pump-config.js
- ┣ 📜cadastro.html
- ┣ 📜configBombas.html
- ┣ 📜dados.html
- ┣ 📜home.html
- ┣ 📜index.html
- ┣ 📜infoUsuarios.html
- ┗ 📜login.html
+     ┣ 📂css
+     ┃ ┣ 📜cadastro.css
+     ┃ ┣ 📜configbombas.css
+     ┃ ┣ 📜dados.css
+     ┃ ┣ 📜home.css
+     ┃ ┣ 📜index.css
+     ┃ ┣ 📜login.css
+     ┃ ┗ 📜user-info.css
+     ┣ 📂img
+     ┃ ┗ 📜Aquaflux.png
+     ┣ 📂javascript
+     ┃ ┣ 📜cadastro.js
+     ┃ ┣ 📜home.js
+     ┃ ┣ 📜infouser.js
+     ┃ ┣ 📜login.js
+     ┃ ┗ 📜pump-config.js
+     ┣ 📜cadastro.html
+     ┣ 📜configBombas.html
+     ┣ 📜dados.html
+     ┣ 📜home.html
+     ┣ 📜index.html
+     ┣ 📜infoUsuarios.html
+     ┗ 📜login.html
 
 
 ## Pre-requisitos
