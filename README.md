@@ -55,9 +55,9 @@ https://aquafluxweb.web.app/
 
 ## Autores
 
-Andrey Dizioli - Web desing
-Joao Vitor - Desing 
-Pedro Henrique - Documento
-Vitor - BackEnd
-Yan - BackEnd
+Andrey Dizioli - Web desing /
+Joao Vitor - Desing /
+Pedro Henrique - Documento /
+Vitor - BackEnd /
+Yan - BackEnd /
 
