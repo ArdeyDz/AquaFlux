@@ -4,6 +4,10 @@
 ![Status do projeto] - Em progresso
 
 ## Descricao
+TCC - Desenvolvimento de Sistema
+Projeto de Conclusão de curso na etec jardim Ângela 
+Produzido com proposito educacional mas com potencial evolução.
+
 O AquaFlux é uma solução completa de IoT (Internet das Coisas) desenvolvida para transformar
 a gestão de recursos hídricos. Nossa plataforma integra sensores inteligentes, análise de dados
 e automação para proporcionar um controle total sobre o uso da água.
