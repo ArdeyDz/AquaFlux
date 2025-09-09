@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AquaFlux - Informações do Usuário</title>
     <link rel="stylesheet" href="css/user-info.css">
+    <link rel="icon" type="image/x-icon" href="img/logo.ico">
 </head>
 <body>
     <!-- Header com navegação -->
@@ -41,7 +42,10 @@
 
         <!-- Seção de Dados Pessoais -->
         <section class="personal-data-section">
-            <h2>📝 Dados Pessoais</h2>
+            <div class="section-header">
+                <h2>📝 Dados Pessoais</h2>
+                <button class="edit-section-btn" id="editBasicInfoBtn">✏️ Editar</button>
+            </div>
             <div class="data-grid">
                 <div class="data-card">
                     <h3>Informações Básicas</h3>
@@ -49,30 +53,26 @@
                         <div class="form-group">
                             <label for="fullName">Nome Completo:</label>
                             <input type="text" id="fullName" readonly>
-                            <button class="edit-btn" data-field="fullName">✏️</button>
                         </div>
                         <div class="form-group">
                             <label for="displayName">Nome de Exibição:</label>
-                            <input type="text" id="displayName">
-                            <button class="edit-btn" data-field="displayName">✏️</button>
+                            <input type="text" id="displayName" readonly>
                         </div>
                         <div class="form-group">
                             <label for="birthDate">Data de Nascimento:</label>
-                            <input type="date" id="birthDate">
-                            <button class="edit-btn" data-field="birthDate">✏️</button>
+                            <input type="date" id="birthDate" readonly>
                         </div>
                         <div class="form-group">
                             <label for="gender">Gênero:</label>
-                            <select id="gender">
+                            <select id="gender" disabled>
                                 <option value="">Não informado</option>
                                 <option value="M">Masculino</option>
                                 <option value="F">Feminino</option>
                                 <option value="O">Outro</option>
                             </select>
-                            <button class="edit-btn" data-field="gender">✏️</button>
                         </div>
                     </div>
-                    <button class="save-changes-btn" id="saveBasicInfo" style="display: none;">
+                    <button class="save-changes-btn" id="saveBasicInfo" >
                         💾 Salvar Alterações
                     </button>
                 </div>
@@ -208,9 +208,6 @@
                     </div>
                 </div>
 
-                
-
-
                 <div class="preference-card">
                     <h3>Segurança</h3>
                     <div class="preference-item">
@@ -263,7 +260,7 @@
     </main>
 
     <!-- Modal para Alteração de Senha -->
-    <div class="modal-overlay" id="passwordModal">
+    <div class="modal-overlay" id="passwordModal" style="display: none;">
         <div class="modal-content">
             <div class="modal-header">
                 <h3>🔑 Alterar Senha</h3>
@@ -292,7 +289,7 @@
     </div>
 
     <!-- Modal de Contato com Suporte -->
-    <div class="modal-overlay" id="supportModal">
+    <div class="modal-overlay" id="supportModal" style="display: none;">
         <div class="modal-content">
             <div class="modal-header">
                 <h3>📞 Contato com Suporte</h3>

@@ -1,6 +1,5 @@
-
 import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
-import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+import { getDatabase, ref, get, update } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
 
 const firebaseConfig = {
  apiKey: "AIzaSyDWlhl2qpyb-LFlrxd9Rmb30BgQ3LC32gQ",
@@ -48,6 +47,20 @@ document.addEventListener('DOMContentLoaded', () => {
      return;
    }
 
+   // VALIDAÇÃO: APENAS CPF OU CNPJ
+   const cleanInputDocumento = usuario.replace(/\D/g, '');
+
+   if (cleanInputDocumento.length !== 11 && cleanInputDocumento.length !== 14) {
+     showMessage('Digite um CPF (11 dígitos) ou CNPJ (14 dígitos) válido!', 'error');
+     return;
+   }
+
+   // Validar formato básico para evitar sequências iguais
+   if (/^(\d)\1+$/.test(cleanInputDocumento)) {
+     showMessage('CPF/CNPJ inválido! Não é possível ter todos os dígitos iguais.', 'error');
+     return;
+   }
+
    submitBtn.disabled = true;
    submitBtn.innerHTML = '<span class="loading"></span>Entrando...';
 
@@ -66,25 +79,24 @@ document.addEventListener('DOMContentLoaded', () => {
      let userFound = null;
      let userId = null;
 
-     console.log('Buscando usuário...');
+     console.log('Buscando usuário por CPF/CNPJ...');
 
-     // Buscar por email, CPF, CNPJ ou nome
+     // BUSCAR APENAS POR CPF OU CNPJ
      for (const key in users) {
        const user = users[key];
        const cleanDocumento = user.documento ? user.documento.replace(/\D/g, '') : '';
-       const cleanInputDocumento = usuario.replace(/\D/g, '');
        
-       if (user.email === usuario || 
-           user.nome.toLowerCase().includes(usuario.toLowerCase()) ||
-           cleanDocumento === cleanInputDocumento) {
+       // APENAS comparar documento (CPF/CNPJ)
+       if (cleanDocumento === cleanInputDocumento && cleanInputDocumento.length > 0) {
          userFound = user;
          userId = key;
+         console.log('Usuário encontrado:', user.nome);
          break;
        }
      }
 
      if (!userFound) {
-       showMessage('Usuário não encontrado!', 'error');
+       showMessage('CPF/CNPJ não encontrado no sistema!', 'error');
        return;
      }
 
@@ -98,7 +110,15 @@ document.addEventListener('DOMContentLoaded', () => {
        return;
      }
 
-     console.log('Login bem-sucedido!');
+     // ATUALIZAR CONTADOR DE LOGIN NO FIREBASE ANTES DE SALVAR LOCALMENTE
+     const userRef = ref(database, 'users/' + userId);
+     const currentLogins = userFound.totalLogins || 0;
+     await update(userRef, {
+       totalLogins: currentLogins + 1,
+       ultimoLogin: new Date().toISOString()
+     });
+
+     console.log('Login bem-sucedido! Contador atualizado:', currentLogins + 1);
      showMessage('Login realizado com sucesso! Redirecionando...', 'success');
      
      // SALVAR COM CHAVE ÚNICA E CONSISTENTE

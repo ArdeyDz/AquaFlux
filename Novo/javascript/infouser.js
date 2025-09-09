@@ -1,7 +1,5 @@
-//codigo ja atualizado do claude
-
-/*/import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
-import { getDatabase, ref, get, set, update } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+import { getDatabase, ref, get, set, update, remove } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDWlhl2qpyb-LFlrxd9Rmb30BgQ3LC32gQ",
@@ -24,9 +22,12 @@ let editingStates = {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
+  console.log('DOM carregado - Iniciando aplicação');
+  
   // Verificar se usuário está logado
   const userData = localStorage.getItem('aquaflux_user_data');
   if (!userData) {
+    console.log('Usuário não logado - redirecionando');
     window.location.href = 'login.html';
     return;
   }
@@ -47,29 +48,44 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function initializeUserInterface() {
+  console.log('Inicializando interface do usuário');
+  
   // Atualizar header
-  document.getElementById('headerUserName').textContent = currentUserData.nome || 'Usuário';
+  const headerUserName = document.getElementById('headerUserName');
+  if (headerUserName) {
+    headerUserName.textContent = currentUserData.nome || 'Usuário';
+  }
   
   // Atualizar avatar
   const avatarCircle = document.getElementById('avatarCircle');
-  avatarCircle.textContent = currentUserData.nome ? currentUserData.nome.charAt(0).toUpperCase() : 'U';
+  if (avatarCircle) {
+    avatarCircle.textContent = currentUserData.nome ? currentUserData.nome.charAt(0).toUpperCase() : 'U';
+  }
   
   // Atualizar nome do perfil
-  document.getElementById('profileName').textContent = currentUserData.nome || 'Nome do Usuário';
+  const profileName = document.getElementById('profileName');
+  if (profileName) {
+    profileName.textContent = currentUserData.nome || 'Nome do Usuário';
+  }
 }
 
 async function loadUserData() {
+  console.log('Carregando dados do usuário do Firebase');
+  
   try {
-    // Carregar dados do Firebase
     const userRef = ref(database, 'users/' + currentUserData.userId);
     const snapshot = await get(userRef);
     
     if (snapshot.exists()) {
       firebaseUserData = snapshot.val();
+      console.log('Dados carregados do Firebase:', firebaseUserData);
+      
       populateUserForm(firebaseUserData);
       loadUserStats(firebaseUserData);
       calculateMembershipInfo(firebaseUserData);
+      loadDevices(firebaseUserData);
     } else {
+      console.error('Dados do usuário não encontrados no servidor');
       showMessage('Dados do usuário não encontrados no servidor', 'error');
     }
     
@@ -80,6 +96,8 @@ async function loadUserData() {
 }
 
 function calculateMembershipInfo(userData) {
+  console.log('Calculando informações de membership');
+  
   if (userData.dataCadastro) {
     const cadastroDate = new Date(userData.dataCadastro);
     const now = new Date();
@@ -87,113 +105,284 @@ function calculateMembershipInfo(userData) {
     // Calcular dias desde o cadastro
     const diffTime = Math.abs(now - cadastroDate);
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    document.getElementById('accountAge').textContent = `${diffDays} dias`;
+    
+    const accountAgeEl = document.getElementById('accountAge');
+    if (accountAgeEl) {
+      accountAgeEl.textContent = `${diffDays} dias`;
+    }
     
     // Formatar data de membro desde (mês e ano)
     const options = { year: 'numeric', month: 'long' };
-    document.getElementById('memberSince').textContent = cadastroDate.toLocaleDateString('pt-BR', options);
+    const memberSinceEl = document.getElementById('memberSince');
+    if (memberSinceEl) {
+      memberSinceEl.textContent = cadastroDate.toLocaleDateString('pt-BR', options);
+    }
   } else {
-    document.getElementById('accountAge').textContent = 'N/A';
-    document.getElementById('memberSince').textContent = 'Data não disponível';
+    const accountAgeEl = document.getElementById('accountAge');
+    const memberSinceEl = document.getElementById('memberSince');
+    
+    if (accountAgeEl) accountAgeEl.textContent = 'N/A';
+    if (memberSinceEl) memberSinceEl.textContent = 'Data não disponível';
   }
 }
 
 function populateUserForm(userData) {
+  console.log('Preenchendo formulário com dados do usuário');
+  
   // Dados básicos
-  document.getElementById('fullName').value = userData.nome || '';
-  document.getElementById('displayName').value = userData.nomeExibicao || userData.nome || '';
-  document.getElementById('birthDate').value = userData.dataNascimento || '';
-  document.getElementById('gender').value = userData.genero || '';
+  const fullName = document.getElementById('fullName');
+  const displayName = document.getElementById('displayName');
+  const birthDate = document.getElementById('birthDate');
+  const gender = document.getElementById('gender');
+  
+  if (fullName) fullName.value = userData.nome || '';
+  if (displayName) displayName.value = userData.nomeExibicao || userData.nome || '';
+  if (birthDate) birthDate.value = userData.dataNascimento || '';
+  if (gender) gender.value = userData.genero || '';
   
   // Informações protegidas
-  document.getElementById('email').value = userData.email || '';
-  document.getElementById('phone').value = formatPhone(userData.telefone) || '';
-  document.getElementById('document').value = formatDocument(userData.documento, userData.tipoCadastro) || '';
+  const email = document.getElementById('email');
+  const phone = document.getElementById('phone');
+  const documentEl = document.getElementById('document');
+  
+  if (email) email.value = userData.email || '';
+  if (phone) phone.value = formatPhone(userData.telefone) || '';
+  if (documentEl) documentEl.value = formatDocument(userData.documento, userData.tipoCadastro) || '';
   
   // Endereço
-  document.getElementById('zipCode').value = userData.endereco?.cep || '';
-  document.getElementById('street').value = userData.endereco?.rua || '';
-  document.getElementById('number').value = userData.endereco?.numero || '';
-  document.getElementById('complement').value = userData.endereco?.complemento || '';
-  document.getElementById('neighborhood').value = userData.endereco?.bairro || '';
-  document.getElementById('city').value = userData.endereco?.cidade || '';
-  document.getElementById('state').value = userData.endereco?.estado || '';
+  const zipCode = document.getElementById('zipCode');
+  const street = document.getElementById('street');
+  const number = document.getElementById('number');
+  const complement = document.getElementById('complement');
+  const neighborhood = document.getElementById('neighborhood');
+  const city = document.getElementById('city');
+  const state = document.getElementById('state');
+  
+  if (zipCode) zipCode.value = userData.endereco?.cep || '';
+  if (street) street.value = userData.endereco?.rua || '';
+  if (number) number.value = userData.endereco?.numero || '';
+  if (complement) complement.value = userData.endereco?.complemento || '';
+  if (neighborhood) neighborhood.value = userData.endereco?.bairro || '';
+  if (city) city.value = userData.endereco?.cidade || '';
+  if (state) state.value = userData.endereco?.estado || '';
   
   // Preferências
-  document.getElementById('emailNotifications').checked = userData.preferencias?.emailNotifications !== false;
-  document.getElementById('smsNotifications').checked = userData.preferencias?.smsNotifications || false;
-  document.getElementById('systemAlerts').checked = userData.preferencias?.systemAlerts !== false;
+  const emailNotifications = document.getElementById('emailNotifications');
+  const smsNotifications = document.getElementById('smsNotifications');
+  const systemAlerts = document.getElementById('systemAlerts');
+  
+  if (emailNotifications) emailNotifications.checked = userData.preferencias?.emailNotifications !== false;
+  if (smsNotifications) smsNotifications.checked = userData.preferencias?.smsNotifications || false;
+  if (systemAlerts) systemAlerts.checked = userData.preferencias?.systemAlerts !== false;
 }
 
 function loadUserStats(userData) {
-  // Carregar estatísticas reais do banco de dados
+  console.log('Carregando estatísticas do usuário');
   
-  // Total de logins - incrementar a cada login (será implementado no login)
-  const totalLogins = userData.totalLogins || 1;
-  document.getElementById('totalLogins').textContent = totalLogins.toString();
-  
-  // Último login
-  if (userData.ultimoLogin) {
-    const lastLogin = new Date(userData.ultimoLogin);
-    document.getElementById('lastLogin').textContent = 
-      lastLogin.toLocaleDateString('pt-BR') + ' às ' + 
-      lastLogin.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-  } else {
-    document.getElementById('lastLogin').textContent = 'Primeiro acesso';
+  // Total de logins
+  const totalLogins = userData.totalLogins || 0;
+  const totalLoginsEl = document.getElementById('totalLogins');
+  if (totalLoginsEl) {
+    totalLoginsEl.textContent = totalLogins.toString();
   }
   
-  // Dispositivos ativos - contar dispositivos Arduino conectados
-  const dispositivosAtivos = userData.dispositivosArduino ? 
-    Object.keys(userData.dispositivosArduino).length : 0;
-  document.getElementById('totalDevices').textContent = dispositivosAtivos.toString();
+  // Último login
+  const lastLoginEl = document.getElementById('lastLogin');
+  if (lastLoginEl) {
+    if (userData.ultimoLogin) {
+      const lastLogin = new Date(userData.ultimoLogin);
+      lastLoginEl.textContent = 
+        lastLogin.toLocaleDateString('pt-BR') + ' às ' + 
+        lastLogin.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    } else {
+      lastLoginEl.textContent = 'Primeiro acesso';
+    }
+  }
+  
+  // Dispositivos ativos
+  const totalDevicesEl = document.getElementById('totalDevices');
+  if (totalDevicesEl) {
+    const dispositivosAtivos = userData.dispositivosArduino ? 
+      Object.keys(userData.dispositivosArduino).length : 0;
+    totalDevicesEl.textContent = dispositivosAtivos.toString();
+  }
+}
+
+function loadDevices(userData) {
+  const devicesList = document.getElementById('devicesList');
+  if (!devicesList) return;
+
+  if (userData.dispositivosArduino && Object.keys(userData.dispositivosArduino).length > 0) {
+    devicesList.innerHTML = '';
+    
+    Object.entries(userData.dispositivosArduino).forEach(([deviceId, device]) => {
+      const deviceElement = document.createElement('div');
+      deviceElement.className = 'device-item';
+      deviceElement.innerHTML = `
+        <div class="device-icon">📱</div>
+        <div class="device-details">
+          <h4>${device.nome || 'Dispositivo Arduino'}</h4>
+          <p>ID: ${deviceId}</p>
+          <p>Status: ${device.ativo ? 'Ativo' : 'Inativo'}</p>
+          <p>Última conexão: ${device.ultimaConexao ? new Date(device.ultimaConexao).toLocaleDateString('pt-BR') : 'Nunca'}</p>
+        </div>
+      `;
+      devicesList.appendChild(deviceElement);
+    });
+  } else {
+    devicesList.innerHTML = `
+      <div style="text-align: center; padding: 40px; color: #666;">
+        <p>📱 Nenhum dispositivo conectado</p>
+        <p style="font-size: 0.9rem; margin-top: 10px;">Conecte um dispositivo Arduino para começar o monitoramento</p>
+      </div>
+    `;
+  }
 }
 
 function setupEventListeners() {
+  console.log('Configurando event listeners...');
+  
   // Botão de voltar
-  document.getElementById('backBtn').addEventListener('click', () => {
-    window.location.href = 'home.html';
-  });
+  const backBtn = document.getElementById('backBtn');
+  if (backBtn) {
+    backBtn.addEventListener('click', () => {
+      window.location.href = 'home.html';
+    });
+    console.log('Event listener adicionado ao botão voltar');
+  }
   
   // Botão de logout
-  document.getElementById('logoutBtn').addEventListener('click', logout);
+  const logoutBtn = document.getElementById('logoutBtn');
+  if (logoutBtn) {
+    logoutBtn.addEventListener('click', logout);
+    console.log('Event listener adicionado ao botão logout');
+  }
   
-  // Botões de edição para informações básicas
-  document.getElementById('editBasicInfoBtn').addEventListener('click', toggleBasicInfoEdit);
+  // Botão de edição para informações básicas
+  const editBasicInfoBtn = document.getElementById('editBasicInfoBtn');
+  if (editBasicInfoBtn) {
+    editBasicInfoBtn.addEventListener('click', toggleBasicInfoEdit);
+    console.log('Event listener adicionado ao botão de editar');
+  }
   
   // Botões de salvar
-  document.getElementById('saveBasicInfo').addEventListener('click', saveBasicInfo);
-  document.getElementById('saveAddressBtn').addEventListener('click', saveAddress);
-  document.getElementById('savePreferencesBtn').addEventListener('click', savePreferences);
+  const saveBasicInfo = document.getElementById('saveBasicInfo');
+  const saveAddressBtn = document.getElementById('saveAddressBtn');
+  const savePreferencesBtn = document.getElementById('savePreferencesBtn');
+  
+  if (saveBasicInfo) {
+    saveBasicInfo.addEventListener('click', saveBasicInfoHandler);
+    saveBasicInfo.style.display = 'none';
+    console.log('Event listener adicionado ao botão salvar info básica');
+  }
+  
+  if (saveAddressBtn) {
+    saveAddressBtn.addEventListener('click', saveAddress);
+    console.log('Event listener adicionado ao botão salvar endereço');
+  }
+  
+  if (savePreferencesBtn) {
+    savePreferencesBtn.addEventListener('click', savePreferences);
+    console.log('Event listener adicionado ao botão salvar preferências');
+  }
   
   // Busca de CEP
-  document.getElementById('cepLookupBtn').addEventListener('click', lookupCEP);
-  document.getElementById('zipCode').addEventListener('blur', lookupCEP);
+  const cepLookupBtn = document.getElementById('cepLookupBtn');
+  const zipCode = document.getElementById('zipCode');
   
-  // Modais
-  document.getElementById('changePasswordBtn').addEventListener('click', openPasswordModal);
-  document.getElementById('contactSupportBtn').addEventListener('click', openSupportModal);
+  if (cepLookupBtn) {
+    cepLookupBtn.addEventListener('click', lookupCEP);
+  }
+  if (zipCode) {
+    zipCode.addEventListener('blur', lookupCEP);
+    zipCode.addEventListener('input', maskCEP);
+  }
   
-  // Modal de senha
-  document.getElementById('closePasswordModal').addEventListener('click', closePasswordModal);
-  document.getElementById('cancelPasswordBtn').addEventListener('click', closePasswordModal);
-  document.getElementById('savePasswordBtn').addEventListener('click', changePassword);
+  // Botões de modal - CORRIGIDOS
+  const changePasswordBtn = document.getElementById('changePasswordBtn');
+  const contactSupportBtn = document.getElementById('contactSupportBtn');
+  const deleteAccountBtn = document.getElementById('deleteAccountBtn');
   
-  // Modal de suporte
-  document.getElementById('closeSupportModal').addEventListener('click', closeSupportModal);
-  document.getElementById('cancelSupportBtn').addEventListener('click', closeSupportModal);
-  document.getElementById('sendSupportBtn').addEventListener('click', sendSupportMessage);
+  if (changePasswordBtn) {
+    changePasswordBtn.addEventListener('click', openPasswordModal);
+    console.log('Event listener adicionado ao botão alterar senha');
+  }
+  
+  if (contactSupportBtn) {
+    contactSupportBtn.addEventListener('click', openSupportModal);
+    console.log('Event listener adicionado ao botão contatar suporte');
+  }
+  
+  if (deleteAccountBtn) {
+    deleteAccountBtn.addEventListener('click', confirmDeleteAccount);
+    console.log('Event listener adicionado ao botão excluir conta');
+  }
+  
+  // Modal controls
+  setupModalControls();
   
   // Validação de senha em tempo real
-  document.getElementById('newPassword').addEventListener('input', validatePasswordStrength);
+  const newPassword = document.getElementById('newPassword');
+  if (newPassword) {
+    newPassword.addEventListener('input', validatePasswordStrength);
+  }
+}
+
+function setupModalControls() {
+  // Modal de senha
+  const closePasswordModal = document.getElementById('closePasswordModal');
+  const cancelPasswordBtn = document.getElementById('cancelPasswordBtn');
+  const savePasswordBtn = document.getElementById('savePasswordBtn');
   
-  // Botão de excluir conta
-  document.getElementById('deleteAccountBtn').addEventListener('click', confirmDeleteAccount);
+  if (closePasswordModal) {
+    closePasswordModal.addEventListener('click', closePasswordModalHandler);
+  }
+  if (cancelPasswordBtn) {
+    cancelPasswordBtn.addEventListener('click', closePasswordModalHandler);
+  }
+  if (savePasswordBtn) {
+    savePasswordBtn.addEventListener('click', changePassword);
+  }
   
-  // Máscaras para telefone e CEP
-  document.getElementById('zipCode').addEventListener('input', maskCEP);
+  // Modal de suporte
+  const closeSupportModal = document.getElementById('closeSupportModal');
+  const cancelSupportBtn = document.getElementById('cancelSupportBtn');
+  const sendSupportBtn = document.getElementById('sendSupportBtn');
+  
+  if (closeSupportModal) {
+    closeSupportModal.addEventListener('click', closeSupportModalHandler);
+  }
+  if (cancelSupportBtn) {
+    cancelSupportBtn.addEventListener('click', closeSupportModalHandler);
+  }
+  if (sendSupportBtn) {
+    sendSupportBtn.addEventListener('click', sendSupportMessage);
+  }
+  
+  // Fechar modais ao clicar fora
+  const passwordModal = document.getElementById('passwordModal');
+  const supportModal = document.getElementById('supportModal');
+  
+  if (passwordModal) {
+    passwordModal.addEventListener('click', (e) => {
+      if (e.target === passwordModal) {
+        closePasswordModalHandler();
+      }
+    });
+  }
+  
+  if (supportModal) {
+    supportModal.addEventListener('click', (e) => {
+      if (e.target === supportModal) {
+        closeSupportModalHandler();
+      }
+    });
+  }
 }
 
 function toggleBasicInfoEdit() {
+  console.log('Função toggleBasicInfoEdit chamada');
+  
   const editBtn = document.getElementById('editBasicInfoBtn');
   const saveBtn = document.getElementById('saveBasicInfo');
   const basicInfoInputs = document.querySelectorAll('#basicInfoForm input, #basicInfoForm select');
@@ -201,21 +390,29 @@ function toggleBasicInfoEdit() {
   if (!editingStates.basicInfo) {
     // Entrar em modo de edição
     editingStates.basicInfo = true;
-    editBtn.textContent = '❌ Cancelar';
-    editBtn.classList.add('cancel-mode');
-    saveBtn.style.display = 'block';
+    
+    if (editBtn) {
+      editBtn.textContent = '❌ Cancelar';
+      editBtn.classList.add('cancel-mode');
+    }
+    
+    if (saveBtn) {
+      saveBtn.style.display = 'block';
+    }
     
     // Habilitar campos para edição
     basicInfoInputs.forEach(input => {
-      if (input.id !== 'fullName') { // Nome completo sempre editável
-        input.removeAttribute('readonly');
-        input.removeAttribute('disabled');
-      }
+      input.removeAttribute('readonly');
+      input.removeAttribute('disabled');
     });
     
     // Focar no primeiro campo editável
-    document.getElementById('displayName').focus();
+    const displayName = document.getElementById('displayName');
+    if (displayName) {
+      displayName.focus();
+    }
     
+    console.log('Modo de edição ativado');
   } else {
     // Cancelar edição
     cancelBasicInfoEdit();
@@ -223,41 +420,64 @@ function toggleBasicInfoEdit() {
 }
 
 function cancelBasicInfoEdit() {
+  console.log('Cancelando edição de info básica');
+  
   const editBtn = document.getElementById('editBasicInfoBtn');
   const saveBtn = document.getElementById('saveBasicInfo');
   const basicInfoInputs = document.querySelectorAll('#basicInfoForm input, #basicInfoForm select');
   
   editingStates.basicInfo = false;
-  editBtn.textContent = '✏️ Editar';
-  editBtn.classList.remove('cancel-mode');
-  saveBtn.style.display = 'none';
   
-  // Restaurar valores originais e tornar readonly
+  if (editBtn) {
+    editBtn.textContent = '✏️ Editar';
+    editBtn.classList.remove('cancel-mode');
+  }
+  
+  if (saveBtn) {
+    saveBtn.style.display = 'none';
+  }
+  
+  // Restaurar valores originais
   if (firebaseUserData) {
     populateBasicInfoFields(firebaseUserData);
   }
   
+  // Tornar campos readonly/disabled novamente
   basicInfoInputs.forEach(input => {
-    if (input.id !== 'fullName') {
+    if (input.tagName === 'SELECT') {
+      input.setAttribute('disabled', 'true');
+    } else {
       input.setAttribute('readonly', 'true');
     }
   });
 }
 
 function populateBasicInfoFields(userData) {
-  document.getElementById('fullName').value = userData.nome || '';
-  document.getElementById('displayName').value = userData.nomeExibicao || userData.nome || '';
-  document.getElementById('birthDate').value = userData.dataNascimento || '';
-  document.getElementById('gender').value = userData.genero || '';
+  const fullName = document.getElementById('fullName');
+  const displayName = document.getElementById('displayName');
+  const birthDate = document.getElementById('birthDate');
+  const gender = document.getElementById('gender');
+  
+  if (fullName) fullName.value = userData.nome || '';
+  if (displayName) displayName.value = userData.nomeExibicao || userData.nome || '';
+  if (birthDate) birthDate.value = userData.dataNascimento || '';
+  if (gender) gender.value = userData.genero || '';
 }
 
-async function saveBasicInfo() {
+async function saveBasicInfoHandler() {
+  console.log('Salvando informações básicas...');
+  
   try {
+    const fullName = document.getElementById('fullName');
+    const displayName = document.getElementById('displayName');
+    const birthDate = document.getElementById('birthDate');
+    const gender = document.getElementById('gender');
+    
     const updateData = {
-      nome: document.getElementById('fullName').value.trim(),
-      nomeExibicao: document.getElementById('displayName').value.trim(),
-      dataNascimento: document.getElementById('birthDate').value,
-      genero: document.getElementById('gender').value
+      nome: fullName?.value.trim() || '',
+      nomeExibicao: displayName?.value.trim() || '',
+      dataNascimento: birthDate?.value || '',
+      genero: gender?.value || ''
     };
     
     // Validações
@@ -272,9 +492,9 @@ async function saveBasicInfo() {
     
     // Validar data de nascimento
     if (updateData.dataNascimento) {
-      const birthDate = new Date(updateData.dataNascimento);
+      const birthDateObj = new Date(updateData.dataNascimento);
       const today = new Date();
-      const age = today.getFullYear() - birthDate.getFullYear();
+      const age = today.getFullYear() - birthDateObj.getFullYear();
       
       if (age < 13 || age > 120) {
         showMessage('Data de nascimento inválida!', 'error');
@@ -291,9 +511,13 @@ async function saveBasicInfo() {
     localStorage.setItem('aquaflux_user_data', JSON.stringify(currentUserData));
     
     // Atualizar interface
-    document.getElementById('headerUserName').textContent = updateData.nome;
-    document.getElementById('profileName').textContent = updateData.nomeExibicao;
-    document.getElementById('avatarCircle').textContent = updateData.nome.charAt(0).toUpperCase();
+    const headerUserName = document.getElementById('headerUserName');
+    const profileName = document.getElementById('profileName');
+    const avatarCircle = document.getElementById('avatarCircle');
+    
+    if (headerUserName) headerUserName.textContent = updateData.nome;
+    if (profileName) profileName.textContent = updateData.nomeExibicao;
+    if (avatarCircle) avatarCircle.textContent = updateData.nome.charAt(0).toUpperCase();
     
     // Sair do modo de edição
     cancelBasicInfoEdit();
@@ -307,16 +531,26 @@ async function saveBasicInfo() {
 }
 
 async function saveAddress() {
+  console.log('Salvando endereço...');
+  
   try {
+    const zipCode = document.getElementById('zipCode');
+    const street = document.getElementById('street');
+    const number = document.getElementById('number');
+    const complement = document.getElementById('complement');
+    const neighborhood = document.getElementById('neighborhood');
+    const city = document.getElementById('city');
+    const state = document.getElementById('state');
+    
     const addressData = {
       endereco: {
-        cep: document.getElementById('zipCode').value.trim(),
-        rua: document.getElementById('street').value.trim(),
-        numero: document.getElementById('number').value.trim(),
-        complemento: document.getElementById('complement').value.trim(),
-        bairro: document.getElementById('neighborhood').value.trim(),
-        cidade: document.getElementById('city').value.trim(),
-        estado: document.getElementById('state').value
+        cep: zipCode?.value.trim() || '',
+        rua: street?.value.trim() || '',
+        numero: number?.value.trim() || '',
+        complemento: complement?.value.trim() || '',
+        bairro: neighborhood?.value.trim() || '',
+        cidade: city?.value.trim() || '',
+        estado: state?.value || ''
       }
     };
     
@@ -330,7 +564,9 @@ async function saveAddress() {
     await update(userRef, addressData);
     
     // Atualizar dados locais
-    firebaseUserData.endereco = addressData.endereco;
+    if (firebaseUserData) {
+      firebaseUserData.endereco = addressData.endereco;
+    }
     
     showMessage('Endereço salvo com sucesso!', 'success');
     
@@ -341,12 +577,18 @@ async function saveAddress() {
 }
 
 async function savePreferences() {
+  console.log('Salvando preferências...');
+  
   try {
+    const emailNotifications = document.getElementById('emailNotifications');
+    const smsNotifications = document.getElementById('smsNotifications');
+    const systemAlerts = document.getElementById('systemAlerts');
+    
     const preferencesData = {
       preferencias: {
-        emailNotifications: document.getElementById('emailNotifications').checked,
-        smsNotifications: document.getElementById('smsNotifications').checked,
-        systemAlerts: document.getElementById('systemAlerts').checked
+        emailNotifications: emailNotifications?.checked || false,
+        smsNotifications: smsNotifications?.checked || false,
+        systemAlerts: systemAlerts?.checked || false
       }
     };
     
@@ -354,7 +596,9 @@ async function savePreferences() {
     await update(userRef, preferencesData);
     
     // Atualizar dados locais
-    firebaseUserData.preferencias = preferencesData.preferencias;
+    if (firebaseUserData) {
+      firebaseUserData.preferencias = preferencesData.preferencias;
+    }
     
     showMessage('Preferências salvas com sucesso!', 'success');
     
@@ -364,30 +608,10 @@ async function savePreferences() {
   }
 }
 
-async function updateLoginStats() {
-  try {
-    const now = new Date().toISOString();
-    const userRef = ref(database, 'users/' + currentUserData.userId);
-    
-    // Incrementar total de logins e atualizar último login
-    const updateData = {
-      totalLogins: (firebaseUserData.totalLogins || 0) + 1,
-      ultimoLogin: now
-    };
-    
-    await update(userRef, updateData);
-    
-    // Atualizar dados locais
-    firebaseUserData.totalLogins = updateData.totalLogins;
-    firebaseUserData.ultimoLogin = updateData.ultimoLogin;
-    
-  } catch (error) {
-    console.error('Erro ao atualizar estatísticas de login:', error);
-  }
-}
-
 async function lookupCEP() {
   const cepInput = document.getElementById('zipCode');
+  if (!cepInput) return;
+  
   const cep = cepInput.value.replace(/\D/g, '');
   
   if (cep.length !== 8) return;
@@ -402,10 +626,15 @@ async function lookupCEP() {
     }
     
     // Preencher campos automaticamente
-    document.getElementById('street').value = data.logradouro || '';
-    document.getElementById('neighborhood').value = data.bairro || '';
-    document.getElementById('city').value = data.localidade || '';
-    document.getElementById('state').value = data.uf || '';
+    const street = document.getElementById('street');
+    const neighborhood = document.getElementById('neighborhood');
+    const city = document.getElementById('city');
+    const state = document.getElementById('state');
+    
+    if (street) street.value = data.logradouro || '';
+    if (neighborhood) neighborhood.value = data.bairro || '';
+    if (city) city.value = data.localidade || '';
+    if (state) state.value = data.uf || '';
     
     showMessage('Endereço preenchido automaticamente!', 'success');
     
@@ -415,35 +644,63 @@ async function lookupCEP() {
   }
 }
 
-function openPasswordModal() {
-  document.getElementById('passwordModal').style.display = 'flex';
+function maskCEP(e) {
+  let value = e.target.value.replace(/\D/g, '');
+  value = value.replace(/(\d{5})(\d)/, '$1-$2');
+  e.target.value = value;
 }
 
-function closePasswordModal() {
-  document.getElementById('passwordModal').style.display = 'none';
+function openPasswordModal() {
+  console.log('Abrindo modal de senha...');
+  const passwordModal = document.getElementById('passwordModal');
+  if (passwordModal) {
+    passwordModal.style.display = 'flex';
+    passwordModal.classList.add('active');
+  }
+}
+
+function closePasswordModalHandler() {
+  console.log('Fechando modal de senha...');
+  const passwordModal = document.getElementById('passwordModal');
+  if (passwordModal) {
+    passwordModal.style.display = 'none';
+    passwordModal.classList.remove('active');
+  }
+  
   // Limpar campos
-  document.getElementById('currentPassword').value = '';
-  document.getElementById('newPassword').value = '';
-  document.getElementById('confirmPassword').value = '';
-  document.getElementById('passwordStrength').innerHTML = '';
+  const currentPassword = document.getElementById('currentPassword');
+  const newPassword = document.getElementById('newPassword');
+  const confirmPassword = document.getElementById('confirmPassword');
+  const passwordStrength = document.getElementById('passwordStrength');
+  
+  if (currentPassword) currentPassword.value = '';
+  if (newPassword) newPassword.value = '';
+  if (confirmPassword) confirmPassword.value = '';
+  if (passwordStrength) passwordStrength.innerHTML = '';
 }
 
 async function changePassword() {
-  const currentPassword = document.getElementById('currentPassword').value;
-  const newPassword = document.getElementById('newPassword').value;
-  const confirmPassword = document.getElementById('confirmPassword').value;
+  console.log('Alterando senha...');
   
-  if (!currentPassword || !newPassword || !confirmPassword) {
+  const currentPassword = document.getElementById('currentPassword');
+  const newPassword = document.getElementById('newPassword');
+  const confirmPassword = document.getElementById('confirmPassword');
+  
+  const currentPass = currentPassword?.value || '';
+  const newPass = newPassword?.value || '';
+  const confirmPass = confirmPassword?.value || '';
+  
+  if (!currentPass || !newPass || !confirmPass) {
     showMessage('Preencha todos os campos de senha!', 'error');
     return;
   }
   
-  if (newPassword !== confirmPassword) {
+  if (newPass !== confirmPass) {
     showMessage('Nova senha e confirmação não coincidem!', 'error');
     return;
   }
   
-  if (!senhaForte(newPassword)) {
+  if (!senhaForte(newPass)) {
     showMessage('A nova senha deve conter pelo menos 1 letra maiúscula, 1 número e 1 caractere especial!', 'error');
     return;
   }
@@ -453,15 +710,15 @@ async function changePassword() {
     const userRef = ref(database, 'users/' + currentUserData.userId);
     const snapshot = await get(userRef);
     
-    if (!snapshot.exists() || snapshot.val().senha !== currentPassword) {
+    if (!snapshot.exists() || snapshot.val().senha !== currentPass) {
       showMessage('Senha atual incorreta!', 'error');
       return;
     }
     
     // Atualizar senha
-    await update(userRef, { senha: newPassword });
+    await update(userRef, { senha: newPass });
     
-    closePasswordModal();
+    closePasswordModalHandler();
     showMessage('Senha alterada com sucesso!', 'success');
     
   } catch (error) {
@@ -473,6 +730,8 @@ async function changePassword() {
 function validatePasswordStrength(e) {
   const password = e.target.value;
   const strengthDiv = document.getElementById('passwordStrength');
+  
+  if (!strengthDiv) return;
   
   let strength = 0;
   let feedback = [];
@@ -502,18 +761,37 @@ function validatePasswordStrength(e) {
 }
 
 function openSupportModal() {
-  document.getElementById('supportModal').style.display = 'flex';
+  console.log('Abrindo modal de suporte...');
+  const supportModal = document.getElementById('supportModal');
+  if (supportModal) {
+    supportModal.style.display = 'flex';
+    supportModal.classList.add('active');
+  }
 }
 
-function closeSupportModal() {
-  document.getElementById('supportModal').style.display = 'none';
-  document.getElementById('supportSubject').value = 'data-change';
-  document.getElementById('supportMessage').value = '';
+function closeSupportModalHandler() {
+  console.log('Fechando modal de suporte...');
+  const supportModal = document.getElementById('supportModal');
+  if (supportModal) {
+    supportModal.style.display = 'none';
+    supportModal.classList.remove('active');
+  }
+  
+  const supportSubject = document.getElementById('supportSubject');
+  const supportMessage = document.getElementById('supportMessage');
+  
+  if (supportSubject) supportSubject.value = 'data-change';
+  if (supportMessage) supportMessage.value = '';
 }
 
 async function sendSupportMessage() {
-  const subject = document.getElementById('supportSubject').value;
-  const message = document.getElementById('supportMessage').value.trim();
+  console.log('Enviando mensagem de suporte...');
+  
+  const supportSubject = document.getElementById('supportSubject');
+  const supportMessage = document.getElementById('supportMessage');
+  
+  const subject = supportSubject?.value || '';
+  const message = supportMessage?.value.trim() || '';
   
   if (!message) {
     showMessage('Digite uma mensagem!', 'error');
@@ -532,7 +810,7 @@ async function sendSupportMessage() {
       status: 'pendente'
     });
     
-    closeSupportModal();
+    closeSupportModalHandler();
     showMessage('Mensagem enviada com sucesso! Entraremos em contato em breve.', 'success');
     
   } catch (error) {
@@ -542,6 +820,7 @@ async function sendSupportMessage() {
 }
 
 function confirmDeleteAccount() {
+  console.log('Confirmando exclusão de conta...');
   const confirmMessage = prompt('⚠️ ATENÇÃO! Esta ação é irreversível.\n\nDigite "EXCLUIR" para confirmar a exclusão da conta:');
   
   if (confirmMessage === 'EXCLUIR') {
@@ -552,22 +831,19 @@ function confirmDeleteAccount() {
 }
 
 async function deleteAccount() {
+  console.log('Excluindo conta...');
+  
   try {
     const userRef = ref(database, 'users/' + currentUserData.userId);
+    await remove(userRef);
     
-    // Marcar conta como excluída ao invés de deletar (para auditoria)
-    await update(userRef, { 
-      ativo: false,
-      dataExclusao: new Date().toISOString(),
-      statusConta: 'excluida'
-    });
-    
+    // Limpar dados locais
     localStorage.removeItem('aquaflux_user_data');
     
     showMessage('Conta excluída com sucesso. Redirecionando...', 'success');
     
     setTimeout(() => {
-      window.location.href = 'login.html';
+      window.location.href = 'index.html';
     }, 2000);
     
   } catch (error) {
@@ -577,60 +853,76 @@ async function deleteAccount() {
 }
 
 function logout() {
-  if (confirm('Tem certeza que deseja sair?')) {
-    localStorage.removeItem('aquaflux_user_data');
-    window.location.href = 'login.html';
-  }
+  console.log('Fazendo logout...');
+  
+  // Limpar dados locais
+  localStorage.removeItem('aquaflux_user_data');
+  
+  showMessage('Logout realizado com sucesso!', 'success');
+  
+  setTimeout(() => {
+    window.location.href = 'index.html';
+  }, 1000);
 }
 
-// Funções de formatação
+// Funções utilitárias
 function formatPhone(phone) {
   if (!phone) return '';
-  const numbers = phone.replace(/\D/g, '');
-  if (numbers.length === 11) {
-    return numbers.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
-  } else if (numbers.length === 10) {
-    return numbers.replace(/(\d{2})(\d{4})(\d{4})/, '($1) $2-$3');
+  const cleanPhone = phone.replace(/\D/g, '');
+  if (cleanPhone.length === 11) {
+    return cleanPhone.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+  } else if (cleanPhone.length === 10) {
+    return cleanPhone.replace(/(\d{2})(\d{4})(\d{4})/, '($1) $2-$3');
   }
   return phone;
 }
 
-function formatDocument(document, type) {
+function formatDocument(document, tipo) {
   if (!document) return '';
-  const numbers = document.replace(/\D/g, '');
+  const cleanDoc = document.replace(/\D/g, '');
   
-  if (type === 'pessoal' && numbers.length === 11) {
-    return numbers.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
-  } else if (type === 'profissional' && numbers.length === 14) {
-    return numbers.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, '$1.$2.$3/$4-$5');
+  if (tipo === 'pessoal' && cleanDoc.length === 11) {
+    return cleanDoc.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+  } else if (tipo === 'profissional' && cleanDoc.length === 14) {
+    return cleanDoc.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, '$1.$2.$3/$4-$5');
   }
-  
   return document;
 }
 
-function maskCEP(e) {
-  let value = e.target.value.replace(/\D/g, '');
-  value = value.replace(/(\d{5})(\d{3})/, '$1-$2');
-  e.target.value = value;
-}
-
-// Função de validação de senha forte
 function senhaForte(senha) {
   const regex = /^(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]).{6,}$/;
   return regex.test(senha);
 }
 
-function showMessage(text, type) {
-  const messageContainer = document.getElementById('messageContainer');
+function showMessage(text, type = 'info') {
+  // Remover mensagem anterior se existir
+  const existingMessage = document.querySelector('.message');
+  if (existingMessage) {
+    existingMessage.remove();
+  }
+
+  // Criar nova mensagem
   const messageDiv = document.createElement('div');
   messageDiv.className = `message ${type}`;
   messageDiv.textContent = text;
-  
-  messageContainer.innerHTML = '';
+
+  // Adicionar à página
+  let messageContainer = document.getElementById('messageContainer');
+  if (!messageContainer) {
+    messageContainer = document.createElement('div');
+    messageContainer.id = 'messageContainer';
+    messageContainer.className = 'message-container';
+    document.body.appendChild(messageContainer);
+  }
+
   messageContainer.appendChild(messageDiv);
-  
+
+  // Remover mensagem após 5 segundos
   setTimeout(() => {
-    messageDiv.remove();
+    if (messageDiv && messageDiv.parentNode) {
+      messageDiv.parentNode.removeChild(messageDiv);
+    }
   }, 5000);
+
+  console.log(`Mensagem exibida: ${text} (${type})`);
 }
-  /*/

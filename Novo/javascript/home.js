@@ -1,7 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
-import { getDatabase, ref, get, set, onValue, off, push } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+import { getDatabase, ref, get, set, onValue, off, update } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
 
-// Configuração do Firebase
 const firebaseConfig = {
   apiKey: "AIzaSyDWlhl2qpyb-LFlrxd9Rmb30BgQ3LC32gQ",
   authDomain: "aquafluxweb.firebaseapp.com",
@@ -15,27 +14,25 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const database = getDatabase(app);
 
-// Estado global da aplicação
+// Estado global
 let currentUser = null;
-let espStatus = 'offline';
-let relayState = false;
-let lastUpdate = null;
-let weatherData = null;
-let userLocation = null;
+let userDevices = [];
+let currentActiveDevice = null;
 
 // Inicialização quando o DOM estiver carregado
 document.addEventListener('DOMContentLoaded', async () => {
   console.log('Dashboard carregando...');
   
   await initializeUser();
-  await getUserLocation();
-  await getWeatherData();
-  initializeFirebaseListeners();
+  await loadUserDevices();
   initializeEventListeners();
   updateWelcomeMessage();
+  
+  // Dados meteorológicos simulados para exemplo
+  useSimulatedWeatherData();
 });
 
-// Inicialização e verificação do usuário
+// Inicialização do usuário
 async function initializeUser() {
   const userData = localStorage.getItem('aquaflux_user_data');
   
@@ -49,14 +46,6 @@ async function initializeUser() {
     
     if (!validateUser(currentUser)) {
       throw new Error('Dados de usuário inválidos');
-    }
-
-    // Verificar se usuário ainda existe no Firebase
-    const userRef = ref(database, 'users/' + currentUser.userId);
-    const userSnapshot = await get(userRef);
-    
-    if (!userSnapshot.exists() || !userSnapshot.val().ativo) {
-      throw new Error('Usuário não encontrado ou inativo');
     }
 
     updateUserInterface();
@@ -86,6 +75,70 @@ function updateUserInterface() {
   if (userEmailElement) userEmailElement.textContent = currentUser.email;
 }
 
+// Carregar dispositivos do usuário
+async function loadUserDevices() {
+  console.log('Carregando dispositivos do usuário...');
+  
+  try {
+    const userRef = ref(database, `users/${currentUser.userId}/devices`);
+    const snapshot = await get(userRef);
+    
+    userDevices = [];
+    
+    if (snapshot.exists()) {
+      const devices = snapshot.val();
+      Object.keys(devices).forEach(key => {
+        userDevices.push({
+          id: key,
+          ...devices[key]
+        });
+      });
+    }
+    
+    console.log('Dispositivos do usuário:', userDevices);
+    
+    // Se houver dispositivos, selecionar o primeiro como ativo
+    if (userDevices.length > 0) {
+      currentActiveDevice = userDevices[0];
+      initializeArduinoListener();
+      updateSystemStatus();
+    } else {
+      updateSystemStatusNoDevice();
+    }
+    
+  } catch (error) {
+    console.error('Erro ao carregar dispositivos:', error);
+    showMessage('Erro ao carregar dispositivos: ' + error.message, 'error');
+  }
+}
+
+// Inicializar listener do Arduino ativo
+function initializeArduinoListener() {
+  if (!currentActiveDevice || !currentActiveDevice.arduinoId) {
+    console.log('Nenhum dispositivo ativo para monitorar');
+    return;
+  }
+  
+  console.log('Iniciando monitoramento do Arduino:', currentActiveDevice.arduinoId);
+  
+  // Listener para status do Arduino
+  const arduinoRef = ref(database, `arduinos/${currentActiveDevice.arduinoId}`);
+  onValue(arduinoRef, (snapshot) => {
+    const data = snapshot.val();
+    console.log('Dados do Arduino recebidos:', data);
+    
+    if (data) {
+      updateSystemStatus(data);
+      updateRelayUI(data.state || false);
+    } else {
+      updateSystemStatusOffline();
+    }
+  }, (error) => {
+    console.error('Erro ao escutar Arduino:', error);
+    updateSystemStatusOffline();
+  });
+}
+
 // Mensagem de boas-vindas personalizada
 function updateWelcomeMessage() {
   const welcomeElement = document.getElementById('welcomeMessage');
@@ -99,115 +152,30 @@ function updateWelcomeMessage() {
   else greeting = 'Boa noite';
   
   const firstName = currentUser.nome.split(' ')[0];
-  welcomeElement.textContent = `${greeting}, ${firstName}! Obrigado por retornar ao sistema.`;
-}
-
-// Obter localização do usuário
-async function getUserLocation() {
-  if (!navigator.geolocation) {
-    updateLocationDisplay('Localização não disponível');
-    return;
-  }
-
-  try {
-    const position = await getCurrentPosition();
-    userLocation = {
-      lat: position.coords.latitude,
-      lon: position.coords.longitude
-    };
-    
-    // Obter nome da cidade usando reverse geocoding
-    await getCityName();
-    
-  } catch (error) {
-    console.error('Erro ao obter localização:', error);
-    updateLocationDisplay('Localização não permitida');
-  }
-}
-
-// Promise wrapper para geolocalização
-function getCurrentPosition() {
-  return new Promise((resolve, reject) => {
-    navigator.geolocation.getCurrentPosition(resolve, reject, {
-      enableHighAccuracy: true,
-      timeout: 10000,
-      maximumAge: 600000 // 10 minutos
-    });
-  });
-}
-
-// Obter nome da cidade
-async function getCityName() {
-  if (!userLocation) return;
   
-  try {
-    const response = await fetch(
-      `https://api.openweathermap.org/geo/1.0/reverse?lat=${userLocation.lat}&lon=${userLocation.lon}&limit=1&appid=YOUR_API_KEY`
-    );
-    
-    if (response.ok) {
-      const data = await response.json();
-      if (data.length > 0) {
-        const cityName = `${data[0].name}, ${data[0].country}`;
-        updateLocationDisplay(cityName);
-      }
-    }
-  } catch (error) {
-    console.error('Erro ao obter nome da cidade:', error);
-    updateLocationDisplay(`${userLocation.lat.toFixed(2)}, ${userLocation.lon.toFixed(2)}`);
-  }
-}
-
-// Obter dados meteorológicos e previsão
-async function getWeatherData() {
-  if (!userLocation) return;
+  let message = `${greeting}, ${firstName}!`;
   
-  try {
-    // API gratuita OpenWeatherMap (requer chave API)
-    const API_KEY = 'demo_key'; // Substitua por sua chave real
-    const currentWeatherUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${userLocation.lat}&lon=${userLocation.lon}&appid=${API_KEY}&units=metric&lang=pt_br`;
-    const forecastUrl = `https://api.openweathermap.org/data/2.5/forecast?lat=${userLocation.lat}&lon=${userLocation.lon}&appid=${API_KEY}&units=metric&lang=pt_br`;
-    
-    // Como a API pode não estar disponível, vamos simular dados
-    useSimulatedWeatherData();
-    
-    // Código para API real (descomente quando tiver a chave):
-    /*
-    const [weatherResponse, forecastResponse] = await Promise.all([
-      fetch(currentWeatherUrl),
-      fetch(forecastUrl)
-    ]);
-    
-    if (weatherResponse.ok && forecastResponse.ok) {
-      weatherData = await weatherResponse.json();
-      const forecastData = await forecastResponse.json();
-      updateWeatherDisplay();
-      updateForecastDisplay(forecastData);
-    } else {
-      useSimulatedWeatherData();
-    }
-    */
-    
-  } catch (error) {
-    console.error('Erro ao obter dados meteorológicos:', error);
-    useSimulatedWeatherData();
+  if (userDevices.length === 0) {
+    message += ' Configure um dispositivo Arduino para começar a usar o sistema.';
+  } else {
+    message += ' Sistema de irrigação pronto para uso.';
   }
+  
+  welcomeElement.textContent = message;
 }
 
-// Usar dados meteorológicos simulados realistas
+// Dados meteorológicos simulados
 function useSimulatedWeatherData() {
   const conditions = [
     { icon: '☀️', desc: 'Ensolarado', rain: 5 },
     { icon: '⛅', desc: 'Parcialmente nublado', rain: 15 },
-    { icon: '☁️', desc: 'Nublado', rain: 35 },
-    { icon: '🌧️', desc: 'Chuva leve', rain: 70 },
-    { icon: '⛈️', desc: 'Tempestade', rain: 85 }
+    { icon: '☁️', desc: 'Nublado', rain: 35 }
   ];
   
   const randomCondition = conditions[Math.floor(Math.random() * conditions.length)];
   const baseTemp = 18 + Math.random() * 15; // 18-33°C
   
-  weatherData = {
+  const weatherData = {
     main: {
       temp: Math.round(baseTemp),
       humidity: Math.round(40 + Math.random() * 40), // 40-80%
@@ -227,14 +195,20 @@ function useSimulatedWeatherData() {
     }
   };
   
-  updateWeatherDisplay();
-  updateForecastDisplay();
+  updateWeatherDisplay(weatherData);
+  updateForecastDisplay(weatherData);
+  updateLocationDisplay("São Paulo, BR");
 }
 
-// Atualizar display de previsão do tempo
-function updateForecastDisplay() {
-  if (!weatherData) return;
-  
+// Atualizar displays meteorológicos
+function updateWeatherDisplay(weatherData) {
+  document.getElementById('temperature').textContent = `${weatherData.main.temp}°C`;
+  document.getElementById('humidity').textContent = `${weatherData.main.humidity}%`;
+  document.getElementById('pressure').textContent = `${weatherData.main.pressure} hPa`;
+  document.getElementById('windSpeed').textContent = `${Math.round(weatherData.wind.speed * 3.6)} km/h`;
+}
+
+function updateForecastDisplay(weatherData) {
   document.getElementById('weatherIcon').textContent = weatherData.weather[0].icon;
   document.getElementById('weatherDescription').textContent = weatherData.weather[0].description;
   document.getElementById('rainChance').textContent = `Chuva: ${weatherData.forecast.rainChance}%`;
@@ -242,17 +216,6 @@ function updateForecastDisplay() {
   document.getElementById('minTemp').textContent = `${weatherData.main.temp_min}°`;
 }
 
-// Atualizar display meteorológico
-function updateWeatherDisplay() {
-  if (!weatherData) return;
-  
-  document.getElementById('temperature').textContent = `${Math.round(weatherData.main.temp)}°C`;
-  document.getElementById('humidity').textContent = `${weatherData.main.humidity}%`;
-  document.getElementById('pressure').textContent = `${weatherData.main.pressure} hPa`;
-  document.getElementById('windSpeed').textContent = `${Math.round(weatherData.wind.speed * 3.6)} km/h`;
-}
-
-// Atualizar display de localização
 function updateLocationDisplay(location) {
   const locationElement = document.getElementById('locationName');
   if (locationElement) {
@@ -260,37 +223,7 @@ function updateLocationDisplay(location) {
   }
 }
 
-// Inicializar listeners do Firebase
-function initializeFirebaseListeners() {
-  if (!currentUser) return;
-  
-  // Listener para status do ESP específico do usuário
-  const espStatusRef = ref(database, `esp_devices/${currentUser.userId}/status`);
-  onValue(espStatusRef, (snapshot) => {
-    const data = snapshot.val();
-    if (data) {
-      espStatus = data.online ? 'online' : 'offline';
-      lastUpdate = data.lastSeen ? new Date(data.lastSeen) : null;
-      updateESPStatus();
-    }
-  }, (error) => {
-    console.error('Erro ao escutar status ESP:', error);
-  });
-
-  // Listener para estado do relé específico do usuário
-  const relayRef = ref(database, `esp_devices/${currentUser.userId}/relay`);
-  onValue(relayRef, (snapshot) => {
-    const data = snapshot.val();
-    if (data !== null && data.state !== undefined) {
-      relayState = data.state;
-      updateRelayUI();
-    }
-  }, (error) => {
-    console.error('Erro ao escutar relé:', error);
-  });
-}
-
-// Inicializar event listeners dos elementos da interface
+// Inicializar event listeners
 function initializeEventListeners() {
   // Controle do relé
   const relaySwitch = document.getElementById('relaySwitch');
@@ -304,7 +237,7 @@ function initializeEventListeners() {
     logoutBtn.addEventListener('click', logout);
   }
 
-  // Botões do menu - navegação para páginas separadas
+  // Botões do menu
   const pumpConfigBtn = document.getElementById('pumpConfigBtn');
   const userInfoBtn = document.getElementById('userInfoBtn');
   const chartsBtn = document.getElementById('chartsBtn');
@@ -312,67 +245,56 @@ function initializeEventListeners() {
   if (pumpConfigBtn) pumpConfigBtn.addEventListener('click', () => window.location.href = 'configBombas.html');
   if (userInfoBtn) userInfoBtn.addEventListener('click', () => window.location.href = 'infoUsuarios.html');
   if (chartsBtn) chartsBtn.addEventListener('click', () => window.location.href = 'dados.html');
-
-  // Fechar modal ao clicar fora
-  const modalOverlay = document.getElementById('modalOverlay');
-  if (modalOverlay) {
-    modalOverlay.addEventListener('click', (e) => {
-      if (e.target === modalOverlay) {
-        closePanel();
-      }
-    });
-  }
-
-  // Atualizar dados meteorológicos a cada 30 minutos
-  setInterval(getWeatherData, 30 * 60 * 1000);
 }
 
-// Alternar estado do relé
+// Controlar relé - FUNÇÃO PRINCIPAL ATUALIZADA
 async function toggleRelay() {
   const relaySwitch = document.getElementById('relaySwitch');
   const newState = relaySwitch.checked;
 
-  console.log('Alterando estado do relé para:', newState);
+  // Verificar se há dispositivo ativo
+  if (!currentActiveDevice || !currentActiveDevice.arduinoId) {
+    showMessage('Nenhum dispositivo Arduino configurado!', 'error');
+    relaySwitch.checked = false;
+    return;
+  }
+
+  console.log('Alterando estado do Arduino', currentActiveDevice.arduinoId, 'para:', newState);
+
+  // Desabilitar o switch temporariamente
+  relaySwitch.disabled = true;
 
   try {
-    // Atualizar no Firebase para o ESP específico do usuário
-    await set(ref(database, `esp_devices/${currentUser.userId}/relay`), {
+    // Atualizar estado no banco de dados do Arduino
+    const arduinoRef = ref(database, `arduinos/${currentActiveDevice.arduinoId}`);
+    await update(arduinoRef, {
       state: newState,
-      timestamp: Date.now(),
-      changedBy: currentUser.email
+      lastControlled: new Date().toISOString(),
+      controlledBy: currentUser.userId
     });
 
-    // Registrar ação no histórico
-    await logAction('relay_toggle', { newState, timestamp: Date.now() });
-
-    showMessage('Sistema ' + (newState ? 'ligado' : 'desligado') + ' com sucesso!', 'success');
+    console.log('Estado do Arduino atualizado:', newState);
+    
+    // Mostrar mensagem de sucesso
+    showMessage(
+      `${currentActiveDevice.name} ${newState ? 'LIGADO' : 'DESLIGADO'} com sucesso!`, 
+      'success'
+    );
     
   } catch (error) {
-    console.error('Erro ao controlar relé:', error);
+    console.error('Erro ao controlar Arduino:', error);
     showMessage('Erro ao alterar estado do sistema!', 'error');
     
     // Reverter o switch em caso de erro
     relaySwitch.checked = !newState;
+  } finally {
+    // Reabilitar o switch
+    relaySwitch.disabled = false;
   }
 }
 
-// Registrar ação no histórico do usuário
-async function logAction(action, data) {
-  try {
-    const logRef = ref(database, `users/${currentUser.userId}/activity_log`);
-    await push(logRef, {
-      action,
-      data,
-      timestamp: Date.now(),
-      date: new Date().toISOString()
-    });
-  } catch (error) {
-    console.error('Erro ao registrar ação:', error);
-  }
-}
-
-// Atualizar status do ESP
-function updateESPStatus() {
+// Atualizar status do sistema com dispositivo ativo
+function updateSystemStatus(arduinoData = null) {
   const statusElement = document.getElementById('espStatus');
   const statusDot = document.getElementById('statusDot');
   const statusText = document.getElementById('espStatusText');
@@ -380,25 +302,70 @@ function updateESPStatus() {
 
   if (!statusElement || !statusDot || !statusText || !lastSeenElement) return;
 
-  console.log('Atualizando status ESP:', espStatus);
+  if (!currentActiveDevice) {
+    updateSystemStatusNoDevice();
+    return;
+  }
 
-  if (espStatus === 'online') {
+  if (arduinoData && arduinoData.online) {
     statusDot.className = 'status-dot online';
-    statusText.textContent = 'ESP8266 Online';
+    statusText.textContent = `${currentActiveDevice.name} Online`;
     lastSeenElement.textContent = 'Conectado agora';
   } else {
     statusDot.className = 'status-dot offline';
-    statusText.textContent = 'ESP8266 Offline';
-    if (lastUpdate) {
-      lastSeenElement.textContent = `Última conexão: ${formatDateTime(lastUpdate)}`;
+    statusText.textContent = `${currentActiveDevice.name} Offline`;
+    if (arduinoData && arduinoData.lastSeen) {
+      const lastSeen = new Date(arduinoData.lastSeen);
+      lastSeenElement.textContent = `Última conexão: ${formatDateTime(lastSeen)}`;
     } else {
       lastSeenElement.textContent = 'Aguardando primeira conexão...';
     }
   }
 }
 
+// Atualizar status quando não há dispositivos
+function updateSystemStatusNoDevice() {
+  const statusElement = document.getElementById('espStatus');
+  const statusDot = document.getElementById('statusDot');
+  const statusText = document.getElementById('espStatusText');
+  const lastSeenElement = document.getElementById('lastSeen');
+
+  if (!statusElement || !statusDot || !statusText || !lastSeenElement) return;
+
+  statusDot.className = 'status-dot offline';
+  statusText.textContent = 'Nenhum dispositivo configurado';
+  lastSeenElement.textContent = 'Configure um dispositivo Arduino para começar';
+
+  // Desabilitar o switch quando não há dispositivos
+  const relaySwitch = document.getElementById('relaySwitch');
+  if (relaySwitch) {
+    relaySwitch.disabled = true;
+    relaySwitch.checked = false;
+  }
+  
+  updateRelayUI(false);
+}
+
+// Atualizar status offline
+function updateSystemStatusOffline() {
+  const statusElement = document.getElementById('espStatus');
+  const statusDot = document.getElementById('statusDot');
+  const statusText = document.getElementById('espStatusText');
+  const lastSeenElement = document.getElementById('lastSeen');
+
+  if (!statusElement || !statusDot || !statusText || !lastSeenElement) return;
+
+  if (currentActiveDevice) {
+    statusDot.className = 'status-dot offline';
+    statusText.textContent = `${currentActiveDevice.name} Offline`;
+    lastSeenElement.textContent = 'Dispositivo desconectado';
+  } else {
+    updateSystemStatusNoDevice();
+  }
+}
+
 // Atualizar UI do relé
-function updateRelayUI() {
+function updateRelayUI(relayState) {
   const relaySwitch = document.getElementById('relaySwitch');
   const relayStatus = document.getElementById('relayStatus');
 
@@ -406,7 +373,17 @@ function updateRelayUI() {
 
   console.log('Atualizando UI do relé:', relayState);
 
-  relaySwitch.checked = relayState;
+  // Atualizar apenas se o estado for diferente para evitar loop
+  if (relaySwitch.checked !== relayState) {
+    relaySwitch.checked = relayState;
+  }
+  
+  // Habilitar switch apenas se houver dispositivo ativo
+  if (currentActiveDevice && currentActiveDevice.arduinoId) {
+    relaySwitch.disabled = false;
+  } else {
+    relaySwitch.disabled = true;
+  }
   
   if (relayState) {
     relayStatus.textContent = 'LIGADO';
@@ -415,284 +392,6 @@ function updateRelayUI() {
     relayStatus.textContent = 'DESLIGADO';
     relayStatus.className = 'status-text off';
   }
-}
-
-// Abrir painel modal
-function openPanel(panelType) {
-  const modalOverlay = document.getElementById('modalOverlay');
-  const modalContent = document.getElementById('modalContent');
-  
-  if (!modalOverlay || !modalContent) return;
-
-  let content = '';
-  
-  switch (panelType) {
-    case 'pumpConfig':
-      content = getPumpConfigPanel();
-      break;
-    case 'userInfo':
-      content = getUserInfoPanel();
-      break;
-    case 'charts':
-      content = getChartsPanel();
-      break;
-    default:
-      return;
-  }
-  
-  modalContent.innerHTML = content;
-  modalOverlay.classList.add('active');
-  
-  // Adicionar event listeners específicos do painel
-  addPanelEventListeners(panelType);
-}
-
-// Fechar painel modal
-function closePanel() {
-  const modalOverlay = document.getElementById('modalOverlay');
-  if (modalOverlay) {
-    modalOverlay.classList.remove('active');
-  }
-}
-
-// Conteúdo do painel de configuração de bombas
-function getPumpConfigPanel() {
-  return `
-    <div class="panel-header">
-      <h2>⚙️ Configuração de Bombas</h2>
-      <button class="close-btn" onclick="closePanel()">✖</button>
-    </div>
-    <div class="panel-content">
-      <div class="config-section">
-        <h3>Configurações Básicas</h3>
-        <div class="form-group">
-          <label>Nome do Dispositivo:</label>
-          <input type="text" id="deviceName" placeholder="ESP8266 - Jardim">
-        </div>
-        <div class="form-group">
-          <label>Tempo de Irrigação (minutos):</label>
-          <input type="number" id="irrigationTime" min="1" max="60" value="10">
-        </div>
-        <div class="form-group">
-          <label>Intervalo entre Irrigações (horas):</label>
-          <input type="number" id="irrigationInterval" min="1" max="24" value="6">
-        </div>
-      </div>
-      
-      <div class="config-section">
-        <h3>Agendamentos</h3>
-        <div class="schedule-list" id="scheduleList">
-          <div class="schedule-item-config">
-            <span>06:00 - Irrigação matinal</span>
-            <button class="btn-edit">Editar</button>
-          </div>
-          <div class="schedule-item-config">
-            <span>18:00 - Irrigação noturna</span>
-            <button class="btn-edit">Editar</button>
-          </div>
-        </div>
-        <button class="btn btn-primary" id="addSchedule">Adicionar Agendamento</button>
-      </div>
-      
-      <div class="config-actions">
-        <button class="btn btn-primary" id="saveConfig">Salvar Configurações</button>
-        <button class="btn btn-secondary" onclick="closePanel()">Cancelar</button>
-      </div>
-    </div>
-  `;
-}
-
-// Conteúdo do painel de informações do usuário
-function getUserInfoPanel() {
-  return `
-    <div class="panel-header">
-      <h2>👤 Informações do Usuário</h2>
-      <button class="close-btn" onclick="closePanel()">✖</button>
-    </div>
-    <div class="panel-content">
-      <div class="user-profile">
-        <div class="profile-avatar">
-          <div class="avatar-circle">
-            ${currentUser.nome.charAt(0).toUpperCase()}
-          </div>
-        </div>
-        
-        <div class="profile-info">
-          <div class="form-group">
-            <label>Nome Completo:</label>
-            <input type="text" id="fullName" value="${currentUser.nome}" readonly>
-          </div>
-          
-          <div class="form-group">
-            <label>Email:</label>
-            <input type="email" id="userEmailEdit" value="${currentUser.email}" readonly>
-          </div>
-          
-          <div class="form-group">
-            <label>Data de Cadastro:</label>
-            <input type="text" value="${formatDate(new Date())}" readonly>
-          </div>
-          
-          <div class="form-group">
-            <label>Status da Conta:</label>
-            <span class="status-badge active">Ativa</span>
-          </div>
-        </div>
-      </div>
-      
-      <div class="device-info">
-        <h3>Dispositivos Conectados</h3>
-        <div class="device-card">
-          <div class="device-icon">📡</div>
-          <div class="device-details">
-            <h4>ESP8266 Principal</h4>
-            <p>Status: <span class="${espStatus}">${espStatus === 'online' ? 'Online' : 'Offline'}</span></p>
-            <p>Última atualização: ${lastUpdate ? formatDateTime(lastUpdate) : 'Nunca'}</p>
-          </div>
-        </div>
-      </div>
-      
-      <div class="panel-actions">
-        <button class="btn btn-secondary" onclick="closePanel()">Fechar</button>
-      </div>
-    </div>
-  `;
-}
-
-// Conteúdo do painel de gráficos e dados
-function getChartsPanel() {
-  return `
-    <div class="panel-header">
-      <h2>📈 Gráficos e Dados</h2>
-      <button class="close-btn" onclick="closePanel()">✖</button>
-    </div>
-    <div class="panel-content">
-      <div class="stats-overview">
-        <div class="stat-card">
-          <h4>Hoje</h4>
-          <div class="stat-value">12</div>
-          <div class="stat-label">Ativações</div>
-        </div>
-        <div class="stat-card">
-          <h4>Esta Semana</h4>
-          <div class="stat-value">84</div>
-          <div class="stat-label">Ativações</div>
-        </div>
-        <div class="stat-card">
-          <h4>Este Mês</h4>
-          <div class="stat-value">342</div>
-          <div class="stat-label">Ativações</div>
-        </div>
-        <div class="stat-card">
-          <h4>Tempo Total</h4>
-          <div class="stat-value">28h</div>
-          <div class="stat-label">Irrigação</div>
-        </div>
-      </div>
-      
-      <div class="chart-container">
-        <h3>Histórico de Ativações (Últimos 7 dias)</h3>
-        <div class="simple-chart" id="activationsChart">
-          <div class="chart-bar" style="height: 60%"><span>Seg</span></div>
-          <div class="chart-bar" style="height: 80%"><span>Ter</span></div>
-          <div class="chart-bar" style="height: 45%"><span>Qua</span></div>
-          <div class="chart-bar" style="height: 90%"><span>Qui</span></div>
-          <div class="chart-bar" style="height: 70%"><span>Sex</span></div>
-          <div class="chart-bar" style="height: 55%"><span>Sáb</span></div>
-          <div class="chart-bar" style="height: 85%"><span>Dom</span></div>
-        </div>
-      </div>
-      
-      <div class="activity-log">
-        <h3>Atividades Recentes</h3>
-        <div class="log-item">
-          <div class="log-time">Hoje, 14:30</div>
-          <div class="log-action">Sistema ligado manualmente</div>
-        </div>
-        <div class="log-item">
-          <div class="log-time">Hoje, 06:00</div>
-          <div class="log-action">Irrigação automática - 10 min</div>
-        </div>
-        <div class="log-item">
-          <div class="log-time">Ontem, 18:00</div>
-          <div class="log-action">Irrigação automática - 10 min</div>
-        </div>
-      </div>
-      
-      <div class="panel-actions">
-        <button class="btn btn-primary" id="exportData">Exportar Dados</button>
-        <button class="btn btn-secondary" onclick="closePanel()">Fechar</button>
-      </div>
-    </div>
-  `;
-}
-
-// Adicionar event listeners específicos dos painéis
-function addPanelEventListeners(panelType) {
-  switch (panelType) {
-    case 'pumpConfig':
-      const saveConfigBtn = document.getElementById('saveConfig');
-      if (saveConfigBtn) {
-        saveConfigBtn.addEventListener('click', saveConfiguration);
-      }
-      break;
-      
-    case 'charts':
-      const exportDataBtn = document.getElementById('exportData');
-      if (exportDataBtn) {
-        exportDataBtn.addEventListener('click', exportUserData);
-      }
-      break;
-  }
-}
-
-// Salvar configurações
-async function saveConfiguration() {
-  try {
-    const config = {
-      deviceName: document.getElementById('deviceName').value,
-      irrigationTime: parseInt(document.getElementById('irrigationTime').value),
-      irrigationInterval: parseInt(document.getElementById('irrigationInterval').value),
-      timestamp: Date.now()
-    };
-    
-    await set(ref(database, `esp_devices/${currentUser.userId}/config`), config);
-    
-    showMessage('Configurações salvas com sucesso!', 'success');
-    closePanel();
-    
-  } catch (error) {
-    console.error('Erro ao salvar configurações:', error);
-    showMessage('Erro ao salvar configurações!', 'error');
-  }
-}
-
-// Exportar dados do usuário
-function exportUserData() {
-  const data = {
-    user: currentUser,
-    exportDate: new Date().toISOString(),
-    weather: weatherData,
-    systemStatus: {
-      espStatus,
-      relayState,
-      lastUpdate
-    }
-  };
-  
-  const dataStr = JSON.stringify(data, null, 2);
-  const dataBlob = new Blob([dataStr], { type: 'application/json' });
-  const url = URL.createObjectURL(dataBlob);
-  
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = `aquaflux_data_${currentUser.userId}_${new Date().toISOString().split('T')[0]}.json`;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  
-  URL.revokeObjectURL(url);
-  showMessage('Dados exportados com sucesso!', 'success');
 }
 
 // Logout
@@ -704,12 +403,13 @@ function logout() {
   
   // Limpar variáveis globais
   currentUser = null;
+  userDevices = [];
+  currentActiveDevice = null;
   
   // Limpar listeners do Firebase
   try {
-    if (currentUser) {
-      off(ref(database, `esp_devices/${currentUser.userId}/status`));
-      off(ref(database, `esp_devices/${currentUser.userId}/relay`));
+    if (currentActiveDevice && currentActiveDevice.arduinoId) {
+      off(ref(database, `arduinos/${currentActiveDevice.arduinoId}`));
     }
   } catch (error) {
     console.error('Erro ao limpar listeners:', error);
@@ -727,7 +427,10 @@ function redirectToLogin() {
 // Mostrar mensagem
 function showMessage(text, type) {
   const msgContainer = document.getElementById('messageContainer');
-  if (!msgContainer) return;
+  if (!msgContainer) {
+    console.log(`Mensagem (${type}):`, text);
+    return;
+  }
   
   const messageElement = document.createElement('div');
   messageElement.className = `message ${type}`;
@@ -739,7 +442,7 @@ function showMessage(text, type) {
     if (messageElement.parentNode) {
       messageElement.parentNode.removeChild(messageElement);
     }
-  }, 5000);
+  }, 4000);
 }
 
 // Formatar data e hora
@@ -750,15 +453,6 @@ function formatDateTime(date) {
     year: 'numeric',
     hour: '2-digit',
     minute: '2-digit'
-  });
-}
-
-// Formatar apenas data
-function formatDate(date) {
-  return date.toLocaleDateString('pt-BR', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric'
   });
 }
 
@@ -774,14 +468,10 @@ setInterval(() => {
 // Limpeza ao sair da página
 window.addEventListener('beforeunload', () => {
   try {
-    if (currentUser) {
-      off(ref(database, `esp_devices/${currentUser.userId}/status`));
-      off(ref(database, `esp_devices/${currentUser.userId}/relay`));
+    if (currentActiveDevice && currentActiveDevice.arduinoId) {
+      off(ref(database, `arduinos/${currentActiveDevice.arduinoId}`));
     }
   } catch (error) {
     console.error('Erro ao limpar listeners:', error);
   }
 });
-
-// Expor função closePanel globalmente para uso nos botões
-window.closePanel = closePanel;

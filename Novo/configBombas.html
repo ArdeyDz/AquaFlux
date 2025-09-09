@@ -62,95 +62,14 @@
                         <small>Para cálculo do consumo de água</small>
                     </div>
                 </div>
-
-              
             </div>
             <button class="save-config-btn" id="saveConfigBtn">
                 💾 Salvar Configurações
             </button>
         </section>
-
-        <!-- Seção de Agendamentos -->
-        <section class="schedule-section">
-            <h2>⏰ Agendamentos de Irrigação</h2>
-            <div class="schedule-controls">
-                <button class="add-schedule-btn" id="addScheduleBtn">
-                    <span>+</span> Novo Agendamento
-                </button>
-                <div class="schedule-filters">
-                    <select id="deviceFilter">
-                        <option value="all">Todos os dispositivos</option>
-                    </select>
-                </div>
-            </div>
-            
-            <div class="schedules-list" id="schedulesList">
-                <!-- Agendamentos serão carregados dinamicamente -->
-            </div>
-        </section>
     </main>
 
-    <!-- Modal para Adicionar/Editar Agendamento -->
-    <div class="modal-overlay" id="scheduleModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3 id="modalTitle">Novo Agendamento</h3>
-                <button class="close-modal" id="closeModal">×</button>
-            </div>
-            <div class="modal-body">
-                <div class="form-group">
-                    <label for="scheduleDevice">Dispositivo:</label>
-                    <select id="scheduleDevice" required>
-                        <option value="">Selecione um dispositivo</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="scheduleTime">Horário:</label>
-                    <input type="time" id="scheduleTime" required>
-                </div>
-            
-                <div class="form-group">
-                    <label>Dias da Semana:</label>
-                    <div class="days-selector">
-                        <label class="day-checkbox">
-                            <input type="checkbox" value="0"> Dom
-                        </label>
-                        <label class="day-checkbox">
-                            <input type="checkbox" value="1"> Seg
-                        </label>
-                        <label class="day-checkbox">
-                            <input type="checkbox" value="2"> Ter
-                        </label>
-                        <label class="day-checkbox">
-                            <input type="checkbox" value="3"> Qua
-                        </label>
-                        <label class="day-checkbox">
-                            <input type="checkbox" value="4"> Qui
-                        </label>
-                        <label class="day-checkbox">
-                            <input type="checkbox" value="5"> Sex
-                        </label>
-                        <label class="day-checkbox">
-                            <input type="checkbox" value="6"> Sáb
-                        </label>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label for="scheduleActive">Status:</label>
-                    <div class="checkbox-group">
-                        <input type="checkbox" id="scheduleActive" checked>
-                        <label for="scheduleActive">Agendamento ativo</label>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-primary" id="saveScheduleBtn">Salvar</button>
-                <button class="btn btn-secondary" id="cancelScheduleBtn">Cancelar</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal para Adicionar Dispositivo -->
+    <!-- Modal para Adicionar Dispositivo - CORRIGIDO -->
     <div class="modal-overlay" id="deviceModal">
         <div class="modal-content">
             <div class="modal-header">
@@ -175,20 +94,21 @@
                     <h4>📋 Instruções de Configuração:</h4>
                     <ol>
                         <li>Configure o ESP8266 com o ID fornecido acima</li>
+                        <li>Copie o código de segurança exibido no Serial Monitor</li>
                         <li>Conecte o ESP8266 à sua rede Wi-Fi</li>
-                        <li>O dispositivo aparecerá automaticamente na lista</li>
+                        <li>O dispositivo será autorizado automaticamente</li>
                     </ol>
                 </div>
             </div>
             <div class="modal-footer">
-                <button class="btn btn-primary" id="addDeviceConfirm">Adicionar Dispositivo</button>
+                <button class="btn btn-primary" id="addDeviceConfirm">Vincular Arduino</button>
                 <button class="btn btn-secondary" id="cancelDeviceBtn">Cancelar</button>
             </div>
         </div>
     </div>
 
-    <div id="messageContainer" class="message-container"></div>
-
     <script type="module" src="javascript/pump-config.js"></script>
+
+   
 </body>
 </html>
