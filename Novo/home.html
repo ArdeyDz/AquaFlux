@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AquaFlux - Dashboard</title>
     <link rel="stylesheet" href="css/home.css">
+    <link rel="icon" type="image/x-icon" href="img/logo.ico">
 </head>
 <body>
     <!-- Header Principal -->
@@ -124,37 +125,46 @@
             </div>
 
             <!-- Card de Menu de Opções -->
-            <div class="card menu-card">
-                <h3 class="card-title">
-                    <span class="card-icon">🎛️</span>
-                    Menu de Controle
-                </h3>
-                <div class="menu-buttons">
-                    <button class="menu-btn" id="pumpConfigBtn">
-                        <span class="btn-icon">⚙️</span>
-                        <div class="btn-content">
-                            <span class="btn-title">Configuração de Bombas</span>
-                            <span class="btn-subtitle">Ajustar e agendar irrigação</span>
-                        </div>
-                    </button>
-                    
-                    <button class="menu-btn" id="userInfoBtn">
-                        <span class="btn-icon">👤</span>
-                        <div class="btn-content">
-                            <span class="btn-title">Informações do Usuário</span>
-                            <span class="btn-subtitle">Perfil e dados pessoais</span>
-                        </div>
-                    </button>
-                    
-                    <button class="menu-btn" id="chartsBtn">
-                        <span class="btn-icon">📈</span>
-                        <div class="btn-content">
-                            <span class="btn-title">Gráficos e Dados</span>
-                            <span class="btn-subtitle">Estatísticas e relatórios</span>
-                        </div>
-                    </button>
+                <!-- Seção de Menu -->
+            <div class="card">
+                <div class="card-title">
+                 <span class="card-icon">🎛️</span>
+                    Menu Principal
                 </div>
-            </div>
+            <div class="menu-buttons">
+            <button class="menu-btn" id="pumpConfigBtn">
+                <div class="btn-icon">⚙️</div>
+               <div class="btn-content">
+                  <span class="btn-title">Configuração de Bombas</span>
+                  <span class="btn-subtitle">Configure dispositivos e agendamentos</span>
+              </div>
+            </button>
+        
+            <button class="menu-btn" id="chartsBtn">
+             <div class="btn-icon">📊</div>
+              <div class="btn-content">
+                   <span class="btn-title">Dados e Relatórios</span>
+                   <span class="btn-subtitle">Visualize estatísticas e histórico</span>
+              </div>
+            </button>
+        
+            <button class="menu-btn" id="userInfoBtn">
+              <div class="btn-icon">👤</div>
+              <div class="btn-content">
+                    <span class="btn-title">Perfil do Usuário</span>
+                    <span class="btn-subtitle">Gerencie suas informações pessoais</span>
+             </div>
+            </button>
+            <button class="menu-btn" id="terraBtn">
+                <div class="btn-icon">🌱</div>
+                <div class="btn-content">
+                 <span class="btn-title">Terra - Assistente IA</span>
+                 <span class="btn-subtitle">Tire dúvidas sobre irrigação e agricultura</span>
+             </div>
+            </button>
+     </div>
+    </div>
+
         </div>
     </main>
 

@@ -475,3 +475,6 @@ window.addEventListener('beforeunload', () => {
     console.error('Erro ao limpar listeners:', error);
   }
 });
+// Botão Terra IA
+const terraBtn = document.getElementById('terraBtn');
+if (terraBtn) terraBtn.addEventListener('click', () => window.location.href = 'terra.html');
