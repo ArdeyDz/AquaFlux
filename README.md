@@ -13,7 +13,7 @@ Unindo sensores, hardware de mercado, inteligência de dados e automação via A
 
 ***
 
-## 🎯 Funcionalidades Principais
+## Funcionalidades Principais
 - **Dashboard inteligente** com dados de uso e desempenho atualizados
 - **Controle de bombas/irrigação** via ESP8266 + Arduino
 - **Banco de Dados Realtime (Firebase)** para informações de usuários e dispositivos
@@ -26,7 +26,7 @@ Unindo sensores, hardware de mercado, inteligência de dados e automação via A
 
 ***
 
-## 🛠️ Tecnologias Utilizadas
+## Tecnologias Utilizadas
 - **Frontend:** HTML, CSS, JavaScript ES6
 - **Backend:** C++ (Arduino)
 - **Banco de Dados:** Firebase Realtime Database
@@ -64,7 +64,7 @@ Unindo sensores, hardware de mercado, inteligência de dados e automação via A
 ```
 ***
 
-## 🖥️ Pré-requisitos para uso/teste
+## Pré-requisitos para uso/teste
 - Acesse: **[AquaFlux Web App](https://aquafluxweb.web.app/)**
 - Recomenda-se navegador atualizado (Chrome, Edge, Firefox)
 - Cadastro válido (CPF/CNPJ), e-mail e telefone reais para utilização plena
@@ -72,7 +72,7 @@ Unindo sensores, hardware de mercado, inteligência de dados e automação via A
 
 ***
 
-## 👥 Equipe & Autores
+## Equipe & Autores
 | Nome             | Função                  |
 |------------------|------------------------|
 | Andrey Dizioli   | Web Design             |
@@ -83,7 +83,7 @@ Unindo sensores, hardware de mercado, inteligência de dados e automação via A
 
 ***
 
-## 💡 Diferenciais & Oportunidades de Evolução
+## Diferenciais & Oportunidades de Evolução
 - Interface e experiência inspiradas nas melhores práticas de SaaS e web apps modernos
 - IA integrada para tutoriais e dicas ao usuário (Terra Assistant)
 - Pronto para expansão com sensores adicionais e novos tipos de automação
@@ -92,14 +92,14 @@ Unindo sensores, hardware de mercado, inteligência de dados e automação via A
 
 ***
 
-## 📄 Documentação/Links Úteis
+## Documentação/Links Úteis
 - [Documentação Firebase](https://firebase.google.com/docs/database/)
 - [Referência ESP8266/Arduino](https://arduino-esp8266.readthedocs.io/)
 - [Guia Design Responsivo](https://developer.mozilla.org/pt-BR/docs/Web/CSS/Media_Queries)
 
 ***
 
-## 📢 Aviso Legal  
+## Aviso Legal  
 Este sistema foi desenvolvido para fins educacionais, com potencial de evolução para projetos reais de gestão hídrica e agricultura inteligente.
 
 ***
