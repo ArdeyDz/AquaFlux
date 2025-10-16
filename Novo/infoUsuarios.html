@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+    <noscript>
+     <style>
+     body { display: none; }
+     </style>
+     <meta http-equiv="refresh" content="0;url=/index.html">
+    </noscript>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AquaFlux - Informações do Usuário</title>
@@ -122,21 +128,21 @@
                     <div class="form-row">
                         <div class="form-group small">
                             <label for="number">Número:</label>
-                            <input type="text" id="number">
+                            <input type="text" id="number" maxlength="5">
                         </div>
                         <div class="form-group">
                             <label for="complement">Complemento:</label>
-                            <input type="text" id="complement" placeholder="Apto, Bloco, etc.">
+                            <input type="text" id="complement" placeholder="Apto, Bloco, etc." maxlength="10">
                         </div>
                     </div>
                     <div class="form-row">
                         <div class="form-group">
                             <label for="neighborhood">Bairro:</label>
-                            <input type="text" id="neighborhood">
+                            <input type="text" id="neighborhood" maxlength="30">
                         </div>
                         <div class="form-group">
                             <label for="city">Cidade:</label>
-                            <input type="text" id="city">
+                            <input type="text" id="city" maxlength="30">
                         </div>
                         <div class="form-group small">
                             <label for="state">Estado:</label>

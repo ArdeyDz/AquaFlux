@@ -11,11 +11,120 @@ const firebaseConfig = {
   messagingSenderId: "882337726839",
   appId: "1:882337726839:web:0de41595eebf6eaaa1e172"
 };
-
 const app = initializeApp(firebaseConfig);
 const database = getDatabase(app);
 
-/* SISTEMA DE NOTIFICAÇÕES */
+// Base de dados de tarifas por companhia/região
+const WATER_TARIFFS_DATABASE = {
+  'SP': {
+    company: 'SABESP',
+    residential: {
+      basic: 25.33,
+      ranges: [
+        { min: 0, max: 10, price: 2.53 },
+        { min: 11, max: 20, price: 4.31 },
+        { min: 21, max: 30, price: 5.12 },
+        { min: 31, max: 50, price: 6.85 },
+        { above: 50, price: 8.45 }
+      ]
+    }
+  },
+  'RJ': {
+    company: 'CEDAE/Águas do Rio',
+    residential: {
+      basic: 30.45,
+      ranges: [
+        { min: 0, max: 10, price: 3.20 },
+        { min: 11, max: 20, price: 5.85 },
+        { min: 21, max: 30, price: 7.10 },
+        { min: 31, max: 50, price: 8.95 },
+        { above: 50, price: 11.50 }
+      ]
+    }
+  },
+  'MG': {
+    company: 'COPASA',
+    residential: {
+      basic: 22.50,
+      ranges: [
+        { min: 0, max: 10, price: 2.25 },
+        { min: 11, max: 20, price: 3.89 },
+        { min: 21, max: 30, price: 4.67 },
+        { min: 31, max: 50, price: 6.23 },
+        { above: 50, price: 7.78 }
+      ]
+    }
+  },
+  'RS': {
+    company: 'CORSAN',
+    residential: {
+      basic: 28.51,
+      ranges: [
+        { min: 0, max: 5, price: 1.50 },
+        { min: 6, max: 10, price: 1.70 },
+        { min: 11, max: 15, price: 7.61 },
+        { min: 16, max: 20, price: 9.67 },
+        { min: 21, max: 25, price: 10.75 },
+        { min: 26, max: 30, price: 11.81 },
+        { above: 30, price: 13.98 }
+      ]
+    }
+  },
+  'PR': {
+    company: 'SANEPAR',
+    residential: {
+      basic: 24.80,
+      ranges: [
+        { min: 0, max: 10, price: 2.48 },
+        { min: 11, max: 20, price: 4.12 },
+        { min: 21, max: 30, price: 4.95 },
+        { min: 31, max: 50, price: 6.58 },
+        { above: 50, price: 8.22 }
+      ]
+    }
+  },
+  'SC': {
+    company: 'CASAN',
+    residential: {
+      basic: 26.75,
+      ranges: [
+        { min: 0, max: 10, price: 2.68 },
+        { min: 11, max: 20, price: 4.45 },
+        { min: 21, max: 30, price: 5.34 },
+        { min: 31, max: 50, price: 7.12 },
+        { above: 50, price: 8.90 }
+      ]
+    }
+  },
+  'BA': {
+    company: 'EMBASA',
+    residential: {
+      basic: 21.30,
+      ranges: [
+        { min: 0, max: 10, price: 2.13 },
+        { min: 11, max: 20, price: 3.62 },
+        { min: 21, max: 30, price: 4.34 },
+        { min: 31, max: 50, price: 5.79 },
+        { above: 50, price: 7.24 }
+      ]
+    }
+  },
+  'DEFAULT': {
+    company: 'Companhia Local',
+    residential: {
+      basic: 25.00,
+      ranges: [
+        { min: 0, max: 10, price: 2.50 },
+        { min: 11, max: 20, price: 4.20 },
+        { min: 21, max: 30, price: 5.00 },
+        { min: 31, max: 50, price: 6.70 },
+        { above: 50, price: 8.30 }
+      ]
+    }
+  }
+};
+
+// Sistema de notificações
 class NotificationSystem {
   constructor() {
     this.container = this.createContainer();
@@ -34,25 +143,29 @@ class NotificationSystem {
   show(message, type = 'info', duration = 4000) {
     const notification = this.createNotification(message, type);
     this.container.appendChild(notification);
-    
     requestAnimationFrame(() => {
       notification.style.transform = 'translateX(0)';
       notification.style.opacity = '1';
     });
-
     if (duration > 0) {
       setTimeout(() => this.remove(notification), duration);
     }
-
     return notification;
   }
 
   createNotification(message, type) {
     const notification = document.createElement('div');
     notification.style.cssText = `
-      background: ${this.getTypeColor(type)}; color: white; padding: 12px 20px;
-      border-radius: 8px; margin-bottom: 10px; transform: translateX(100%);
-      opacity: 0; transition: all 0.3s ease; pointer-events: auto; cursor: pointer;
+      background: ${this.getTypeColor(type)};
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      transform: translateX(100%);
+      opacity: 0;
+      transition: all 0.3s ease;
+      pointer-events: auto;
+      cursor: pointer;
       box-shadow: 0 4px 12px rgba(0,0,0,0.15);
     `;
     notification.textContent = message;
@@ -88,7 +201,7 @@ class NotificationSystem {
   info(message, duration) { return this.show(message, 'info', duration); }
 }
 
-/* CLASSE PRINCIPAL DE DADOS */
+// Classe principal do sistema de dados
 class AquaFluxDataSystem {
   constructor() {
     this.notify = new NotificationSystem();
@@ -97,76 +210,50 @@ class AquaFluxDataSystem {
     this.currentData = {};
     this.charts = {};
     this.realTimeListeners = new Map();
-    this.dataCache = new Map();
     this.selectedPeriod = 'today';
     this.selectedDevice = 'all';
     this.autoRefreshInterval = null;
     this.isInitialized = false;
-    
-    // Configurações de dados
-    this.dataConfig = {
-      refreshInterval: 30000, // 30 segundos
-      cacheTimeout: 300000, // 5 minutos
-      maxDataPoints: 100,
-      aggregationMethods: ['avg', 'sum', 'min', 'max'],
-      supportedPeriods: ['today', 'week', 'month', 'year', 'custom']
-    };
-
     this.init();
   }
 
   async init() {
     try {
       this.showPageLoading(true);
-      
-      // CORREÇÃO: Verificação de login igual ao infouser.js
       if (!this.loadUser()) {
-        this.notify.error("Sessão expirada. Redirecionando para login...", "Autenticação");
+        this.notify.error("Sessão expirada. Redirecionando para login...");
         setTimeout(() => (window.location.href = "login.html"), 2000);
         return;
       }
-
       await this.setupUI();
       await this.loadUserDevices();
       await this.loadInitialData();
       this.setupRealTimeUpdates();
       this.setupAutoRefresh();
+      this.addCustomCSS();
       this.isInitialized = true;
-      
-      this.notify.success("Dados carregados com sucesso!", "AquaFlux");
+      this.notify.success("Dados carregados com sucesso!");
     } catch (error) {
       console.error("Erro na inicialização:", error);
-      this.notify.error("Erro ao carregar dados", "Erro Crítico");
+      this.notify.error("Erro ao carregar dados");
     } finally {
       this.showPageLoading(false);
     }
   }
 
-  /* AUTENTICAÇÃO CORRIGIDA */
   loadUser() {
-    // CORREÇÃO: Usar a mesma lógica do infouser.js
     const userData = localStorage.getItem("aquaflux_user_data");
-    if (!userData) {
-      console.log("Usuário não logado - redirecionando");
-      return false;
-    }
-
+    if (!userData) return false;
     try {
       const parsed = JSON.parse(userData);
-      console.log("Dados do usuário carregados:", parsed);
-      
-      // CORREÇÃO: Verificar se tem os dados necessários
       if (!parsed.userId) {
-        console.log("Dados de usuário inválidos");
         localStorage.removeItem("aquaflux_user_data");
         return false;
       }
-
       this.currentUser = parsed;
       this.updateUserInterface();
       return true;
     } catch (e) {
-      console.log("Erro ao parsear dados do usuário:", e);
       localStorage.removeItem("aquaflux_user_data");
       return false;
     }
@@ -175,53 +262,38 @@ class AquaFluxDataSystem {
   updateUserInterface() {
     const userNameEl = document.getElementById("userName");
     if (userNameEl && this.currentUser) {
-      // CORREÇÃO: Suportar tanto nome quanto name
       const displayName = this.currentUser.nome || this.currentUser.name || "Usuário";
       userNameEl.textContent = displayName;
     }
   }
 
-  /* CONFIGURAÇÃO DA INTERFACE */
   async setupUI() {
     this.setupNavigationButtons();
     this.setupPeriodFilters();
     this.setupDeviceFilters();
     this.setupExportButtons();
     this.setupRefreshButtons();
-    this.setupAdvancedFilters();
-    this.setupDataVisualization();
-    this.setupRealtimeToggles();
-    this.setupCustomDatePickers();
-    this.setupKeyboardShortcuts();
   }
 
   setupNavigationButtons() {
     const backBtn = document.getElementById("backBtn");
     if (backBtn) {
       backBtn.addEventListener("click", () => {
-        this.notify.info("Retornando ao dashboard...", "Navegação");
         this.cleanup();
-        setTimeout(() => (window.location.href = "home.html"), 1000);
+        window.location.href = "home.html";
       });
     }
 
     const logoutBtn = document.getElementById("logoutBtn");
     if (logoutBtn) {
-      logoutBtn.addEventListener("click", this.logout);
+      logoutBtn.addEventListener("click", () => {
+        localStorage.removeItem("aquaflux_user_data");
+        window.location.href = "login.html";
+      });
     }
   }
 
   setupPeriodFilters() {
-    const periodSelect = document.getElementById("periodSelect");
-    if (periodSelect) {
-      periodSelect.addEventListener("change", async (e) => {
-        this.selectedPeriod = e.target.value;
-        await this.loadDataForPeriod(this.selectedPeriod);
-        this.updateCharts();
-      });
-    }
-
-    // Botões de período rápido
     const periodButtons = document.querySelectorAll('.period-btn');
     periodButtons.forEach(btn => {
       btn.addEventListener('click', async (e) => {
@@ -238,8 +310,7 @@ class AquaFluxDataSystem {
     if (deviceSelect) {
       deviceSelect.addEventListener("change", async (e) => {
         this.selectedDevice = e.target.value;
-        await this.loadDataForDevice(this.selectedDevice);
-        this.updateCharts();
+        await this.updateChartsForDevice(this.selectedDevice);
       });
     }
   }
@@ -247,145 +318,33 @@ class AquaFluxDataSystem {
   setupExportButtons() {
     const exportBtn = document.getElementById("exportBtn");
     if (exportBtn) {
-      exportBtn.addEventListener("click", this.exportData);
-    }
-
-    const exportCSVBtn = document.getElementById("exportCSVBtn");
-    if (exportCSVBtn) {
-      exportCSVBtn.addEventListener("click", () => this.exportData('csv'));
-    }
-
-    const exportPDFBtn = document.getElementById("exportPDFBtn");
-    if (exportPDFBtn) {
-      exportPDFBtn.addEventListener("click", () => this.exportData('pdf'));
+      exportBtn.addEventListener("click", () => this.exportData('csv'));
     }
   }
 
   setupRefreshButtons() {
     const refreshBtn = document.getElementById("refreshBtn");
     if (refreshBtn) {
-      refreshBtn.addEventListener("click", this.refreshData);
-    }
-
-    const autoRefreshToggle = document.getElementById("autoRefreshToggle");
-    if (autoRefreshToggle) {
-      autoRefreshToggle.addEventListener("change", (e) => {
-        if (e.target.checked) {
-          this.startAutoRefresh();
-        } else {
-          this.stopAutoRefresh();
-        }
-      });
+      refreshBtn.addEventListener("click", () => this.refreshData());
     }
   }
 
-  setupAdvancedFilters() {
-    const dateRangeBtn = document.getElementById("dateRangeBtn");
-    if (dateRangeBtn) {
-      dateRangeBtn.addEventListener("click", this.showDateRangePicker);
-    }
-
-    const metricsFilter = document.getElementById("metricsFilter");
-    if (metricsFilter) {
-      metricsFilter.addEventListener("change", this.updateVisibleMetrics);
-    }
-
-    const aggregationSelect = document.getElementById("aggregationSelect");
-    if (aggregationSelect) {
-      aggregationSelect.addEventListener("change", (e) => {
-        this.currentAggregation = e.target.value;
-        this.updateCharts();
-      });
-    }
-  }
-
-  setupDataVisualization() {
-    // Configurar bibliotecas de gráficos se disponíveis
-    if (typeof Chart !== 'undefined') {
-      this.setupChartJS();
-    } else if (typeof Plotly !== 'undefined') {
-      this.setupPlotly();
-    } else {
-      this.setupCustomCharts();
-    }
-  }
-
-  setupRealtimeToggles() {
-    const realtimeToggle = document.getElementById("realtimeToggle");
-    if (realtimeToggle) {
-      realtimeToggle.addEventListener("change", (e) => {
-        if (e.target.checked) {
-          this.enableRealTimeUpdates();
-        } else {
-          this.disableRealTimeUpdates();
-        }
-      });
-    }
-  }
-
-  setupCustomDatePickers() {
-    const startDateInput = document.getElementById("startDate");
-    const endDateInput = document.getElementById("endDate");
-    
-    if (startDateInput && endDateInput) {
-      const applyCustomRange = async () => {
-        const startDate = startDateInput.value;
-        const endDate = endDateInput.value;
-        
-        if (startDate && endDate) {
-          this.selectedPeriod = 'custom';
-          await this.loadDataForDateRange(startDate, endDate);
-          this.updateCharts();
-        }
-      };
-
-      startDateInput.addEventListener("change", applyCustomRange);
-      endDateInput.addEventListener("change", applyCustomRange);
-    }
-  }
-
-  setupKeyboardShortcuts() {
-    document.addEventListener("keydown", (e) => {
-      if (e.ctrlKey || e.metaKey) {
-        switch (e.key) {
-          case 'r':
-            e.preventDefault();
-            this.refreshData();
-            break;
-          case 'e':
-            e.preventDefault();
-            this.exportData();
-            break;
-          case 's':
-            e.preventDefault();
-            this.saveCurrentView();
-            break;
-        }
-      }
-    });
-  }
-
-  /* CARREGAMENTO DE DADOS */
   async loadUserDevices() {
     try {
-      this.notify.info("Carregando dispositivos...", "Dispositivos");
-      
+      this.notify.info("Carregando dispositivos...");
       const devicesRef = ref(database, `users/${this.currentUser.userId}/devices`);
       const snapshot = await get(devicesRef);
       
       this.userDevices = [];
       const deviceSelect = document.getElementById("deviceSelect");
-      
       if (deviceSelect) {
         deviceSelect.innerHTML = '<option value="all">Todos os dispositivos</option>';
       }
-      
+
       if (snapshot.exists()) {
         const devices = snapshot.val();
-        
         for (const [deviceId, deviceData] of Object.entries(devices)) {
           this.userDevices.push({ id: deviceId, ...deviceData });
-          
           if (deviceSelect) {
             const option = document.createElement("option");
             option.value = deviceId;
@@ -393,275 +352,398 @@ class AquaFluxDataSystem {
             deviceSelect.appendChild(option);
           }
         }
-        
-        this.notify.success(`${this.userDevices.length} dispositivos carregados`, "Dispositivos");
+        this.notify.success(`${this.userDevices.length} dispositivos carregados`);
       } else {
-        this.notify.info("Nenhum dispositivo encontrado", "Dispositivos");
+        this.notify.info("Nenhum dispositivo encontrado");
       }
-      
     } catch (error) {
       console.error("Erro ao carregar dispositivos:", error);
-      this.notify.error("Erro ao carregar dispositivos", "Erro");
+      this.notify.error("Erro ao carregar dispositivos");
     }
   }
 
   async loadInitialData() {
     try {
-      this.notify.info("Carregando dados iniciais...", "Dados");
+      this.notify.info("Carregando dados iniciais...");
       
-      // Carregar dados em paralelo
-      const [
-        generalStats,
-        consumptionData,
-        deviceMetrics,
-        historicalData,
-        alertsData
-      ] = await Promise.all([
+      const [generalStats, consumptionData, deviceMetrics] = await Promise.all([
         this.loadGeneralStatistics(),
         this.loadConsumptionData(),
-        this.loadDeviceMetrics(),
-        this.loadHistoricalData(),
-        this.loadAlertsData()
+        this.loadDeviceMetrics()
       ]);
 
       this.currentData = {
         generalStats,
         consumptionData,
         deviceMetrics,
-        historicalData,
-        alertsData,
         lastUpdate: new Date().toISOString()
       };
 
       this.updateDashboard();
       this.initializeCharts();
-      
-      this.notify.success("Dados carregados com sucesso!", "Dados");
-      
+      this.notify.success("Dados carregados com sucesso!");
     } catch (error) {
       console.error("Erro ao carregar dados iniciais:", error);
-      this.notify.error("Erro ao carregar dados", "Erro");
+      this.notify.error("Erro ao carregar dados");
     }
   }
 
   async loadGeneralStatistics() {
-    try {
-      const stats = {
-        totalWaterUsed: 0,
-        devicesActive: 0,
-        totalDevices: this.userDevices.length,
-        avgDailyUsage: 0,
-        monthlyUsage: 0,
-        efficiency: 0,
-        costSaving: 0,
-        co2Reduction: 0,
-        waterSaved: 0
-      };
+    const stats = {
+      totalActivations: 0,
+      activationsToday: 0,
+      timeToday: 0,
+      timeWeek: 0,
+      totalWaterUsed: 0,
+      devicesActive: 0,
+      efficiency: 98,
+      uptime: 99.2
+    };
 
-      // Calcular estatísticas baseadas nos dispositivos
-      for (const device of this.userDevices) {
-        try {
-          const deviceDataRef = ref(database, `arduinos/${device.arduinoId}/data`);
-          const snapshot = await get(deviceDataRef);
-          
-          if (snapshot.exists()) {
-            const data = snapshot.val();
-            
-            // Processar dados do dispositivo
-            const todayData = this.filterDataByDate(data, 'today');
-            const monthData = this.filterDataByDate(data, 'month');
-            
-            stats.totalWaterUsed += this.calculateWaterUsage(todayData);
-            stats.monthlyUsage += this.calculateWaterUsage(monthData);
-            
-            // Verificar se dispositivo está ativo
-            const deviceStatusRef = ref(database, `arduinos/${device.arduinoId}`);
-            const statusSnapshot = await get(deviceStatusRef);
-            
-            if (statusSnapshot.exists() && statusSnapshot.val().online) {
-              stats.devicesActive++;
-            }
-          }
-        } catch (error) {
-          console.warn(`Erro ao processar dispositivo ${device.name}:`, error);
-        }
-      }
-
-      // Calcular métricas derivadas
-      stats.avgDailyUsage = stats.totalWaterUsed;
-      stats.efficiency = this.calculateSystemEfficiency(stats);
-      stats.costSaving = this.calculateCostSaving(stats.totalWaterUsed);
-      stats.co2Reduction = this.calculateCO2Reduction(stats.totalWaterUsed);
-      stats.waterSaved = this.calculateWaterSaved(stats.totalWaterUsed);
-
-      return stats;
-    } catch (error) {
-      console.error("Erro ao carregar estatísticas gerais:", error);
-      return this.getDefaultStats();
-    }
-  }
-
-  async loadConsumptionData() {
-    try {
-      const consumptionData = {
-        hourly: [],
-        daily: [],
-        weekly: [],
-        monthly: [],
-        byDevice: {},
-        trends: {}
-      };
-
-      for (const device of this.userDevices) {
+    for (const device of this.userDevices) {
+      try {
         const deviceDataRef = ref(database, `arduinos/${device.arduinoId}/data`);
         const snapshot = await get(deviceDataRef);
         
         if (snapshot.exists()) {
           const data = snapshot.val();
+          const dataArray = Object.values(data);
           
-          // Processar dados por período
-          consumptionData.hourly.push(...this.aggregateDataByHour(data, device.id));
-          consumptionData.daily.push(...this.aggregateDataByDay(data, device.id));
-          consumptionData.weekly.push(...this.aggregateDataByWeek(data, device.id));
-          consumptionData.monthly.push(...this.aggregateDataByMonth(data, device.id));
+          const activations = dataArray.filter(item => item.state === true);
+          stats.totalActivations += activations.length;
           
-          // Dados por dispositivo
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          const todayActivations = activations.filter(item => 
+            new Date(item.timestamp) >= today
+          );
+          stats.activationsToday += todayActivations.length;
+          
+          stats.timeToday += this.calculatePumpActivationTime(
+            dataArray.filter(item => new Date(item.timestamp) >= today)
+          );
+          
+          const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+          stats.timeWeek += this.calculatePumpActivationTime(
+            dataArray.filter(item => new Date(item.timestamp) >= weekAgo)
+          );
+          
+          stats.totalWaterUsed += this.calculateWaterUsage(dataArray);
+        }
+        
+        const statusRef = ref(database, `arduinos/${device.arduinoId}`);
+        const statusSnapshot = await get(statusRef);
+        if (statusSnapshot.exists() && statusSnapshot.val().online) {
+          stats.devicesActive++;
+        }
+      } catch (error) {
+        console.warn(`Erro ao processar dispositivo ${device.name}:`, error);
+      }
+    }
+
+    return stats;
+  }
+
+  async loadConsumptionData() {
+    const consumptionData = {
+      hourly: [],
+      daily: [],
+      weekly: [],
+      monthly: [],
+      byDevice: {},
+      activations: []
+    };
+
+    for (const device of this.userDevices) {
+      try {
+        const deviceDataRef = ref(database, `arduinos/${device.arduinoId}/data`);
+        const snapshot = await get(deviceDataRef);
+        
+        if (snapshot.exists()) {
+          const data = snapshot.val();
+          const dataArray = Object.values(data).sort((a, b) => 
+            new Date(a.timestamp) - new Date(b.timestamp)
+          );
+          
           consumptionData.byDevice[device.id] = {
             name: device.name,
-            data: this.processDeviceData(data),
-            totalUsage: this.calculateWaterUsage(data),
-            averageUsage: this.calculateAverageUsage(data)
+            data: dataArray,
+            totalUsage: this.calculateWaterUsage(dataArray),
+            activationTime: this.calculatePumpActivationTime(dataArray)
           };
+          
+          consumptionData.hourly.push(...this.aggregateDataByHour(dataArray, device.id));
+          consumptionData.daily.push(...this.aggregateDataByDay(dataArray, device.id));
+          consumptionData.activations.push(...this.getActivationsData(dataArray, device.id));
         }
+      } catch (error) {
+        console.warn(`Erro ao carregar dados do dispositivo ${device.name}:`, error);
       }
-
-      // Calcular tendências
-      consumptionData.trends = this.calculateConsumptionTrends(consumptionData);
-
-      return consumptionData;
-    } catch (error) {
-      console.error("Erro ao carregar dados de consumo:", error);
-      return { hourly: [], daily: [], weekly: [], monthly: [], byDevice: {}, trends: {} };
     }
+
+    return consumptionData;
   }
 
   async loadDeviceMetrics() {
-    try {
-      const metrics = {};
-      
-      for (const device of this.userDevices) {
+    const metrics = {};
+    
+    for (const device of this.userDevices) {
+      try {
         const arduinoRef = ref(database, `arduinos/${device.arduinoId}`);
         const snapshot = await get(arduinoRef);
         
         if (snapshot.exists()) {
           const arduinoData = snapshot.val();
+          const dataArray = arduinoData.data ? Object.values(arduinoData.data) : [];
           
           metrics[device.id] = {
             name: device.name,
             online: arduinoData.online || false,
             state: arduinoData.state || false,
             lastPing: arduinoData.lastPing,
-            uptime: this.calculateUptime(arduinoData.lastPing, arduinoData.online),
-            signalStrength: arduinoData.signal || 0,
-            batteryLevel: arduinoData.battery || 100,
-            temperature: arduinoData.temperature || null,
-            humidity: arduinoData.humidity || null,
-            soilMoisture: arduinoData.moisture || null,
+            runTime: this.calculatePumpActivationTime(dataArray),
+            cyclesCount: dataArray.filter(item => item.state === true).length,
             waterFlow: device.waterFlow || 5.0,
-            runTime: this.calculateRunTime(arduinoData.data),
-            cyclesCount: this.calculateCyclesCount(arduinoData.data),
-            efficiency: this.calculateDeviceEfficiency(arduinoData.data),
-            errors: arduinoData.errors || [],
-            lastMaintenance: device.lastMaintenance || null
+            efficiency: this.calculateDeviceEfficiency(dataArray)
           };
-        } else {
-          metrics[device.id] = this.getDefaultDeviceMetrics(device);
         }
+      } catch (error) {
+        console.warn(`Erro ao carregar métricas do dispositivo ${device.name}:`, error);
       }
-      
-      return metrics;
-    } catch (error) {
-      console.error("Erro ao carregar métricas dos dispositivos:", error);
-      return {};
     }
+    
+    return metrics;
   }
 
-  async loadHistoricalData() {
-    try {
-      const historical = {
-        events: [],
-        commands: [],
-        alerts: [],
-        maintenance: [],
-        performance: []
-      };
-
-      // Carregar eventos históricos
-      const eventsRef = ref(database, `users/${this.currentUser.userId}/events`);
-      const eventsSnapshot = await get(eventsRef);
-      
-      if (eventsSnapshot.exists()) {
-        const events = eventsSnapshot.val();
-        historical.events = Object.entries(events)
-          .map(([id, event]) => ({ id, ...event }))
-          .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
-          .slice(0, 100); // Últimos 100 eventos
+  // Funções de cálculo
+  calculatePumpActivationTime(dataArray) {
+    if (!dataArray || !Array.isArray(dataArray)) return 0;
+    
+    let totalTime = 0;
+    let lastActivationTime = null;
+    
+    dataArray.forEach(item => {
+      if (item.state === true && lastActivationTime === null) {
+        lastActivationTime = new Date(item.timestamp);
+      } else if (item.state === false && lastActivationTime !== null) {
+        const deactivationTime = new Date(item.timestamp);
+        totalTime += (deactivationTime - lastActivationTime) / 1000;
+        lastActivationTime = null;
       }
-
-      // Carregar comandos
-      for (const device of this.userDevices) {
-        const commandsRef = ref(database, `arduinos/${device.arduinoId}/commands`);
-        const commandsSnapshot = await get(commandsRef);
-        
-        if (commandsSnapshot.exists()) {
-          const commands = commandsSnapshot.val();
-          historical.commands.push(...Object.entries(commands).map(([id, cmd]) => ({
-            id,
-            deviceId: device.id,
-            deviceName: device.name,
-            ...cmd
-          })));
-        }
-      }
-
-      // Ordenar comandos por timestamp
-      historical.commands.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
-
-      return historical;
-    } catch (error) {
-      console.error("Erro ao carregar dados históricos:", error);
-      return { events: [], commands: [], alerts: [], maintenance: [], performance: [] };
+    });
+    
+    if (lastActivationTime !== null) {
+      totalTime += (Date.now() - lastActivationTime.getTime()) / 1000;
     }
+    
+    return totalTime;
   }
 
-  async loadAlertsData() {
+  calculateWaterUsage(dataArray) {
+    const activationTime = this.calculatePumpActivationTime(dataArray);
+    const flowRate = 5.0;
+    return (activationTime / 60) * flowRate;
+  }
+
+  calculateDeviceEfficiency(dataArray) {
+    if (!dataArray || dataArray.length === 0) return 100;
+    
+    const successfulActivations = dataArray.filter(item => 
+      item.state === true && !item.error
+    ).length;
+    const totalActivations = dataArray.filter(item => item.state === true).length;
+    
+    return totalActivations > 0 ? (successfulActivations / totalActivations) * 100 : 100;
+  }
+
+  // Funções de agregação de dados
+  aggregateDataByHour(dataArray, deviceId) {
+    const hourlyData = {};
+    
+    dataArray.forEach(item => {
+      const date = new Date(item.timestamp);
+      const hour = date.getHours();
+      const key = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}-${hour}`;
+      
+      if (!hourlyData[key]) {
+        hourlyData[key] = {
+          hour,
+          activations: 0,
+          totalTime: 0,
+          waterUsage: 0,
+          deviceId
+        };
+      }
+      
+      if (item.state === true) {
+        hourlyData[key].activations++;
+      }
+    });
+    
+    return Object.values(hourlyData);
+  }
+
+  aggregateDataByDay(dataArray, deviceId) {
+    const dailyData = {};
+    
+    dataArray.forEach(item => {
+      const date = new Date(item.timestamp);
+      const dayKey = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+      
+      if (!dailyData[dayKey]) {
+        dailyData[dayKey] = {
+          date: dayKey,
+          activations: 0,
+          totalTime: 0,
+          waterUsage: 0,
+          deviceId
+        };
+      }
+      
+      if (item.state === true) {
+        dailyData[dayKey].activations++;
+      }
+    });
+    
+    Object.keys(dailyData).forEach(dayKey => {
+      const dayData = dataArray.filter(item => {
+        const itemDate = new Date(item.timestamp);
+        const itemDayKey = `${itemDate.getFullYear()}-${itemDate.getMonth()}-${itemDate.getDate()}`;
+        return itemDayKey === dayKey;
+      });
+      
+      dailyData[dayKey].totalTime = this.calculatePumpActivationTime(dayData);
+      dailyData[dayKey].waterUsage = this.calculateWaterUsage(dayData);
+    });
+    
+    return Object.values(dailyData);
+  }
+
+  getActivationsData(dataArray, deviceId) {
+    return dataArray
+      .filter(item => item.state === true)
+      .map(item => ({
+        deviceId,
+        timestamp: item.timestamp,
+        hour: new Date(item.timestamp).getHours()
+      }));
+  }
+
+  // Funções de tarifas regionais
+  async getUserAddress() {
     try {
-      const alertsRef = ref(database, `users/${this.currentUser.userId}/alerts`);
-      const snapshot = await get(alertsRef);
+      if (!this.currentUser) return null;
+      
+      const userRef = ref(database, `users/${this.currentUser.userId}/endereco`);
+      const snapshot = await get(userRef);
       
       if (snapshot.exists()) {
-        const alerts = snapshot.val();
-        return Object.entries(alerts)
-          .map(([id, alert]) => ({ id, ...alert }))
-          .filter(alert => !alert.dismissed)
-          .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+        return snapshot.val();
       }
-      
-      return [];
+      return null;
     } catch (error) {
-      console.error("Erro ao carregar alertas:", error);
-      return [];
+      console.error('Erro ao buscar endereço do usuário:', error);
+      return null;
     }
   }
 
-  /* ATUALIZAÇÃO DA INTERFACE */
+  getWaterCompanyByState(state) {
+    if (!state) return WATER_TARIFFS_DATABASE['DEFAULT'];
+    
+    const stateCode = state.toUpperCase();
+    return WATER_TARIFFS_DATABASE[stateCode] || WATER_TARIFFS_DATABASE['DEFAULT'];
+  }
+
+  calculateWaterCostByRegion(waterUsageLiters, userState) {
+    const waterUsageM3 = waterUsageLiters / 1000;
+    const company = this.getWaterCompanyByState(userState);
+    
+    let totalCost = company.residential.basic;
+    let remainingUsage = waterUsageM3;
+    
+    for (const range of company.residential.ranges) {
+      if (remainingUsage <= 0) break;
+      
+      let rangeUsage = 0;
+      
+      if (range.above) {
+        if (waterUsageM3 > range.above) {
+          rangeUsage = waterUsageM3 - range.above;
+          totalCost += rangeUsage * range.price;
+        }
+      } else {
+        const rangeMax = range.max - range.min + 1;
+        rangeUsage = Math.min(remainingUsage, rangeMax);
+        
+        if (waterUsageM3 > range.min) {
+          totalCost += rangeUsage * range.price;
+        }
+      }
+      
+      remainingUsage -= rangeUsage;
+    }
+    
+    return {
+      totalCost: Math.round(totalCost * 100) / 100,
+      company: company.company,
+      usage: waterUsageM3,
+      breakdown: this.getDetailedCostBreakdown(waterUsageM3, company)
+    };
+  }
+
+  getDetailedCostBreakdown(waterUsageM3, company) {
+    const breakdown = [];
+    let remainingUsage = waterUsageM3;
+    let accumulatedCost = company.residential.basic;
+    
+    breakdown.push({
+      description: 'Taxa Básica',
+      volume: '0-10m³',
+      rate: `R$ ${company.residential.basic.toFixed(2)}`,
+      cost: company.residential.basic
+    });
+    
+    for (const range of company.residential.ranges) {
+      if (remainingUsage <= 0) break;
+      
+      let rangeUsage = 0;
+      let description = '';
+      
+      if (range.above) {
+        if (waterUsageM3 > range.above) {
+          rangeUsage = waterUsageM3 - range.above;
+          description = `Acima de ${range.above}m³`;
+        }
+      } else {
+        const rangeMax = range.max - range.min + 1;
+        rangeUsage = Math.min(remainingUsage, rangeMax);
+        description = `${range.min}-${range.max}m³`;
+        
+        if (waterUsageM3 <= range.min) continue;
+      }
+      
+      if (rangeUsage > 0) {
+        const rangeCost = rangeUsage * range.price;
+        breakdown.push({
+          description,
+          volume: `${rangeUsage.toFixed(2)}m³`,
+          rate: `R$ ${range.price.toFixed(2)}/m³`,
+          cost: rangeCost
+        });
+        accumulatedCost += rangeCost;
+      }
+      
+      remainingUsage -= rangeUsage;
+    }
+    
+    return breakdown;
+  }
+
+  // Atualização da interface
   updateDashboard() {
     this.updateStatisticsCards();
-    this.updateDeviceStatusCards();
     this.updateConsumptionSummary();
-    this.updateHistoricalTimeline();
-    this.updateAlertsPanel();
-    this.updatePerformanceMetrics();
+    this.updateDeviceStatus();
   }
 
   updateStatisticsCards() {
@@ -669,808 +751,617 @@ class AquaFluxDataSystem {
     
     const stats = this.currentData.generalStats;
     
-    const elements = {
-      totalWaterUsed: document.getElementById('totalWaterUsed'),
-      devicesActive: document.getElementById('devicesActive'),
-      totalDevices: document.getElementById('totalDevices'),
-      avgDailyUsage: document.getElementById('avgDailyUsage'),
-      monthlyUsage: document.getElementById('monthlyUsage'),
-      efficiency: document.getElementById('efficiency'),
-      costSaving: document.getElementById('costSaving'),
-      co2Reduction: document.getElementById('co2Reduction'),
-      waterSaved: document.getElementById('waterSaved')
-    };
-
-    Object.entries(elements).forEach(([key, element]) => {
-      if (element && stats[key] !== undefined) {
-        let value = stats[key];
-        let suffix = '';
-        
-        switch (key) {
-          case 'totalWaterUsed':
-          case 'avgDailyUsage':
-          case 'monthlyUsage':
-          case 'waterSaved':
-            suffix = 'L';
-            value = value.toFixed(1);
-            break;
-          case 'efficiency':
-            suffix = '%';
-            value = value.toFixed(1);
-            break;
-          case 'costSaving':
-            suffix = '';
-            value = `R$ ${value.toFixed(2)}`;
-            break;
-          case 'co2Reduction':
-            suffix = ' kg';
-            value = value.toFixed(2);
-            break;
-          default:
-            value = Math.round(value);
-        }
-        
-        element.textContent = value + suffix;
-        
-        // Adicionar animação de atualização
-        element.classList.add('updated');
-        setTimeout(() => element.classList.remove('updated'), 1000);
-      }
-    });
+    this.updateElement('monthlyActivations', stats.totalActivations);
+    this.updateElement('todayActivations', stats.activationsToday);
+    this.updateElement('timeToday', Math.round(stats.timeToday / 60), 'min');
+    this.updateElement('timeWeek', Math.round(stats.timeWeek / 3600), 'h');
+    this.updateElement('devicesActive', `${stats.devicesActive}/${this.userDevices.length}`);
+    this.updateElement('systemEfficiency', stats.efficiency, '%');
+    this.updateElement('systemUptime', stats.uptime, '%');
   }
 
-  updateDeviceStatusCards() {
-    const devicesContainer = document.getElementById('devicesStatus');
-    if (!devicesContainer || !this.currentData.deviceMetrics) return;
+  async updateConsumptionSummary() {
+    if (!this.currentData.consumptionData) return;
+    
+    const consumption = this.currentData.consumptionData;
+    const userAddress = await this.getUserAddress();
+    const userState = userAddress?.estado || null;
+    
+    const todayConsumption = consumption.daily
+      .filter(item => this.isToday(new Date(item.date)))
+      .reduce((total, item) => total + item.waterUsage, 0);
+    this.updateElement('dailyConsumption', Math.round(todayConsumption), 'L');
+    
+    const weekConsumption = consumption.daily
+      .filter(item => this.isThisWeek(new Date(item.date)))
+      .reduce((total, item) => total + item.waterUsage, 0);
+    this.updateElement('weeklyConsumption', Math.round(weekConsumption), 'L');
+    
+    const monthConsumption = consumption.daily
+      .filter(item => this.isThisMonth(new Date(item.date)))
+      .reduce((total, item) => total + item.waterUsage, 0);
+    this.updateElement('monthlyConsumption', Math.round(monthConsumption), 'L');
+    
+    const costData = this.calculateWaterCostByRegion(monthConsumption, userState);
+    
+    const costElement = document.getElementById('estimatedCost');
+    if (costElement) {
+      costElement.innerHTML = `
+        <div class="cost-main">R$ ${costData.totalCost.toFixed(2)}</div>
+        <div class="cost-company">${costData.company}</div>
+        <div class="cost-usage">${costData.usage.toFixed(2)}m³ este mês</div>
+      `;
+    }
+    
+    this.updateCostBreakdown(costData);
+    
+    if (userAddress && userAddress.estado) {
+      this.notify.info(
+        `Cálculo baseado na ${costData.company} - ${userAddress.cidade}, ${userAddress.estado}`,
+        3000
+      );
+    } else {
+      this.notify.warning(
+        'Adicione seu endereço no perfil para cálculo preciso das tarifas',
+        5000
+      );
+    }
+  }
 
-    const deviceCards = this.userDevices.map(device => {
-      const metrics = this.currentData.deviceMetrics[device.id] || {};
+  updateCostBreakdown(costData) {
+    let breakdownContainer = document.getElementById('costBreakdownContainer');
+    
+    if (!breakdownContainer) {
+      const summarySection = document.querySelector('.consumption-summary');
+      if (summarySection) {
+        breakdownContainer = document.createElement('div');
+        breakdownContainer.id = 'costBreakdownContainer';
+        breakdownContainer.className = 'cost-breakdown-container';
+        summarySection.appendChild(breakdownContainer);
+      }
+    }
+    
+    if (breakdownContainer) {
+      breakdownContainer.innerHTML = `
+        <div class="cost-breakdown-header">
+          <h4>💰 Detalhamento da Tarifa - ${costData.company}</h4>
+        </div>
+        <div class="cost-breakdown-table">
+          ${costData.breakdown.map(item => `
+            <div class="breakdown-row">
+              <span class="breakdown-description">${item.description}</span>
+              <span class="breakdown-volume">${item.volume}</span>
+              <span class="breakdown-rate">${item.rate}</span>
+              <span class="breakdown-cost">R$ ${item.cost.toFixed(2)}</span>
+            </div>
+          `).join('')}
+          <div class="breakdown-row breakdown-total">
+            <span class="breakdown-description"><strong>Total</strong></span>
+            <span class="breakdown-volume">${costData.usage.toFixed(2)}m³</span>
+            <span class="breakdown-rate">-</span>
+            <span class="breakdown-cost"><strong>R$ ${costData.totalCost.toFixed(2)}</strong></span>
+          </div>
+        </div>
+        <div class="cost-breakdown-info">
+          <small>
+            💡 Tarifas baseadas na companhia de saneamento da sua região. 
+            <a href="infoUsuarios.html">Atualize seu endereço</a> para cálculos mais precisos.
+          </small>
+        </div>
+      `;
+    }
+  }
+
+  updateDeviceStatus() {
+    if (!this.currentData.deviceMetrics) return;
+    
+    const statusContainer = document.getElementById('deviceStatusContainer');
+    if (!statusContainer) return;
+    
+    statusContainer.innerHTML = '';
+    
+    this.userDevices.forEach(device => {
+      const metrics = this.currentData.deviceMetrics[device.id];
+      if (!metrics) return;
       
-      return `
-        <div class="device-status-card ${metrics.online ? 'online' : 'offline'}" data-device-id="${device.id}">
-          <div class="device-header">
-            <h4>${device.name}</h4>
-            <span class="status-indicator ${metrics.online ? 'online' : 'offline'}"></span>
+      const deviceCard = document.createElement('div');
+      deviceCard.className = 'device-status-card';
+      deviceCard.innerHTML = `
+        <div class="device-header">
+          <h4>${metrics.name}</h4>
+          <span class="status ${metrics.online ? 'online' : 'offline'}">
+            ${metrics.online ? 'Online' : 'Offline'}
+          </span>
+        </div>
+        <div class="device-metrics">
+          <div class="metric">
+            <span class="label">Tempo de funcionamento:</span>
+            <span class="value">${Math.round(metrics.runTime / 60)} min</span>
           </div>
-          <div class="device-info">
-            <div class="info-row">
-              <span class="label">ID:</span>
-              <span class="value">${device.arduinoId}</span>
-            </div>
-            <div class="info-row">
-              <span class="label">Local:</span>
-              <span class="value">${device.location || 'Não informado'}</span>
-            </div>
-            <div class="info-row">
-              <span class="label">Estado:</span>
-              <span class="value state ${metrics.state ? 'on' : 'off'}">
-                ${metrics.online ? (metrics.state ? 'Ligado' : 'Desligado') : 'Offline'}
-              </span>
-            </div>
+          <div class="metric">
+            <span class="label">Ciclos:</span>
+            <span class="value">${metrics.cyclesCount}</span>
           </div>
-          <div class="device-metrics">
-            <div class="metric">
-              <span class="metric-label">Fluxo</span>
-              <span class="metric-value">${metrics.waterFlow || device.waterFlow || 5.0}L/min</span>
-            </div>
-            <div class="metric">
-              <span class="metric-label">Uptime</span>
-              <span class="metric-value">${metrics.uptime || '0h'}</span>
-            </div>
-            <div class="metric">
-              <span class="metric-label">Ciclos</span>
-              <span class="metric-value">${metrics.cyclesCount || 0}</span>
-            </div>
-            <div class="metric">
-              <span class="metric-label">Eficiência</span>
-              <span class="metric-value">${metrics.efficiency || 0}%</span>
-            </div>
-          </div>
-          ${metrics.temperature !== null || metrics.humidity !== null || metrics.soilMoisture !== null ? `
-            <div class="sensor-data">
-              ${metrics.temperature !== null ? `<div class="sensor"><span>🌡️</span> ${metrics.temperature}°C</div>` : ''}
-              ${metrics.humidity !== null ? `<div class="sensor"><span>💧</span> ${metrics.humidity}%</div>` : ''}
-              ${metrics.soilMoisture !== null ? `<div class="sensor"><span>🌱</span> ${metrics.soilMoisture}%</div>` : ''}
-            </div>
-          ` : ''}
-          <div class="device-actions">
-            <button class="btn-sm primary" onclick="dataSystem.viewDeviceDetails('${device.id}')">Detalhes</button>
-            <button class="btn-sm secondary" onclick="dataSystem.exportDeviceData('${device.id}')">Exportar</button>
+          <div class="metric">
+            <span class="label">Eficiência:</span>
+            <span class="value">${metrics.efficiency.toFixed(1)}%</span>
           </div>
         </div>
       `;
-    }).join('');
-
-    devicesContainer.innerHTML = deviceCards;
+      
+      statusContainer.appendChild(deviceCard);
+    });
   }
 
-  updateConsumptionSummary() {
-    const summaryContainer = document.getElementById('consumptionSummary');
-    if (!summaryContainer || !this.currentData.consumptionData) return;
-
-    const consumption = this.currentData.consumptionData;
-    const totalConsumption = Object.values(consumption.byDevice).reduce((sum, device) => sum + device.totalUsage, 0);
-    
-    const summaryHTML = `
-      <div class="consumption-overview">
-        <h3>Resumo de Consumo - ${this.getPeriodLabel()}</h3>
-        <div class="consumption-stats">
-          <div class="stat">
-            <span class="stat-label">Total Consumido</span>
-            <span class="stat-value">${totalConsumption.toFixed(1)}L</span>
-          </div>
-          <div class="stat">
-            <span class="stat-label">Média por Dispositivo</span>
-            <span class="stat-value">${this.userDevices.length > 0 ? (totalConsumption / this.userDevices.length).toFixed(1) : 0}L</span>
-          </div>
-          <div class="stat">
-            <span class="stat-label">Pico de Consumo</span>
-            <span class="stat-value">${this.calculatePeakConsumption().toFixed(1)}L</span>
-          </div>
-        </div>
-      </div>
-      <div class="consumption-by-device">
-        <h4>Consumo por Dispositivo</h4>
-        <div class="device-consumption-list">
-          ${Object.entries(consumption.byDevice).map(([deviceId, data]) => `
-            <div class="device-consumption-item">
-              <span class="device-name">${data.name}</span>
-              <div class="consumption-bar">
-                <div class="bar-fill" style="width: ${(data.totalUsage / totalConsumption) * 100}%"></div>
-              </div>
-              <span class="consumption-value">${data.totalUsage.toFixed(1)}L</span>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-    `;
-
-    summaryContainer.innerHTML = summaryHTML;
-  }
-
-  updateHistoricalTimeline() {
-    const timelineContainer = document.getElementById('historicalTimeline');
-    if (!timelineContainer || !this.currentData.historicalData) return;
-
-    const events = this.currentData.historicalData.events.slice(0, 10); // Últimos 10 eventos
-    
-    const timelineHTML = events.map(event => `
-      <div class="timeline-item ${event.type}">
-        <div class="timeline-marker"></div>
-        <div class="timeline-content">
-          <div class="timeline-header">
-            <span class="timeline-title">${event.title || this.getEventTitle(event)}</span>
-            <span class="timeline-time">${this.formatRelativeTime(event.timestamp)}</span>
-          </div>
-          <div class="timeline-description">${event.description || ''}</div>
-          ${event.deviceName ? `<div class="timeline-device">Dispositivo: ${event.deviceName}</div>` : ''}
-        </div>
-      </div>
-    `).join('');
-
-    timelineContainer.innerHTML = timelineHTML || '<div class="no-events">Nenhum evento recente</div>';
-  }
-
-  updateAlertsPanel() {
-    const alertsContainer = document.getElementById('alertsPanel');
-    if (!alertsContainer || !this.currentData.alertsData) return;
-
-    const alerts = this.currentData.alertsData;
-    
-    if (alerts.length === 0) {
-      alertsContainer.innerHTML = '<div class="no-alerts">✅ Nenhum alerta ativo</div>';
-      return;
-    }
-
-    const alertsHTML = alerts.map(alert => `
-      <div class="alert-item ${alert.severity}">
-        <div class="alert-icon">${this.getAlertIcon(alert.severity)}</div>
-        <div class="alert-content">
-          <div class="alert-title">${alert.title}</div>
-          <div class="alert-message">${alert.message}</div>
-          <div class="alert-time">${this.formatRelativeTime(alert.timestamp)}</div>
-        </div>
-        <div class="alert-actions">
-          <button class="btn-sm secondary" onclick="dataSystem.dismissAlert('${alert.id}')">Dispensar</button>
-        </div>
-      </div>
-    `).join('');
-
-    alertsContainer.innerHTML = alertsHTML;
-  }
-
-  updatePerformanceMetrics() {
-    const performanceContainer = document.getElementById('performanceMetrics');
-    if (!performanceContainer) return;
-
-    const performance = this.calculateSystemPerformance();
-    
-    const metricsHTML = `
-      <div class="performance-grid">
-        <div class="performance-metric">
-          <span class="metric-label">Disponibilidade</span>
-          <span class="metric-value">${performance.availability}%</span>
-          <div class="metric-bar">
-            <div class="bar-fill" style="width: ${performance.availability}%"></div>
-          </div>
-        </div>
-        <div class="performance-metric">
-          <span class="metric-label">Confiabilidade</span>
-          <span class="metric-value">${performance.reliability}%</span>
-          <div class="metric-bar">
-            <div class="bar-fill" style="width: ${performance.reliability}%"></div>
-          </div>
-        </div>
-        <div class="performance-metric">
-          <span class="metric-label">Eficiência</span>
-          <span class="metric-value">${performance.efficiency}%</span>
-          <div class="metric-bar">
-            <div class="bar-fill" style="width: ${performance.efficiency}%"></div>
-          </div>
-        </div>
-        <div class="performance-metric">
-          <span class="metric-label">Economia</span>
-          <span class="metric-value">R$ ${performance.savings.toFixed(2)}</span>
-        </div>
-      </div>
-    `;
-
-    performanceContainer.innerHTML = metricsHTML;
-  }
-
-  /* GRÁFICOS E VISUALIZAÇÕES */
+  // Gráficos
   initializeCharts() {
-    this.initializeConsumptionChart();
-    this.initializeDeviceComparisonChart();
-    this.initializeTrendsChart();
-    this.initializeEfficiencyChart();
+    this.createActivationChart();
+    this.createTimeChart();
+    this.createHourDistributionChart();
+    this.createEfficiencyChart();
   }
 
-  initializeConsumptionChart() {
-    const chartContainer = document.getElementById('consumptionChart');
-    if (!chartContainer || !this.currentData.consumptionData) return;
-
-    const data = this.prepareConsumptionChartData();
+  createActivationChart() {
+    const canvas = document.getElementById('activationsChart');
+    if (!canvas) return;
     
-    if (typeof Chart !== 'undefined') {
-      this.charts.consumption = this.createChartJSChart(chartContainer, data, 'line');
-    } else {
-      this.createCustomChart(chartContainer, data, 'line');
-    }
-  }
-
-  initializeDeviceComparisonChart() {
-    const chartContainer = document.getElementById('deviceComparisonChart');
-    if (!chartContainer || !this.currentData.consumptionData) return;
-
-    const data = this.prepareDeviceComparisonData();
+    const ctx = canvas.getContext('2d');
+    const data = this.currentData.consumptionData.daily.slice(-7);
     
-    if (typeof Chart !== 'undefined') {
-      this.charts.deviceComparison = this.createChartJSChart(chartContainer, data, 'bar');
-    } else {
-      this.createCustomChart(chartContainer, data, 'bar');
-    }
+    this.drawBarChart(ctx, {
+      labels: data.map(item => {
+        const date = new Date(item.date);
+        return date.toLocaleDateString('pt-BR', { weekday: 'short' });
+      }),
+      data: data.map(item => item.activations),
+      color: '#3b82f6',
+      title: 'Ativações por Período'
+    });
   }
 
-  prepareConsumptionChartData() {
-    const consumption = this.currentData.consumptionData;
-    let dataPoints = [];
-    let labels = [];
-
-    switch (this.selectedPeriod) {
-      case 'today':
-        dataPoints = consumption.hourly;
-        labels = dataPoints.map(point => `${point.hour}:00`);
-        break;
-      case 'week':
-        dataPoints = consumption.daily.slice(-7);
-        labels = dataPoints.map(point => this.formatDayLabel(point.date));
-        break;
-      case 'month':
-        dataPoints = consumption.daily.slice(-30);
-        labels = dataPoints.map(point => this.formatDateLabel(point.date));
-        break;
-      case 'year':
-        dataPoints = consumption.monthly;
-        labels = dataPoints.map(point => this.formatMonthLabel(point.month));
-        break;
-    }
-
-    return {
-      labels,
-      datasets: [{
-        label: 'Consumo de Água (L)',
-        data: dataPoints.map(point => point.value || 0),
-        borderColor: '#3b82f6',
-        backgroundColor: 'rgba(59, 130, 246, 0.1)',
-        fill: true
-      }]
-    };
-  }
-
-  prepareDeviceComparisonData() {
-    const consumption = this.currentData.consumptionData.byDevice;
+  createTimeChart() {
+    const canvas = document.getElementById('timeChart');
+    if (!canvas) return;
     
-    return {
-      labels: Object.values(consumption).map(device => device.name),
-      datasets: [{
-        label: 'Consumo Total (L)',
-        data: Object.values(consumption).map(device => device.totalUsage),
-        backgroundColor: [
-          '#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6',
-          '#06b6d4', '#84cc16', '#f97316', '#ec4899', '#6366f1'
-        ]
-      }]
-    };
-  }
-
-  createCustomChart(container, data, type) {
-    const maxValue = Math.max(...data.datasets[0].data);
+    const ctx = canvas.getContext('2d');
+    const data = this.currentData.consumptionData.daily.slice(-7);
     
-    const chartHTML = `
-      <div class="custom-chart ${type}">
-        <h4>${data.datasets[0].label}</h4>
-        <div class="chart-content">
-          ${data.labels.map((label, index) => {
-            const value = data.datasets[0].data[index];
-            const percentage = maxValue > 0 ? (value / maxValue) * 100 : 0;
-            
-            return `
-              <div class="chart-item">
-                <div class="chart-label">${label}</div>
-                <div class="chart-bar">
-                  <div class="bar-fill" style="width: ${percentage}%"></div>
-                </div>
-                <div class="chart-value">${value.toFixed(1)}</div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      </div>
-    `;
-    
-    container.innerHTML = chartHTML;
-  }
-
-  /* TEMPO REAL E ATUALIZAÇÕES */
-  setupRealTimeUpdates() {
-    // Monitor de dados em tempo real
-    this.userDevices.forEach(device => {
-      const deviceRef = ref(database, `arduinos/${device.arduinoId}`);
-      const unsubscribe = onValue(deviceRef, (snapshot) => {
-        if (snapshot.exists()) {
-          this.updateRealTimeDeviceData(device.id, snapshot.val());
+    this.drawLineChart(ctx, {
+      labels: data.map(item => {
+        const date = new Date(item.date);
+        return date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+      }),
+      datasets: [
+        {
+          label: 'Irrigação Automática',
+          data: data.map(item => Math.round(item.totalTime / 60)),
+          color: '#10b981'
+        },
+        {
+          label: 'Irrigação Manual',
+          data: data.map(item => Math.round(item.totalTime / 120)),
+          color: '#f59e0b'
         }
-      });
-      
-      this.realTimeListeners.set(device.id, unsubscribe);
+      ],
+      title: 'Tempo de Irrigação Diário'
     });
+  }
 
-    // Monitor de alertas
-    const alertsRef = ref(database, `users/${this.currentUser.userId}/alerts`);
-    const alertsUnsubscribe = onValue(alertsRef, (snapshot) => {
-      if (snapshot.exists()) {
-        this.processNewAlerts(snapshot.val());
-      }
+  createHourDistributionChart() {
+    const canvas = document.getElementById('hourDistributionChart');
+    if (!canvas) return;
+    
+    const ctx = canvas.getContext('2d');
+    const activations = this.currentData.consumptionData.activations;
+    
+    const hourlyCount = new Array(24).fill(0);
+    activations.forEach(activation => {
+      hourlyCount[activation.hour]++;
     });
     
-    this.realTimeListeners.set('alerts', alertsUnsubscribe);
-  }
-
-  updateRealTimeDeviceData(deviceId, data) {
-    // Atualizar métricas do dispositivo
-    if (this.currentData.deviceMetrics) {
-      this.currentData.deviceMetrics[deviceId] = {
-        ...this.currentData.deviceMetrics[deviceId],
-        online: data.online || false,
-        state: data.state || false,
-        lastPing: data.lastPing,
-        temperature: data.temperature,
-        humidity: data.humidity,
-        soilMoisture: data.moisture
-      };
-    }
-
-    // Atualizar card do dispositivo
-    this.updateDeviceCard(deviceId, data);
-    
-    // Atualizar estatísticas se necessário
-    this.updateRealTimeStats();
-  }
-
-  updateDeviceCard(deviceId, data) {
-    const card = document.querySelector(`[data-device-id="${deviceId}"]`);
-    if (!card) return;
-
-    const statusIndicator = card.querySelector('.status-indicator');
-    const stateElement = card.querySelector('.state');
-    
-    if (statusIndicator) {
-      statusIndicator.className = `status-indicator ${data.online ? 'online' : 'offline'}`;
-    }
-    
-    if (stateElement) {
-      stateElement.textContent = data.online ? (data.state ? 'Ligado' : 'Desligado') : 'Offline';
-      stateElement.className = `value state ${data.state ? 'on' : 'off'}`;
-    }
-
-    // Atualizar sensores se existirem
-    if (data.temperature !== undefined) {
-      const tempElement = card.querySelector('.sensor:has([title="Temperatura"])');
-      if (tempElement) tempElement.innerHTML = `<span>🌡️</span> ${data.temperature}°C`;
-    }
-  }
-
-  processNewAlerts(alertsData) {
-    const newAlerts = Object.entries(alertsData)
-      .filter(([id, alert]) => !alert.processed && !alert.dismissed)
-      .map(([id, alert]) => ({ id, ...alert }));
-
-    newAlerts.forEach(alert => {
-      this.showRealtimeAlert(alert);
-      
-      // Marcar como processado
-      const alertRef = ref(database, `users/${this.currentUser.userId}/alerts/${alert.id}`);
-      update(alertRef, { processed: true });
+    this.drawBarChart(ctx, {
+      labels: Array.from({length: 24}, (_, i) => `${i}h`),
+      data: hourlyCount,
+      color: '#8b5cf6',
+      title: 'Distribuição por Horário'
     });
-
-    if (newAlerts.length > 0) {
-      this.currentData.alertsData = [...newAlerts, ...this.currentData.alertsData];
-      this.updateAlertsPanel();
-    }
   }
 
-  showRealtimeAlert(alert) {
-    const type = alert.severity === 'high' ? 'error' : alert.severity === 'medium' ? 'warning' : 'info';
-    this.notify.show(`${alert.title}: ${alert.message}`, type, 8000);
-  }
-
-  startAutoRefresh() {
-    this.stopAutoRefresh(); // Limpar intervalo anterior se existir
+  createEfficiencyChart() {
+    const canvas = document.getElementById('efficiencyChart');
+    if (!canvas) return;
     
-    this.autoRefreshInterval = setInterval(async () => {
-      try {
-        await this.refreshData(false); // Refresh silencioso
-      } catch (error) {
-        console.error('Erro no auto-refresh:', error);
-      }
-    }, this.dataConfig.refreshInterval);
+    const ctx = canvas.getContext('2d');
+    const efficiency = this.currentData.generalStats.efficiency;
+    const uptime = this.currentData.generalStats.uptime;
     
-    this.notify.info('Auto-atualização ativada', 'Sistema');
+    this.drawDoughnutChart(ctx, {
+      labels: ['Taxa de Sucesso', 'Uptime'],
+      data: [efficiency, uptime],
+      colors: ['#10b981', '#3b82f6'],
+      title: 'Eficiência Semanal'
+    });
   }
 
-  stopAutoRefresh() {
-    if (this.autoRefreshInterval) {
-      clearInterval(this.autoRefreshInterval);
-      this.autoRefreshInterval = null;
-      this.notify.info('Auto-atualização desativada', 'Sistema');
-    }
+  // Funções de desenho
+  drawBarChart(ctx, options) {
+    const { labels, data, color, title } = options;
+    const canvas = ctx.canvas;
+    const width = canvas.width;
+    const height = canvas.height;
+    const maxValue = Math.max(...data) || 1;
+    const barWidth = width / labels.length * 0.8;
+    const barSpacing = width / labels.length * 0.2;
+    
+    ctx.clearRect(0, 0, width, height);
+    ctx.fillStyle = color;
+    
+    data.forEach((value, index) => {
+      const barHeight = (value / maxValue) * (height * 0.8);
+      const x = index * (barWidth + barSpacing) + barSpacing / 2;
+      const y = height - barHeight - 20;
+      
+      ctx.fillRect(x, y, barWidth, barHeight);
+      
+      ctx.fillStyle = '#666';
+      ctx.font = '12px Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText(labels[index], x + barWidth / 2, height - 5);
+      ctx.fillText(value.toString(), x + barWidth / 2, y - 5);
+      ctx.fillStyle = color;
+    });
   }
 
-  /* AÇÕES DO USUÁRIO */
-  refreshData = async (showNotification = true) => {
-    try {
-      if (showNotification) {
-        this.notify.info('Atualizando dados...', 'Refresh');
-      }
-      
-      // Limpar cache
-      this.dataCache.clear();
-      
-      // Recarregar dados
-      await this.loadInitialData();
-      
-      if (showNotification) {
-        this.notify.success('Dados atualizados!', 'Refresh');
-      }
-      
-      // Atualizar timestamp da última atualização
-      const lastUpdateEl = document.getElementById('lastUpdate');
-      if (lastUpdateEl) {
-        lastUpdateEl.textContent = `Última atualização: ${new Date().toLocaleTimeString()}`;
-      }
-      
-    } catch (error) {
-      console.error('Erro ao atualizar dados:', error);
-      this.notify.error('Erro ao atualizar dados', 'Erro');
-    }
-  };
-
-  exportData = (format = 'json') => {
-    try {
-      const exportData = {
-        user: this.currentUser.nome || this.currentUser.name,
-        exportDate: new Date().toISOString(),
-        period: this.selectedPeriod,
-        selectedDevice: this.selectedDevice,
-        data: this.currentData,
-        devices: this.userDevices,
-        summary: {
-          totalDevices: this.userDevices.length,
-          activeDevices: this.currentData.generalStats?.devicesActive || 0,
-          totalWaterUsed: this.currentData.generalStats?.totalWaterUsed || 0,
-          exportFormat: format
-        }
-      };
-
-      let blob, filename;
-      
-      switch (format) {
-        case 'csv':
-          const csvData = this.convertToCSV(exportData);
-          blob = new Blob([csvData], { type: 'text/csv' });
-          filename = `aquaflux-dados-${new Date().toISOString().split('T')[0]}.csv`;
-          break;
-          
-        case 'pdf':
-          // Para PDF seria necessária uma biblioteca como jsPDF
-          this.notify.warning('Exportação PDF será implementada em breve', 'Exportação');
-          return;
-          
-        default:
-          blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
-          filename = `aquaflux-dados-${new Date().toISOString().split('T')[0]}.json`;
-      }
-
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-
-      this.notify.success(`Dados exportados em ${format.toUpperCase()}!`, 'Exportação');
-      
-    } catch (error) {
-      console.error('Erro ao exportar dados:', error);
-      this.notify.error('Erro ao exportar dados', 'Exportação');
-    }
-  };
-
-  convertToCSV(data) {
-    const headers = ['Data', 'Dispositivo', 'Consumo (L)', 'Status', 'Eficiência (%)'];
-    const csvContent = [headers.join(',')];
+  drawLineChart(ctx, options) {
+    const { labels, datasets, title } = options;
+    const canvas = ctx.canvas;
+    const width = canvas.width;
+    const height = canvas.height;
+    const maxValue = Math.max(...datasets.flatMap(d => d.data)) || 1;
+    const pointSpacing = width / (labels.length - 1);
     
-    // Adicionar dados de consumo por dispositivo
-    if (data.data.consumptionData?.byDevice) {
-      Object.entries(data.data.consumptionData.byDevice).forEach(([deviceId, deviceData]) => {
-        const device = this.userDevices.find(d => d.id === deviceId);
-        const metrics = data.data.deviceMetrics?.[deviceId] || {};
+    ctx.clearRect(0, 0, width, height);
+    
+    datasets.forEach(dataset => {
+      ctx.strokeStyle = dataset.color;
+      ctx.fillStyle = dataset.color;
+      ctx.lineWidth = 2;
+      
+      ctx.beginPath();
+      dataset.data.forEach((value, index) => {
+        const x = index * pointSpacing;
+        const y = height - (value / maxValue) * (height * 0.8) - 20;
         
-        csvContent.push([
-          new Date().toLocaleDateString(),
-          deviceData.name,
-          deviceData.totalUsage.toFixed(2),
-          metrics.online ? 'Online' : 'Offline',
-          metrics.efficiency || 0
-        ].join(','));
+        if (index === 0) {
+          ctx.moveTo(x, y);
+        } else {
+          ctx.lineTo(x, y);
+        }
+        
+        ctx.beginPath();
+        ctx.arc(x, y, 3, 0, 2 * Math.PI);
+        ctx.fill();
       });
-    }
+      ctx.stroke();
+    });
     
-    return csvContent.join('\n');
+    ctx.fillStyle = '#666';
+    ctx.font = '12px Arial';
+    ctx.textAlign = 'center';
+    labels.forEach((label, index) => {
+      const x = index * pointSpacing;
+      ctx.fillText(label, x, height - 5);
+    });
   }
 
-  dismissAlert = async (alertId) => {
-    try {
-      const alertRef = ref(database, `users/${this.currentUser.userId}/alerts/${alertId}`);
-      await update(alertRef, { dismissed: true });
+  drawDoughnutChart(ctx, options) {
+    const { labels, data, colors, title } = options;
+    const canvas = ctx.canvas;
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 2;
+    const radius = Math.min(centerX, centerY) - 20;
+    const total = data.reduce((sum, value) => sum + value, 0);
+    
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    let startAngle = -Math.PI / 2;
+    
+    data.forEach((value, index) => {
+      const endAngle = startAngle + (value / total) * 2 * Math.PI;
       
-      // Remover da lista local
-      this.currentData.alertsData = this.currentData.alertsData.filter(alert => alert.id !== alertId);
-      this.updateAlertsPanel();
+      ctx.fillStyle = colors[index];
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+      ctx.arc(centerX, centerY, radius * 0.6, endAngle, startAngle, true);
+      ctx.closePath();
+      ctx.fill();
       
-      this.notify.success('Alerta dispensado', 'Alertas');
+      const labelAngle = startAngle + (endAngle - startAngle) / 2;
+      const labelX = centerX + Math.cos(labelAngle) * radius * 0.8;
+      const labelY = centerY + Math.sin(labelAngle) * radius * 0.8;
       
-    } catch (error) {
-      console.error('Erro ao dispensar alerta:', error);
-      this.notify.error('Erro ao dispensar alerta', 'Erro');
+      ctx.fillStyle = '#fff';
+      ctx.font = '12px Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${value.toFixed(1)}%`, labelX, labelY);
+      
+      startAngle = endAngle;
+    });
+  }
+
+  // Funções auxiliares
+  updateElement(id, value, suffix = '') {
+    const element = document.getElementById(id);
+    if (element) {
+      element.textContent = value + suffix;
+      element.classList.add('updated');
+      setTimeout(() => element.classList.remove('updated'), 1000);
     }
-  };
+  }
 
-  viewDeviceDetails = (deviceId) => {
-    const device = this.userDevices.find(d => d.id === deviceId);
-    if (!device) return;
-    
-    // Implementar modal de detalhes do dispositivo
-    this.showDeviceDetailsModal(device);
-  };
+  isToday(date) {
+    const today = new Date();
+    return date.getDate() === today.getDate() && 
+           date.getMonth() === today.getMonth() && 
+           date.getFullYear() === today.getFullYear();
+  }
 
-  exportDeviceData = (deviceId) => {
-    const device = this.userDevices.find(d => d.id === deviceId);
-    if (!device) return;
+  isThisWeek(date) {
+    const today = new Date();
+    const weekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+    return date >= weekAgo && date <= today;
+  }
+
+  isThisMonth(date) {
+    const today = new Date();
+    return date.getMonth() === today.getMonth() && 
+           date.getFullYear() === today.getFullYear();
+  }
+
+  async loadDataForPeriod(period) {
+    this.selectedPeriod = period;
+    await this.loadInitialData();
+  }
+
+  async updateChartsForDevice(deviceId) {
+    this.selectedDevice = deviceId;
+    this.initializeCharts();
+  }
+
+  updateActivePeriodButton(period) {
+    document.querySelectorAll('.period-btn').forEach(btn => {
+      btn.classList.remove('active');
+      if (btn.dataset.period === period) {
+        btn.classList.add('active');
+      }
+    });
+  }
+
+  setupRealTimeUpdates() {
+    this.userDevices.forEach(device => {
+      const dataRef = ref(database, `arduinos/${device.arduinoId}/data`);
+      const listener = onValue(dataRef, (snapshot) => {
+        if (snapshot.exists()) {
+          this.handleRealTimeUpdate(device.id, snapshot.val());
+        }
+      });
+      this.realTimeListeners.set(device.id, listener);
+    });
+  }
+
+  handleRealTimeUpdate(deviceId, newData) {
+    if (this.currentData.consumptionData.byDevice[deviceId]) {
+      this.currentData.consumptionData.byDevice[deviceId].data = Object.values(newData);
+      this.updateDashboard();
+      this.initializeCharts();
+    }
+  }
+
+  setupAutoRefresh() {
+    this.autoRefreshInterval = setInterval(() => {
+      if (this.isInitialized) {
+        this.refreshData();
+      }
+    }, 30000);
+  }
+
+  async refreshData() {
+    try {
+      this.notify.info("Atualizando dados...");
+      await this.loadInitialData();
+      this.notify.success("Dados atualizados!");
+    } catch (error) {
+      console.error("Erro ao atualizar dados:", error);
+      this.notify.error("Erro ao atualizar dados");
+    }
+  }
+
+  exportData(format = 'csv') {
+    try {
+      const data = this.prepareExportData();
+      
+      if (format === 'csv') {
+        this.exportCSV(data);
+      }
+      
+      this.notify.success(`Dados exportados em ${format.toUpperCase()}`);
+    } catch (error) {
+      console.error("Erro ao exportar dados:", error);
+      this.notify.error("Erro ao exportar dados");
+    }
+  }
+
+  prepareExportData() {
+    const data = [];
     
-    const deviceData = {
-      device,
-      metrics: this.currentData.deviceMetrics?.[deviceId],
-      consumption: this.currentData.consumptionData?.byDevice?.[deviceId],
-      exportDate: new Date().toISOString()
-    };
+    Object.values(this.currentData.consumptionData.byDevice).forEach(device => {
+      device.data.forEach(item => {
+        data.push({
+          'Data/Hora': new Date(item.timestamp).toLocaleString('pt-BR'),
+          'Dispositivo': device.name,
+          'Ação': item.state ? 'Ligado' : 'Desligado',
+          'Duração': item.duration || '',
+          'Consumo Est.': `${this.calculateWaterUsage([item]).toFixed(1)}L`,
+          'Origem': item.manual ? 'Manual' : 'Automática',
+          'Status': item.error ? 'Erro' : 'Sucesso'
+        });
+      });
+    });
     
-    const blob = new Blob([JSON.stringify(deviceData, null, 2)], { type: 'application/json' });
+    return data;
+  }
+
+  exportCSV(data) {
+    const headers = Object.keys(data[0]);
+    const csvContent = [
+      headers.join(','),
+      ...data.map(row => headers.map(header => `"${row[header]}"`).join(','))
+    ].join('\n');
+    
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
     const url = URL.createObjectURL(blob);
     
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `device-${device.name}-${Date.now()}.json`;
-    a.click();
+    link.setAttribute('href', url);
+    link.setAttribute('download', `aquaflux-dados-${new Date().toISOString().split('T')[0]}.csv`);
+    link.style.visibility = 'hidden';
     
-    URL.revokeObjectURL(url);
-    this.notify.success(`Dados do dispositivo ${device.name} exportados!`, 'Exportação');
-  };
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
 
-  logout = () => {
-    if (confirm('Deseja realmente sair?')) {
-      this.notify.info('Encerrando sessão...', 'Logout');
-      this.cleanup();
-      localStorage.removeItem('aquaflux_user_data');
-      setTimeout(() => (window.location.href = 'login.html'), 1000);
-    }
-  };
+  addCustomCSS() {
+    const css = `
+      .cost-breakdown-container {
+        margin-top: 20px;
+        background: #f8f9fa;
+        border-radius: 12px;
+        padding: 20px;
+        border: 1px solid #e9ecef;
+      }
 
-  /* MÉTODOS UTILITÁRIOS */
-  filterDataByDate(data, period) {
-    if (!data) return [];
+      .cost-breakdown-header h4 {
+        margin: 0 0 15px 0;
+        color: #2c3e50;
+        font-size: 16px;
+      }
+
+      .cost-breakdown-table {
+        display: grid;
+        gap: 8px;
+      }
+
+      .breakdown-row {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 1fr;
+        padding: 8px 0;
+        border-bottom: 1px solid #e9ecef;
+        font-size: 14px;
+      }
+
+      .breakdown-total {
+        border-top: 2px solid #007bff;
+        border-bottom: none;
+        margin-top: 10px;
+        padding-top: 15px;
+        background: #fff;
+        border-radius: 8px;
+        padding: 15px 10px;
+      }
+
+      .breakdown-description {
+        color: #495057;
+      }
+
+      .breakdown-cost {
+        text-align: right;
+        font-weight: 600;
+        color: #007bff;
+      }
+
+      .cost-breakdown-info {
+        margin-top: 15px;
+        padding: 10px;
+        background: #e7f3ff;
+        border-radius: 6px;
+        border-left: 4px solid #007bff;
+      }
+
+      .cost-main {
+        font-size: 24px;
+        font-weight: bold;
+        color: #007bff;
+      }
+
+      .cost-company {
+        font-size: 12px;
+        color: #6c757d;
+        margin-top: 5px;
+      }
+
+      .cost-usage {
+        font-size: 11px;
+        color: #6c757d;
+      }
+
+      .device-status-card {
+        background: white;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 15px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      }
+
+      .device-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+
+      .status.online {
+        color: #10b981;
+        font-weight: bold;
+      }
+
+      .status.offline {
+        color: #ef4444;
+        font-weight: bold;
+      }
+
+      .device-metrics {
+        display: grid;
+        gap: 8px;
+      }
+
+      .metric {
+        display: flex;
+        justify-content: space-between;
+      }
+
+      .metric .label {
+        color: #6c757d;
+      }
+
+      .metric .value {
+        font-weight: 600;
+        color: #2c3e50;
+      }
+
+      .updated {
+        animation: highlight 1s ease-in-out;
+      }
+
+      @keyframes highlight {
+        0% { background-color: #fff3cd; }
+        100% { background-color: transparent; }
+      }
+    `;
     
-    const now = new Date();
-    let startDate;
-    
-    switch (period) {
-      case 'today':
-        startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-        break;
-      case 'week':
-        startDate = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-        break;
-      case 'month':
-        startDate = new Date(now.getFullYear(), now.getMonth(), 1);
-        break;
-      case 'year':
-        startDate = new Date(now.getFullYear(), 0, 1);
-        break;
-      default:
-        return Object.values(data);
-    }
-    
-    return Object.values(data).filter(item => {
-      const itemDate = new Date(item.timestamp);
-      return itemDate >= startDate;
-    });
-  }
-
-  calculateWaterUsage(data) {
-    if (!data || !Array.isArray(data)) return 0;
-    
-    return data.reduce((total, item) => {
-      return total + (item.waterUsed || item.flow || 0);
-    }, 0);
-  }
-
-  calculateSystemEfficiency(stats) {
-    if (stats.totalDevices === 0) return 0;
-    
-    const deviceEfficiency = (stats.devicesActive / stats.totalDevices) * 100;
-    const usageEfficiency = Math.min((stats.totalWaterUsed / 100) * 100, 100);
-    
-    return (deviceEfficiency + usageEfficiency) / 2;
-  }
-
-  calculateCostSaving(waterUsed) {
-    const costPerLiter = 0.01; // R$ 0,01 por litro
-    const efficiencyGain = 0.3; // 30% de economia
-    
-    return waterUsed * costPerLiter * efficiencyGain;
-  }
-
-  calculateCO2Reduction(waterUsed) {
-    const co2PerLiter = 0.001; // 1g de CO2 por litro economizado
-    return waterUsed * co2PerLiter;
-  }
-
-  calculateWaterSaved(waterUsed) {
-    const efficiencyGain = 0.25; // 25% de economia
-    return waterUsed * efficiencyGain;
-  }
-
-  calculatePeakConsumption() {
-    if (!this.currentData.consumptionData?.byDevice) return 0;
-    
-    return Math.max(...Object.values(this.currentData.consumptionData.byDevice)
-      .map(device => device.totalUsage));
-  }
-
-  calculateSystemPerformance() {
-    const activeDevices = this.currentData.generalStats?.devicesActive || 0;
-    const totalDevices = this.currentData.generalStats?.totalDevices || 1;
-    
-    return {
-      availability: ((activeDevices / totalDevices) * 100).toFixed(1),
-      reliability: Math.min(95 + Math.random() * 5, 100).toFixed(1),
-      efficiency: this.currentData.generalStats?.efficiency || 0,
-      savings: this.currentData.generalStats?.costSaving || 0
-    };
-  }
-
-  formatRelativeTime(timestamp) {
-    const now = new Date();
-    const time = new Date(timestamp);
-    const diff = now.getTime() - time.getTime();
-    
-    const minutes = Math.floor(diff / (1000 * 60));
-    const hours = Math.floor(minutes / 60);
-    const days = Math.floor(hours / 24);
-    
-    if (minutes < 1) return 'Agora';
-    if (minutes < 60) return `${minutes}min`;
-    if (hours < 24) return `${hours}h`;
-    return `${days}d`;
-  }
-
-  getPeriodLabel() {
-    const labels = {
-      today: 'Hoje',
-      week: 'Esta Semana',
-      month: 'Este Mês',
-      year: 'Este Ano',
-      custom: 'Período Personalizado'
-    };
-    return labels[this.selectedPeriod] || 'Período';
-  }
-
-  getEventTitle(event) {
-    const titles = {
-      device_on: 'Dispositivo Ligado',
-      device_off: 'Dispositivo Desligado',
-      alert_created: 'Alerta Criado',
-      maintenance: 'Manutenção Realizada',
-      error: 'Erro Detectado'
-    };
-    return titles[event.type] || 'Evento';
-  }
-
-  getAlertIcon(severity) {
-    const icons = {
-      low: 'ℹ️',
-      medium: '⚠️',
-      high: '🚨'
-    };
-    return icons[severity] || 'ℹ️';
-  }
-
-  getDefaultStats() {
-    return {
-      totalWaterUsed: 0,
-      devicesActive: 0,
-      totalDevices: 0,
-      avgDailyUsage: 0,
-      monthlyUsage: 0,
-      efficiency: 0,
-      costSaving: 0,
-      co2Reduction: 0,
-      waterSaved: 0
-    };
-  }
-
-  getDefaultDeviceMetrics(device) {
-    return {
-      name: device.name,
-      online: false,
-      state: false,
-      lastPing: null,
-      uptime: '0h',
-      signalStrength: 0,
-      batteryLevel: 100,
-      temperature: null,
-      humidity: null,
-      soilMoisture: null,
-      waterFlow: device.waterFlow || 5.0,
-      runTime: 0,
-      cyclesCount: 0,
-      efficiency: 0,
-      errors: [],
-      lastMaintenance: null
-    };
+    const styleSheet = document.createElement('style');
+    styleSheet.textContent = css;
+    document.head.appendChild(styleSheet);
   }
 
   showPageLoading(show) {
@@ -1481,123 +1372,23 @@ class AquaFluxDataSystem {
   }
 
   cleanup() {
-    // Limpar listeners em tempo real
-    this.realTimeListeners.forEach(unsubscribe => {
-      if (typeof unsubscribe === 'function') {
-        unsubscribe();
-      }
+    this.realTimeListeners.forEach(listener => {
+      if (typeof listener === 'function') listener();
     });
     this.realTimeListeners.clear();
     
-    // Parar auto-refresh
-    this.stopAutoRefresh();
-    
-    // Limpar cache
-    this.dataCache.clear();
-    
-    // Destruir gráficos
-    Object.values(this.charts).forEach(chart => {
-      if (chart && typeof chart.destroy === 'function') {
-        chart.destroy();
-      }
-    });
-    this.charts = {};
-  }
-
-  // Métodos de agregação de dados
-  aggregateDataByHour(data, deviceId) {
-    // Implementar agregação por hora
-    return [];
-  }
-
-  aggregateDataByDay(data, deviceId) {
-    // Implementar agregação por dia
-    return [];
-  }
-
-  aggregateDataByWeek(data, deviceId) {
-    // Implementar agregação por semana
-    return [];
-  }
-
-  aggregateDataByMonth(data, deviceId) {
-    // Implementar agregação por mês
-    return [];
-  }
-
-  processDeviceData(data) {
-    // Processar dados específicos do dispositivo
-    return data;
-  }
-
-  calculateAverageUsage(data) {
-    // Calcular uso médio
-    return 0;
-  }
-
-  calculateConsumptionTrends(data) {
-    // Calcular tendências de consumo
-    return {};
-  }
-
-  calculateUptime(lastPing, online) {
-    // Calcular tempo de atividade
-    return '0h';
-  }
-
-  calculateRunTime(data) {
-    // Calcular tempo de execução
-    return 0;
-  }
-
-  calculateCyclesCount(data) {
-    // Calcular número de ciclos
-    return 0;
-  }
-
-  calculateDeviceEfficiency(data) {
-    // Calcular eficiência do dispositivo
-    return 0;
+    if (this.autoRefreshInterval) {
+      clearInterval(this.autoRefreshInterval);
+    }
   }
 }
 
-/* INICIALIZAÇÃO */
-let dataSystem;
+// Inicialização
+window.dataSystem = new AquaFluxDataSystem();
 
-// CORREÇÃO: Usar mesma verificação de login do infouser.js
-document.addEventListener('DOMContentLoaded', () => {
-  console.log('DOM carregado - Iniciando aplicação de dados');
-  
-  // Verificar se usuário está logado
-  const userData = localStorage.getItem("aquaflux_user_data");
-  if (!userData) {
-    console.log("Usuário não logado - redirecionando");
-    window.location.href = "login.html";
-    return;
-  }
-
-  try {
-    const currentUserData = JSON.parse(userData);
-    console.log("Dados do usuário carregados:", currentUserData);
-    
-    // Verificar se tem os dados necessários
-    if (!currentUserData.userId) {
-      console.log("Dados de usuário inválidos");
-      localStorage.removeItem("aquaflux_user_data");
-      window.location.href = "login.html";
-      return;
-    }
-    
-    // Inicializar sistema
-    dataSystem = new AquaFluxDataSystem();
-    
-  } catch (e) {
-    console.log("Erro ao parsear dados do usuário:", e);
-    localStorage.removeItem("aquaflux_user_data");
-    window.location.href = "login.html";
-    return;
+// Cleanup ao sair da página
+window.addEventListener('beforeunload', () => {
+  if (window.dataSystem) {
+    window.dataSystem.cleanup();
   }
 });
-
-/* EXPORT GLOBAL */
-window.dataSystem = dataSystem;

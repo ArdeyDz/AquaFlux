@@ -1,0 +1,889 @@
+// pump-scheduler.js - COMPLETO E FUNCIONAL
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+import { getDatabase, ref, get, set, push, remove, update, onValue, off } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+
+// Configuração Firebase
+const firebaseConfig = {
+  apiKey: "AIzaSyDWlhl2qpyb-LFlrxd9Rmb30BgQ3LC32gQ",
+  authDomain: "aquafluxweb.firebaseapp.com",
+  databaseURL: "https://aquafluxweb-default-rtdb.firebaseio.com",
+  projectId: "aquafluxweb",
+  storageBucket: "aquafluxweb.firebasestorage.app",
+  messagingSenderId: "882337726839",
+  appId: "1:882337726839:web:0de41595eebf6eaaa1e172"
+};
+
+const app = initializeApp(firebaseConfig);
+const database = getDatabase(app);
+
+let currentUser = null;
+let userDevices = [];
+let userSchedules = [];
+let currentEditingScheduleId = null;
+
+// ============================
+// INICIALIZAÇÃO
+// ============================
+document.addEventListener('DOMContentLoaded', async () => {
+  console.log('=== AQUAFLUX PUMP CONFIG INICIANDO ===');
+  
+  if (!initializeUser()) return;
+  
+  await loadUserDevices();
+  await loadSchedules();
+  setupMainEvents();
+  setupSlider();
+  renderDevicesList();
+  renderSchedulesList();
+  
+  console.log('=== SISTEMA PRONTO ===');
+});
+
+// ============================
+// AUTENTICAÇÃO
+// ============================
+function initializeUser() {
+  console.log('Verificando usuário...');
+  const userData = localStorage.getItem('aquaflux_user_data');
+  
+  if (!userData) {
+    console.log('Usuário não autenticado');
+    showMessage('Sessão expirada. Faça login novamente.', 'error');
+    setTimeout(() => window.location.href = 'login.html', 2000);
+    return false;
+  }
+  
+  try {
+    currentUser = JSON.parse(userData);
+    console.log('Usuário:', currentUser.nome);
+    
+    const userNameElement = document.getElementById('userName');
+    if (userNameElement) {
+      userNameElement.textContent = currentUser.nome;
+    }
+    
+    return true;
+  } catch (error) {
+    console.error('Erro ao carregar usuário:', error);
+    showMessage('Erro ao carregar dados do usuário', 'error');
+    return false;
+  }
+}
+
+// ============================
+// NOTIFICAÇÕES HTML
+// ============================
+function showMessage(message, type = 'success') {
+  console.log(`[${type.toUpperCase()}] ${message}`);
+  
+  const container = document.getElementById('messageContainer');
+  if (!container) {
+    console.warn('Container de mensagens não encontrado, usando alert');
+    alert(`${type.toUpperCase()}: ${message}`);
+    return;
+  }
+  
+  const msgEl = document.createElement('div');
+  msgEl.className = `message ${type}`;
+  msgEl.textContent = message;
+  
+  container.appendChild(msgEl);
+  
+  setTimeout(() => {
+    if (msgEl.parentNode) {
+      msgEl.parentNode.removeChild(msgEl);
+    }
+  }, 4000);
+}
+
+// ============================
+// CONFIGURAÇÕES PRINCIPAIS
+// ============================
+function setupMainEvents() {
+  console.log('Configurando eventos...');
+  
+  // Botão voltar
+  const backBtn = document.getElementById('backBtn');
+  if (backBtn) {
+    backBtn.onclick = () => window.location.href = 'home.html';
+  }
+  
+  // Botão logout
+  const logoutBtn = document.getElementById('logoutBtn');
+  if (logoutBtn) {
+    logoutBtn.onclick = () => {
+      localStorage.removeItem('aquaflux_user_data');
+      showMessage('Logout realizado com sucesso', 'success');
+      setTimeout(() => window.location.href = 'login.html', 1000);
+    };
+  }
+  
+  // Botão adicionar dispositivo
+  const addDeviceBtn = document.getElementById('addDeviceBtn');
+  if (addDeviceBtn) {
+    addDeviceBtn.onclick = () => openDeviceModal();
+  }
+  
+  // Botão salvar configurações
+  const saveConfigBtn = document.getElementById('saveConfigBtn');
+  if (saveConfigBtn) {
+    saveConfigBtn.onclick = () => saveConfigurations();
+  }
+  
+  // Botão adicionar agendamento
+  const addScheduleBtn = document.getElementById('addScheduleBtn');
+  if (addScheduleBtn) {
+    addScheduleBtn.onclick = () => openScheduleModal();
+  }
+  
+  // Botões do modal de agendamento
+  const saveScheduleBtn = document.getElementById('saveScheduleBtn');
+  if (saveScheduleBtn) {
+    saveScheduleBtn.onclick = () => saveSchedule();
+  }
+  
+  const cancelScheduleBtn = document.getElementById('cancelScheduleBtn');
+  if (cancelScheduleBtn) {
+    cancelScheduleBtn.onclick = () => closeScheduleModal();
+  }
+  
+  const closeModal = document.getElementById('closeModal');
+  if (closeModal) {
+    closeModal.onclick = () => closeScheduleModal();
+  }
+  
+  // Fechar modal clicando fora
+  const scheduleModal = document.getElementById('scheduleModal');
+  if (scheduleModal) {
+    scheduleModal.onclick = (e) => {
+      if (e.target === scheduleModal) closeScheduleModal();
+    };
+  }
+  
+  const deviceModal = document.getElementById('deviceModal');
+  if (deviceModal) {
+    deviceModal.onclick = (e) => {
+      if (e.target === deviceModal) closeDeviceModal();
+    };
+  }
+  
+  // ESC para fechar modais
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeScheduleModal();
+      closeDeviceModal();
+    }
+  });
+}
+
+function setupSlider() {
+  const slider = document.getElementById('moistureThreshold');
+  const valueDisplay = document.getElementById('thresholdValue');
+  
+  if (slider && valueDisplay) {
+    slider.addEventListener('input', function() {
+      valueDisplay.textContent = this.value + '%';
+    });
+  }
+}
+
+// ============================
+// DISPOSITIVOS
+// ============================
+async function loadUserDevices() {
+  console.log('Carregando dispositivos...');
+  
+  try {
+    const userRef = ref(database, `users/${currentUser.userId}/devices`);
+    const snapshot = await get(userRef);
+    
+    userDevices = [];
+    
+    if (snapshot.exists()) {
+      const devices = snapshot.val();
+      Object.keys(devices).forEach(key => {
+        userDevices.push({
+          id: key,
+          ...devices[key]
+        });
+      });
+      console.log(`${userDevices.length} dispositivos encontrados`);
+    } else {
+      console.log('Nenhum dispositivo encontrado');
+    }
+    
+    updateDeviceSelects();
+    
+  } catch (error) {
+    console.error('Erro ao carregar dispositivos:', error);
+    showMessage('Erro ao carregar dispositivos', 'error');
+  }
+}
+
+function renderDevicesList() {
+  console.log('Renderizando lista de dispositivos...');
+  const devicesGrid = document.getElementById('devicesGrid');
+  
+  if (!devicesGrid) {
+    console.error('Grid de dispositivos não encontrado');
+    return;
+  }
+  
+  devicesGrid.innerHTML = '';
+  
+  if (userDevices.length === 0) {
+    devicesGrid.innerHTML = `
+      <div class="no-devices" style="grid-column: 1/-1; text-align: center; padding: 40px; color: white;">
+        <p style="font-size: 1.2rem; margin-bottom: 10px;">📱 Nenhum dispositivo configurado</p>
+        <p>Clique em "Adicionar Novo Dispositivo" para começar</p>
+      </div>
+    `;
+    return;
+  }
+  
+  userDevices.forEach(device => {
+    const deviceCard = document.createElement('div');
+    deviceCard.className = 'device-card';
+    deviceCard.innerHTML = `
+      <div class="device-header">
+        <div class="device-name">${device.name}</div>
+        <div class="device-status ${device.online ? 'online' : 'offline'}">
+          ${device.online ? '🟢 Online' : '🔴 Offline'}
+        </div>
+      </div>
+      <div class="device-info">
+        <p><strong>ID:</strong> ${device.arduinoId}</p>
+        <p><strong>Local:</strong> ${device.location || 'Não informado'}</p>
+        <p><strong>Fluxo:</strong> ${device.waterFlow || 5.0} L/min</p>
+        <p><strong>Umidade mínima:</strong> ${device.moistureThreshold || 30}%</p>
+        <p><strong>Modo Auto:</strong> ${device.autoMode ? '✅ Sim' : '❌ Não'}</p>
+      </div>
+      <div class="device-actions">
+        <button class="device-btn primary" onclick="configureDevice('${device.id}')">
+          ⚙️ Configurar
+        </button>
+        <button class="device-btn secondary" onclick="removeDevice('${device.id}')">
+          🗑️ Remover
+        </button>
+      </div>
+    `;
+    devicesGrid.appendChild(deviceCard);
+  });
+}
+
+function updateDeviceSelects() {
+  // Atualizar select de configuração
+  const selectedDevice = document.getElementById('selectedDevice');
+  if (selectedDevice) {
+    const currentValue = selectedDevice.value;
+    selectedDevice.innerHTML = '<option value="">Selecione um dispositivo</option>';
+    
+    userDevices.forEach(device => {
+      const option = document.createElement('option');
+      option.value = device.id;
+      option.textContent = `${device.name} (${device.arduinoId})`;
+      selectedDevice.appendChild(option);
+    });
+    
+    if (currentValue) selectedDevice.value = currentValue;
+    
+    // Event listener
+    selectedDevice.onchange = loadDeviceConfig;
+  }
+  
+  // Atualizar select de agendamento
+  const scheduleDevice = document.getElementById('scheduleDevice');
+  if (scheduleDevice) {
+    scheduleDevice.innerHTML = '<option value="">Selecione um dispositivo</option>';
+    
+    userDevices.forEach(device => {
+      const option = document.createElement('option');
+      option.value = device.id;
+      option.textContent = `${device.name} (${device.arduinoId})`;
+      scheduleDevice.appendChild(option);
+    });
+  }
+}
+
+function loadDeviceConfig() {
+  const selectedDevice = document.getElementById('selectedDevice');
+  const deviceId = selectedDevice?.value;
+  
+  if (!deviceId) return;
+  
+  const device = userDevices.find(d => d.id === deviceId);
+  if (!device) return;
+  
+  console.log('Carregando configurações:', device.name);
+  
+  const deviceName = document.getElementById('deviceName');
+  const waterFlow = document.getElementById('waterFlow');
+  const moistureThreshold = document.getElementById('moistureThreshold');
+  const thresholdValue = document.getElementById('thresholdValue');
+  const autoMode = document.getElementById('autoMode');
+  const weatherSync = document.getElementById('weatherSync');
+  
+  if (deviceName) deviceName.value = device.name || '';
+  if (waterFlow) waterFlow.value = device.waterFlow || 5.0;
+  if (moistureThreshold) moistureThreshold.value = device.moistureThreshold || 30;
+  if (thresholdValue) thresholdValue.textContent = (device.moistureThreshold || 30) + '%';
+  if (autoMode) autoMode.checked = device.autoMode || false;
+  if (weatherSync) weatherSync.checked = device.weatherSync || false;
+}
+
+async function saveConfigurations() {
+  console.log('Salvando configurações...');
+  
+  const selectedDevice = document.getElementById('selectedDevice');
+  const deviceName = document.getElementById('deviceName');
+  const waterFlow = document.getElementById('waterFlow');
+  const moistureThreshold = document.getElementById('moistureThreshold');
+  const autoMode = document.getElementById('autoMode');
+  const weatherSync = document.getElementById('weatherSync');
+  
+  const deviceId = selectedDevice?.value;
+  const name = deviceName?.value.trim();
+  const flow = parseFloat(waterFlow?.value) || 5.0;
+  const threshold = parseInt(moistureThreshold?.value) || 30;
+  const auto = autoMode?.checked || false;
+  const weather = weatherSync?.checked || false;
+  
+  if (!deviceId) {
+    showMessage('Selecione um dispositivo para configurar', 'error');
+    return;
+  }
+  
+  if (!name) {
+    showMessage('Nome do dispositivo é obrigatório', 'error');
+    return;
+  }
+  
+  const saveBtn = document.getElementById('saveConfigBtn');
+  if (saveBtn) {
+    saveBtn.disabled = true;
+    saveBtn.textContent = '⏳ Salvando...';
+  }
+  
+  try {
+    const updates = {
+      name: name,
+      waterFlow: flow,
+      moistureThreshold: threshold,
+      autoMode: auto,
+      weatherSync: weather,
+      lastUpdated: new Date().toISOString()
+    };
+    
+    const deviceRef = ref(database, `users/${currentUser.userId}/devices/${deviceId}`);
+    await update(deviceRef, updates);
+    
+    console.log('✅ Configurações salvas');
+    showMessage('✅ Configurações salvas com sucesso!', 'success');
+    
+    await loadUserDevices();
+    renderDevicesList();
+    
+  } catch (error) {
+    console.error('Erro ao salvar:', error);
+    showMessage('❌ Erro ao salvar configurações', 'error');
+  } finally {
+    if (saveBtn) {
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'Salvar Configurações';
+    }
+  }
+}
+
+// ============================
+// MODAL DISPOSITIVO
+// ============================
+function openDeviceModal() {
+  console.log('Abrindo modal de dispositivo...');
+  
+  const modal = document.getElementById('deviceModal');
+  if (!modal) {
+    showMessage('Erro: Modal não encontrado', 'error');
+    return;
+  }
+  
+  // Limpar campos
+  const nameField = document.getElementById('newDeviceName');
+  const idField = document.getElementById('deviceId');
+  const locationField = document.getElementById('deviceLocation');
+  
+  if (nameField) nameField.value = '';
+  if (idField) idField.value = '';
+  if (locationField) locationField.value = '';
+  
+  modal.classList.add('active');
+  
+  setTimeout(() => {
+    if (nameField) nameField.focus();
+  }, 100);
+}
+
+window.closeDeviceModal = function() {
+  console.log('Fechando modal de dispositivo...');
+  const modal = document.getElementById('deviceModal');
+  if (modal) {
+    modal.classList.remove('active');
+  }
+};
+
+window.addDevice = async function() {
+  console.log('Adicionando dispositivo...');
+  
+  const nameField = document.getElementById('newDeviceName');
+  const idField = document.getElementById('deviceId');
+  const locationField = document.getElementById('deviceLocation');
+  
+  const name = nameField?.value.trim();
+  const arduinoId = idField?.value.trim().toUpperCase();
+  const location = locationField?.value.trim();
+  
+  if (!name || !arduinoId) {
+    showMessage('⚠️ Nome e ID são obrigatórios', 'error');
+    return;
+  }
+  
+  if (!arduinoId.match(/^[A-Z0-9_]+$/)) {
+    showMessage('⚠️ ID deve conter apenas letras, números e underscore', 'error');
+    return;
+  }
+  
+  const confirmBtn = document.getElementById('addDeviceConfirm');
+  if (confirmBtn) {
+    confirmBtn.disabled = true;
+    confirmBtn.textContent = '⏳ Adicionando...';
+  }
+  
+  try {
+    // Verificar se ID já existe
+    const arduinoRef = ref(database, `arduinos/${arduinoId}`);
+    const arduinoSnapshot = await get(arduinoRef);
+    
+    if (arduinoSnapshot.exists()) {
+      const existingData = arduinoSnapshot.val();
+      if (existingData.userId && existingData.userId !== currentUser.userId) {
+        throw new Error(`ID "${arduinoId}" já está em uso por outro usuário`);
+      }
+    }
+    
+    const deviceData = {
+      name: name,
+      arduinoId: arduinoId,
+      location: location,
+      createdAt: new Date().toISOString(),
+      active: true,
+      waterFlow: 5.0,
+      moistureThreshold: 30,
+      autoMode: false,
+      weatherSync: false,
+      online: false
+    };
+    
+    // Salvar dispositivo
+    const userDeviceRef = ref(database, `users/${currentUser.userId}/devices`);
+    const newDeviceRef = push(userDeviceRef);
+    await set(newDeviceRef, deviceData);
+    
+    // Vincular Arduino
+    await set(arduinoRef, {
+      userId: currentUser.userId,
+      deviceName: name,
+      lastLinked: new Date().toISOString(),
+      online: false,
+      state: false,
+      firmware: "1.0.0"
+    });
+    
+    console.log('✅ Dispositivo adicionado');
+    showMessage(`✅ Dispositivo "${name}" adicionado com sucesso!`, 'success');
+    
+    closeDeviceModal();
+    await loadUserDevices();
+    renderDevicesList();
+    
+  } catch (error) {
+    console.error('Erro ao adicionar:', error);
+    showMessage(`❌ ${error.message}`, 'error');
+  } finally {
+    if (confirmBtn) {
+      confirmBtn.disabled = false;
+      confirmBtn.textContent = 'Adicionar Dispositivo';
+    }
+  }
+};
+
+window.configureDevice = function(deviceId) {
+  console.log('Configurando dispositivo:', deviceId);
+  
+  const selectedDevice = document.getElementById('selectedDevice');
+  if (selectedDevice) {
+    selectedDevice.value = deviceId;
+    loadDeviceConfig();
+    
+    document.querySelector('.config-section')?.scrollIntoView({ 
+      behavior: 'smooth',
+      block: 'start'
+    });
+    
+    showMessage('Dispositivo selecionado para configuração', 'success');
+  }
+};
+
+window.removeDevice = async function(deviceId) {
+  const device = userDevices.find(d => d.id === deviceId);
+  if (!device) return;
+  
+  const confirmDelete = confirm(
+    `⚠️ Tem certeza que deseja remover o dispositivo "${device.name}"?\n\n` +
+    `ID: ${device.arduinoId}\n` +
+    `Local: ${device.location || 'Não informado'}\n\n` +
+    `Esta ação não pode ser desfeita.`
+  );
+  
+  if (!confirmDelete) return;
+  
+  try {
+    // Desvincular Arduino
+    const arduinoRef = ref(database, `arduinos/${device.arduinoId}`);
+    await update(arduinoRef, {
+      userId: null,
+      deviceName: null,
+      lastLinked: null
+    });
+    
+    // Remover dispositivo
+    const deviceRef = ref(database, `users/${currentUser.userId}/devices/${deviceId}`);
+    await remove(deviceRef);
+    
+    console.log('✅ Dispositivo removido');
+    showMessage(`✅ Dispositivo "${device.name}" removido com sucesso!`, 'success');
+    
+    await loadUserDevices();
+    renderDevicesList();
+    
+    // Limpar seleção se necessário
+    const selectedDevice = document.getElementById('selectedDevice');
+    if (selectedDevice?.value === deviceId) {
+      selectedDevice.value = '';
+      
+      const deviceName = document.getElementById('deviceName');
+      const waterFlow = document.getElementById('waterFlow');
+      const moistureThreshold = document.getElementById('moistureThreshold');
+      const thresholdValue = document.getElementById('thresholdValue');
+      const autoMode = document.getElementById('autoMode');
+      const weatherSync = document.getElementById('weatherSync');
+      
+      if (deviceName) deviceName.value = '';
+      if (waterFlow) waterFlow.value = 5.0;
+      if (moistureThreshold) moistureThreshold.value = 30;
+      if (thresholdValue) thresholdValue.textContent = '30%';
+      if (autoMode) autoMode.checked = false;
+      if (weatherSync) weatherSync.checked = false;
+    }
+    
+  } catch (error) {
+    console.error('Erro ao remover:', error);
+    showMessage('❌ Erro ao remover dispositivo', 'error');
+  }
+};
+
+// ============================
+// AGENDAMENTOS
+// ============================
+async function loadSchedules() {
+  console.log('Carregando agendamentos...');
+  
+  try {
+    const schedulesRef = ref(database, `users/${currentUser.userId}/schedules`);
+    const snapshot = await get(schedulesRef);
+    
+    userSchedules = [];
+    
+    if (snapshot.exists()) {
+      const data = snapshot.val();
+      Object.keys(data).forEach(key => {
+        userSchedules.push({
+          id: key,
+          ...data[key]
+        });
+      });
+      console.log(`${userSchedules.length} agendamentos encontrados`);
+    } else {
+      console.log('Nenhum agendamento encontrado');
+    }
+    
+  } catch (error) {
+    console.error('Erro ao carregar agendamentos:', error);
+    showMessage('Erro ao carregar agendamentos', 'error');
+  }
+}
+
+function renderSchedulesList() {
+  console.log('Renderizando agendamentos...');
+  
+  const listDiv = document.getElementById('schedulesList');
+  if (!listDiv) return;
+  
+  listDiv.innerHTML = '';
+  
+  if (userSchedules.length === 0) {
+    listDiv.innerHTML = `
+      <div style="text-align: center; padding: 40px; background: rgba(255,255,255,0.95); border-radius: 15px; color: #666;">
+        <p style="font-size: 1.1rem; margin-bottom: 10px;">📅 Nenhum agendamento criado</p>
+        <p>Clique em "Novo Agendamento" para começar</p>
+      </div>
+    `;
+    return;
+  }
+  
+  userSchedules.forEach(sch => {
+    const device = userDevices.find(d => d.id === sch.deviceId);
+    const deviceName = device ? device.name : 'Dispositivo desconhecido';
+    const dias = (sch.days || []).map(d => ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][+d]).join(', ');
+    
+    const scheduleItem = document.createElement('div');
+    scheduleItem.className = 'schedule-item';
+    scheduleItem.innerHTML = `
+      <div class="schedule-info">
+        <div class="schedule-device">
+          <strong>📱 Dispositivo:</strong> ${deviceName}
+        </div>
+        <div class="schedule-details" style="margin-top: 8px; color: #666;">
+          <span><strong>⏰ Início:</strong> ${sch.start || sch.time || 'N/A'}</span> · 
+          <span><strong>⏱️ Fim:</strong> ${sch.end || 'N/A'}</span> · 
+          <span><strong>📆 Dias:</strong> ${dias || 'N/A'}</span> · 
+          <span><strong>Status:</strong> ${sch.active ? '✅ Ativo' : '⏸️ Inativo'}</span>
+        </div>
+      </div>
+      <div class="schedule-actions">
+        <button class="btn btn-primary" onclick="editSchedule('${sch.id}')">
+          ✏️ Editar
+        </button>
+        <button class="btn btn-secondary" onclick="toggleScheduleActive('${sch.id}')">
+          ${sch.active ? '⏸️ Desativar' : '▶️ Ativar'}
+        </button>
+        <button class="btn btn-secondary" onclick="deleteSchedule('${sch.id}')" style="background: #dc3545;">
+          🗑️ Excluir
+        </button>
+      </div>
+    `;
+    listDiv.appendChild(scheduleItem);
+  });
+}
+
+// ============================
+// MODAL AGENDAMENTO
+// ============================
+function openScheduleModal(editMode = false, schedule = null) {
+  console.log('Abrindo modal de agendamento...');
+  
+  const modal = document.getElementById('scheduleModal');
+  const title = document.getElementById('modalTitle');
+  
+  if (!modal) {
+    showMessage('Erro: Modal não encontrado', 'error');
+    return;
+  }
+  
+  // Atualizar título
+  if (title) {
+    title.textContent = editMode ? 'Editar Agendamento' : 'Novo Agendamento';
+  }
+  
+  // Limpar ou preencher campos
+  const scheduleDevice = document.getElementById('scheduleDevice');
+  const scheduleStart = document.getElementById('scheduleStart');
+  const scheduleEnd = document.getElementById('scheduleEnd');
+  const scheduleActive = document.getElementById('scheduleActive');
+  const dayCheckboxes = document.querySelectorAll('.day-checkbox input[type="checkbox"]');
+  
+  if (editMode && schedule) {
+    currentEditingScheduleId = schedule.id;
+    
+    if (scheduleDevice) scheduleDevice.value = schedule.deviceId || '';
+    if (scheduleStart) scheduleStart.value = schedule.start || schedule.time || '';
+    if (scheduleEnd) scheduleEnd.value = schedule.end || '';
+    if (scheduleActive) scheduleActive.checked = schedule.active !== false;
+    
+    // Marcar dias
+    dayCheckboxes.forEach(cb => {
+      cb.checked = (schedule.days || []).includes(cb.value);
+    });
+  } else {
+    currentEditingScheduleId = null;
+    
+    if (scheduleDevice) scheduleDevice.value = '';
+    if (scheduleStart) scheduleStart.value = '';
+    if (scheduleEnd) scheduleEnd.value = '';
+    if (scheduleActive) scheduleActive.checked = true;
+    
+    dayCheckboxes.forEach(cb => cb.checked = false);
+  }
+  
+  modal.classList.add('active');
+}
+
+function closeScheduleModal() {
+  console.log('Fechando modal de agendamento...');
+  const modal = document.getElementById('scheduleModal');
+  if (modal) {
+    modal.classList.remove('active');
+  }
+  currentEditingScheduleId = null;
+}
+
+async function saveSchedule() {
+  console.log('Salvando agendamento...');
+  
+  const scheduleDevice = document.getElementById('scheduleDevice');
+  const scheduleStart = document.getElementById('scheduleStart');
+  const scheduleEnd = document.getElementById('scheduleEnd');
+  const scheduleActive = document.getElementById('scheduleActive');
+  const dayCheckboxes = document.querySelectorAll('.day-checkbox input[type="checkbox"]:checked');
+  
+  const deviceId = scheduleDevice?.value;
+  const start = scheduleStart?.value;
+  const end = scheduleEnd?.value;
+  const active = scheduleActive?.checked !== false;
+  const days = Array.from(dayCheckboxes).map(cb => cb.value);
+  
+  if (!deviceId) {
+    showMessage('⚠️ Selecione um dispositivo', 'error');
+    return;
+  }
+  
+  if (!start || !end) {
+    showMessage('⚠️ Defina horário de início e fim', 'error');
+    return;
+  }
+  
+  if (days.length === 0) {
+    showMessage('⚠️ Selecione pelo menos um dia da semana', 'error');
+    return;
+  }
+  
+  const saveBtn = document.getElementById('saveScheduleBtn');
+  if (saveBtn) {
+    saveBtn.disabled = true;
+    saveBtn.textContent = '⏳ Salvando...';
+  }
+  
+  try {
+    const scheduleData = {
+      deviceId: deviceId,
+      start: start,
+      end: end,
+      days: days,
+      active: active,
+      updatedAt: new Date().toISOString()
+    };
+    
+    if (currentEditingScheduleId) {
+      // Editar existente
+      const scheduleRef = ref(database, `users/${currentUser.userId}/schedules/${currentEditingScheduleId}`);
+      await update(scheduleRef, scheduleData);
+      showMessage('✅ Agendamento atualizado com sucesso!', 'success');
+    } else {
+      // Criar novo
+      scheduleData.createdAt = new Date().toISOString();
+      const schedulesRef = ref(database, `users/${currentUser.userId}/schedules`);
+      const newScheduleRef = push(schedulesRef);
+      await set(newScheduleRef, scheduleData);
+      showMessage('✅ Agendamento criado com sucesso!', 'success');
+    }
+    
+    closeScheduleModal();
+    await loadSchedules();
+    renderSchedulesList();
+    
+  } catch (error) {
+    console.error('Erro ao salvar agendamento:', error);
+    showMessage('❌ Erro ao salvar agendamento', 'error');
+  } finally {
+    if (saveBtn) {
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'Salvar';
+    }
+  }
+}
+
+window.editSchedule = function(scheduleId) {
+  console.log('Editando agendamento:', scheduleId);
+  const schedule = userSchedules.find(s => s.id === scheduleId);
+  if (schedule) {
+    openScheduleModal(true, schedule);
+  }
+};
+
+window.toggleScheduleActive = async function(scheduleId) {
+  console.log('Alternando status do agendamento:', scheduleId);
+  
+  const schedule = userSchedules.find(s => s.id === scheduleId);
+  if (!schedule) {
+    showMessage('❌ Agendamento não encontrado', 'error');
+    return;
+  }
+  
+  try {
+    const newActiveState = !schedule.active;
+    const scheduleRef = ref(database, `users/${currentUser.userId}/schedules/${scheduleId}`);
+    await update(scheduleRef, { 
+      active: newActiveState,
+      updatedAt: new Date().toISOString()
+    });
+    
+    showMessage(
+      newActiveState ? '✅ Agendamento ativado!' : '⏸️ Agendamento desativado!', 
+      'success'
+    );
+    
+    await loadSchedules();
+    renderSchedulesList();
+    
+  } catch (error) {
+    console.error('Erro ao alternar status:', error);
+    showMessage('❌ Erro ao alterar status do agendamento', 'error');
+  }
+};
+
+window.deleteSchedule = async function(scheduleId) {
+  console.log('Excluindo agendamento:', scheduleId);
+  
+  const schedule = userSchedules.find(s => s.id === scheduleId);
+  if (!schedule) return;
+  
+  const device = userDevices.find(d => d.id === schedule.deviceId);
+  const deviceName = device ? device.name : 'Dispositivo';
+  
+  const confirmDelete = confirm(
+    `⚠️ Tem certeza que deseja excluir este agendamento?\n\n` +
+    `Dispositivo: ${deviceName}\n` +
+    `Horário: ${schedule.start || schedule.time} - ${schedule.end || ''}\n\n` +
+    `Esta ação não pode ser desfeita.`
+  );
+  
+  if (!confirmDelete) return;
+  
+  try {
+    const scheduleRef = ref(database, `users/${currentUser.userId}/schedules/${scheduleId}`);
+    await remove(scheduleRef);
+    
+    console.log('✅ Agendamento excluído');
+    showMessage('✅ Agendamento excluído com sucesso!', 'success');
+    
+    await loadSchedules();
+    renderSchedulesList();
+    
+  } catch (error) {
+    console.error('Erro ao excluir:', error);
+    showMessage('❌ Erro ao excluir agendamento', 'error');
+  }
+};
+
+// ============================
+// LOG FINAL
+// ============================
+console.log('✅ pump-scheduler.js carregado com sucesso');
