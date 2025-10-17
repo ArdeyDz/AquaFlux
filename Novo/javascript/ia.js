@@ -4,16 +4,15 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebas
 import { getDatabase, ref, set, get, remove, push } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyBycnpeGWw-ecRDXLxdOr_NAMhfQzLWwp4",
-  authDomain: "aqua-flux.firebaseapp.com",
-  databaseURL: "https://aqua-flux-default-rtdb.firebaseio.com",
-  projectId: "aqua-flux",
-  storageBucket: "aqua-flux.firebasestorage.app",
-  messagingSenderId: "188013221293",
-  appId: "1:188013221293:web:c98dc4ef68966f95677d24",
-  measurementId: "G-1651EB8ML3"
+    apiKey: "AIzaSyBycnpeGWw-ecRDXLxdOr_NAMhfQzLWwp4",
+    authDomain: "aqua-flux.firebaseapp.com",
+    databaseURL: "https://aqua-flux-default-rtdb.firebaseio.com",
+    projectId: "aqua-flux",
+    storageBucket: "aqua-flux.firebasestorage.app",
+    messagingSenderId: "188013221293",
+    appId: "1:188013221293:web:c98dc4ef68966f95677d24",
+    measurementId: "G-1651EB8ML3"
 };
-
 
 const app = initializeApp(firebaseConfig);
 const database = getDatabase(app);
@@ -27,26 +26,26 @@ class TerraAIAssistant {
             return;
         }
 
-        // ⚠️ API KEY DO GEMINI 
+        // ⚠️ API KEY DO GEMINI - SUBSTITUA PELA SUA CHAVE VÁLIDA
         this.GEMINI_API_KEY = 'AIzaSyCWk53FmjtHA5MEbsAkUhfY43SF14byM-A';
-        this.GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent?key=${this.GEMINI_API_KEY}`;
+        // URL CORRIGIDA - usando v1beta e modelo correto
+        this.GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${this.GEMINI_API_KEY}`;
         
         this.currentConversationId = null;
         this.conversations = [];
         this.isTyping = false;
-        
+
         // Sistema de contexto especializado para irrigação
         this.systemPrompt = `Você é o Terra, especialista em irrigação e agricultura sustentável da AquaFlux.
 
 PERSONALIDADE:
-- Amigável, técnico e prestativo  
+- Amigável, técnico e prestativo
 - Especialista reconhecido em sistemas de irrigação e automação agrícola
 - Sempre foca em soluções práticas, econômicas e sustentáveis
 - Use emojis moderadamente para tornar respostas mais amigáveis
 - Linguagem clara e acessível, mas tecnicamente precisa
 
 CONHECIMENTO ESPECIALIZADO EM IRRIGAÇÃO:
-
 🌊 SISTEMAS DE IRRIGAÇÃO:
 - Gotejamento: 2-8 L/h por gotejador, eficiência 90-95%
 - Microaspersão: 20-200 L/h por aspersor, raio 2-6m
@@ -105,7 +104,7 @@ CONHECIMENTO ESPECIALIZADO EM IRRIGAÇÃO:
 FORMATO DAS RESPOSTAS:
 - Seja prático e objetivo, mas completo
 - Use **negrito** para destacar pontos-chave
-- Inclua fórmulas e cálculos quando relevante  
+- Inclua fórmulas e cálculos quando relevante
 - Forneça valores numéricos específicos
 - Dê exemplos práticos da região
 - Termine com pergunta para aprofundar o tópico
@@ -192,7 +191,7 @@ Responda sempre em português brasileiro e mantenha o foco em soluções prátic
                     this.sendMessage();
                 }
             };
-
+            
             // Auto-resize do textarea
             messageInput.oninput = (e) => {
                 e.target.style.height = 'auto';
@@ -232,7 +231,7 @@ Responda sempre em português brasileiro e mantenha o foco em soluções prátic
         if (userName && this.currentUser) {
             userName.textContent = this.currentUser.nome || 'Usuário';
         }
-
+        
         const welcomeScreen = document.getElementById('welcomeScreen');
         const messagesContainer = document.getElementById('messagesContainer');
         
@@ -263,13 +262,13 @@ Sou o Terra, seu assistente especializado em **irrigação e agricultura sustent
 Como posso ajudá-lo hoje? Posso orientar sobre:
 
 💧 **Sistemas de irrigação e automação**
-⚡ **Seleção e dimensionamento de bombas**  
+⚡ **Seleção e dimensionamento de bombas**
 🌱 **Práticas de agricultura sustentável**
 📊 **Sensores e tecnologias agrícolas**
 💡 **Economia de água e energia**
 
 Qual é sua dúvida ou projeto?`;
-
+            
             this.createNewConversationWithMessage(initialMessage);
         }, 500);
     }
@@ -333,25 +332,22 @@ Qual é sua dúvida ou projeto?`;
             
             // Salvar conversa
             await this.saveCurrentConversation();
-
         } catch (error) {
             console.error('Erro ao obter resposta:', error);
             this.hideTypingIndicator();
-            
-            const errorMessage = "Desculpe, ocorreu um erro ao processar sua mensagem. Pode tentar novamente? 🤔";
+            const errorMessage = "Desculpe, ocorreu um erro ao processar sua mensagem. Verifique sua chave API do Gemini ou tente novamente. 🤔";
             this.addMessage('assistant', errorMessage);
         }
     }
 
-    // 🎯 FUNÇÃO PRINCIPAL - CHAMADA PARA O GEMINI
+    // 🎯 FUNÇÃO PRINCIPAL - CHAMADA PARA O GEMINI (CORRIGIDA)
     async callGeminiAPI(userMessage) {
         // Construir histórico da conversa
         const conversation = this.conversations.find(c => c.id === this.currentConversationId);
         const messages = conversation ? conversation.messages.slice(-10) : []; // Últimas 10 mensagens
-        
+
         // Construir contexto para o Gemini
         let conversationContext = this.systemPrompt + '\n\nHistórico da conversa:\n';
-        
         messages.forEach(msg => {
             if (msg.role === 'user') {
                 conversationContext += `Usuário: ${msg.content}\n`;
@@ -359,7 +355,6 @@ Qual é sua dúvida ou projeto?`;
                 conversationContext += `Terra: ${msg.content}\n`;
             }
         });
-        
         conversationContext += `\nUsuário: ${userMessage}\nTerra:`;
 
         const requestBody = {
@@ -385,7 +380,9 @@ Qual é sua dúvida ou projeto?`;
         });
 
         if (!response.ok) {
-            throw new Error(`Erro da API Gemini: ${response.status}`);
+            const errorText = await response.text();
+            console.error('Erro da API:', errorText);
+            throw new Error(`Erro da API Gemini: ${response.status} - ${errorText}`);
         }
 
         const data = await response.json();
@@ -443,7 +440,7 @@ Qual é sua dúvida ou projeto?`;
             console.warn('messagesContainer não encontrado');
             return;
         }
-        
+
         // Mostrar container se estiver oculto
         if (messagesContainer.style.display === 'none') {
             const welcomeScreen = document.getElementById('welcomeScreen');
@@ -487,42 +484,41 @@ Qual é sua dúvida ou projeto?`;
         formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
         
         // Destacar listas com bullets
-        formatted = formatted.replace(/^💧\s(.+)/gm, '<div style="margin: 8px 0; padding-left: 20px;">💧 $1</div>');
-        formatted = formatted.replace(/^⚡\s(.+)/gm, '<div style="margin: 8px 0; padding-left: 20px;">⚡ $1</div>');
-        formatted = formatted.replace(/^🌱\s(.+)/gm, '<div style="margin: 8px 0; padding-left: 20px;">🌱 $1</div>');
-        formatted = formatted.replace(/^📊\s(.+)/gm, '<div style="margin: 8px 0; padding-left: 20px;">📊 $1</div>');
-        formatted = formatted.replace(/^💡\s(.+)/gm, '<div style="margin: 8px 0; padding-left: 20px;">💡 $1</div>');
-
+        formatted = formatted.replace(/^💧\s(.+)/gm, '<div style="margin-left: 20px;">💧 $1</div>');
+        formatted = formatted.replace(/^⚡\s(.+)/gm, '<div style="margin-left: 20px;">⚡ $1</div>');
+        formatted = formatted.replace(/^🌱\s(.+)/gm, '<div style="margin-left: 20px;">🌱 $1</div>');
+        formatted = formatted.replace(/^🤖\s(.+)/gm, '<div style="margin-left: 20px;">🤖 $1</div>');
+        formatted = formatted.replace(/^📊\s(.+)/gm, '<div style="margin-left: 20px;">📊 $1</div>');
+        formatted = formatted.replace(/^💡\s(.+)/gm, '<div style="margin-left: 20px;">💡 $1</div>');
+        
         return formatted;
     }
 
     showTypingIndicator() {
         this.isTyping = true;
         const messagesContainer = document.getElementById('messagesContainer');
-        
         if (!messagesContainer) return;
-        
-        if (messagesContainer.style.display === 'none') {
-            const welcomeScreen = document.getElementById('welcomeScreen');
-            if (welcomeScreen) welcomeScreen.style.display = 'none';
-            messagesContainer.style.display = 'block';
-        }
 
         const typingDiv = document.createElement('div');
-        typingDiv.className = 'typing-indicator';
+        typingDiv.className = 'message assistant typing-indicator';
         typingDiv.id = 'typingIndicator';
 
-        typingDiv.innerHTML = `
-            <div class="message-avatar">🌱</div>
-            <div class="message-content">
-                <div class="typing-dots">
-                    <div class="typing-dot"></div>
-                    <div class="typing-dot"></div>
-                    <div class="typing-dot"></div>
-                </div>
+        const avatar = document.createElement('div');
+        avatar.className = 'message-avatar';
+        avatar.textContent = '🌱';
+
+        const contentDiv = document.createElement('div');
+        contentDiv.className = 'message-content';
+        contentDiv.innerHTML = `
+            <div class="typing-dots">
+                <span class="typing-dot"></span>
+                <span class="typing-dot"></span>
+                <span class="typing-dot"></span>
             </div>
         `;
 
+        typingDiv.appendChild(avatar);
+        typingDiv.appendChild(contentDiv);
         messagesContainer.appendChild(typingDiv);
         this.scrollToBottom();
     }
@@ -536,57 +532,13 @@ Qual é sua dúvida ou projeto?`;
     }
 
     scrollToBottom() {
-        const messagesContainer = document.getElementById('messagesContainer');
-        if (messagesContainer) {
-            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        const chatMessages = document.getElementById('chatMessages');
+        if (chatMessages) {
+            chatMessages.scrollTop = chatMessages.scrollHeight;
         }
-    }
-
-    // Métodos auxiliares para gerenciar conversas
-    updateConversationsList() {
-        const conversationsList = document.getElementById('conversationsList');
-        if (!conversationsList) return;
-
-        if (this.conversations.length === 0) {
-            conversationsList.innerHTML = '<p style="text-align: center; color: #666; padding: 20px;">Nenhuma conversa ainda</p>';
-            return;
-        }
-
-        conversationsList.innerHTML = '';
-        this.conversations.forEach(conversation => {
-            const conversationDiv = document.createElement('div');
-            conversationDiv.className = `conversation-item ${conversation.id === this.currentConversationId ? 'active' : ''}`;
-            
-            conversationDiv.innerHTML = `
-                <div class="conversation-title">${conversation.title}</div>
-                <div class="conversation-preview">${this.getLastMessage(conversation)}</div>
-            `;
-
-            conversationDiv.onclick = () => this.loadConversation(conversation.id);
-            conversationsList.appendChild(conversationDiv);
-        });
-    }
-
-    getLastMessage(conversation) {
-        if (!conversation.messages || conversation.messages.length === 0) {
-            return 'Nova conversa';
-        }
-        
-        const lastMessage = conversation.messages[conversation.messages.length - 1];
-        const preview = lastMessage.content.substring(0, 80);
-        return preview.length < lastMessage.content.length ? preview + '...' : preview;
-    }
-
-    loadConversation(conversationId) {
-        this.currentConversationId = conversationId;
-        this.showConversation();
-        this.updateConversationsList();
     }
 
     showConversation() {
-        const conversation = this.conversations.find(c => c.id === this.currentConversationId);
-        if (!conversation) return;
-
         const welcomeScreen = document.getElementById('welcomeScreen');
         const messagesContainer = document.getElementById('messagesContainer');
         
@@ -594,21 +546,11 @@ Qual é sua dúvida ou projeto?`;
         if (messagesContainer) {
             messagesContainer.style.display = 'block';
             messagesContainer.innerHTML = '';
-
-            conversation.messages.forEach(message => {
-                this.renderMessage(message);
-            });
-
-            this.scrollToBottom();
         }
-    }
 
-    async saveConversationToFirebase(conversation) {
-        try {
-            const conversationRef = ref(database, `conversations/${this.currentUser.userId}/${conversation.id}`);
-            await set(conversationRef, conversation);
-        } catch (error) {
-            console.error('Erro ao salvar conversa:', error);
+        const conversation = this.conversations.find(c => c.id === this.currentConversationId);
+        if (conversation && conversation.messages) {
+            conversation.messages.forEach(msg => this.renderMessage(msg));
         }
     }
 
@@ -619,9 +561,22 @@ Qual é sua dúvida ou projeto?`;
         }
     }
 
-    async loadConversationsFromFirebase() {
+    async saveConversationToFirebase(conversation) {
+        if (!this.currentUser || !this.currentUser.uid) return;
+        
         try {
-            const conversationsRef = ref(database, `conversations/${this.currentUser.userId}`);
+            const conversationRef = ref(database, `users/${this.currentUser.uid}/conversations/${conversation.id}`);
+            await set(conversationRef, conversation);
+        } catch (error) {
+            console.error('Erro ao salvar conversa:', error);
+        }
+    }
+
+    async loadConversationsFromFirebase() {
+        if (!this.currentUser || !this.currentUser.uid) return;
+
+        try {
+            const conversationsRef = ref(database, `users/${this.currentUser.uid}/conversations`);
             const snapshot = await get(conversationsRef);
             
             if (snapshot.exists()) {
@@ -635,50 +590,88 @@ Qual é sua dúvida ou projeto?`;
         }
     }
 
+    updateConversationsList() {
+        const conversationsList = document.getElementById('conversationsList');
+        if (!conversationsList) return;
+
+        if (this.conversations.length === 0) {
+            conversationsList.innerHTML = '<p style="color: #666; padding: 15px;">Nenhuma conversa ainda</p>';
+            return;
+        }
+
+        conversationsList.innerHTML = '';
+        this.conversations.forEach(conversation => {
+            const conversationDiv = document.createElement('div');
+            conversationDiv.className = `conversation-item ${conversation.id === this.currentConversationId ? 'active' : ''}`;
+            
+            conversationDiv.innerHTML = `
+                <div class="conversation-title">${conversation.title}</div>
+                <div class="conversation-preview">${new Date(conversation.updatedAt).toLocaleDateString('pt-BR')}</div>
+            `;
+            
+            conversationDiv.onclick = () => {
+                this.currentConversationId = conversation.id;
+                this.showConversation();
+                this.updateConversationsList();
+            };
+            
+            conversationsList.appendChild(conversationDiv);
+        });
+    }
+
     addClearHistoryButton() {
         const sidebar = document.querySelector('.sidebar');
         if (!sidebar) return;
 
+        const existingBtn = document.getElementById('clearHistoryBtn');
+        if (existingBtn) return;
+
         const clearBtn = document.createElement('button');
+        clearBtn.id = 'clearHistoryBtn';
         clearBtn.className = 'clear-history-btn';
         clearBtn.innerHTML = '🗑️ Limpar Histórico';
-        clearBtn.onclick = () => this.clearAllHistory();
-        
-        const footer = document.querySelector('.sidebar-footer');
-        if (footer) {
-            sidebar.insertBefore(clearBtn, footer);
-        } else {
-            sidebar.appendChild(clearBtn);
+        clearBtn.onclick = () => this.clearAllConversations();
+
+        const sidebarFooter = sidebar.querySelector('.sidebar-footer');
+        if (sidebarFooter) {
+            sidebar.insertBefore(clearBtn, sidebarFooter);
         }
     }
 
-    async clearAllHistory() {
-        if (confirm('Tem certeza que deseja limpar todo o histórico de conversas?')) {
-            try {
-                const conversationsRef = ref(database, `conversations/${this.currentUser.userId}`);
+    async clearAllConversations() {
+        if (!confirm('Tem certeza que deseja apagar todo o histórico de conversas?')) return;
+
+        try {
+            if (this.currentUser && this.currentUser.uid) {
+                const conversationsRef = ref(database, `users/${this.currentUser.uid}/conversations`);
                 await remove(conversationsRef);
-                
-                this.conversations = [];
-                this.currentConversationId = null;
-                this.updateConversationsList();
-                this.showWelcome();
-                
-                alert('Histórico limpo com sucesso!');
-            } catch (error) {
-                console.error('Erro ao limpar histórico:', error);
-                alert('Erro ao limpar histórico!');
             }
+            
+            this.conversations = [];
+            this.currentConversationId = null;
+            this.updateConversationsList();
+            this.showWelcome();
+            
+            alert('Histórico limpo com sucesso!');
+        } catch (error) {
+            console.error('Erro ao limpar histórico:', error);
+            alert('Erro ao limpar histórico. Tente novamente.');
         }
     }
 
     logout() {
-        localStorage.removeItem('aquaflux_user_data');
-        window.location.href = 'login.html';
+        if (confirm('Deseja realmente sair?')) {
+            localStorage.removeItem('aquaflux_user_data');
+            window.location.href = 'login.html';
+        }
     }
 }
 
-// ✅ INICIALIZAR APENAS QUANDO DOM ESTIVER PRONTO
-document.addEventListener('DOMContentLoaded', () => {
-    console.log('DOM carregado - Inicializando Terra AI...');
+// Inicializar o assistente quando o DOM estiver pronto
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+        new TerraAIAssistant();
+    });
+} else {
     new TerraAIAssistant();
-});
+}
