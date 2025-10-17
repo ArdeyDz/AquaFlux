@@ -1,7 +1,10 @@
-// ia.js - Sistema de Chat com IA usando Google Gemini (GRATUITO)
+// ia.js - Sistema de Chat com IA usando Google Gemini SDK Oficial (@google/genai)
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
-import { getDatabase, ref, set, get, remove, push } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+import { getDatabase, ref, set, get, remove } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+
+// ✅ IMPORTAR SDK OFICIAL DO GEMINI
+import { GoogleGenAI } from "https://esm.run/@google/genai";
 
 const firebaseConfig = {
     apiKey: "AIzaSyBycnpeGWw-ecRDXLxdOr_NAMhfQzLWwp4",
@@ -26,10 +29,15 @@ class TerraAIAssistant {
             return;
         }
 
-        // ⚠️ API KEY DO GEMINI - SUBSTITUA PELA SUA CHAVE VÁLIDA
+        // ⚠️ CONFIGURE SUA API KEY DO GEMINI AQUI
+        // Obtenha em: https://aistudio.google.com/app/apikey
         this.GEMINI_API_KEY = 'AIzaSyCWk53FmjtHA5MEbsAkUhfY43SF14byM-A';
-        // URL CORRIGIDA - usando v1beta e modelo correto
-        this.GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${this.GEMINI_API_KEY}`;
+        
+        // ✅ INICIALIZAR CLIENTE GEMINI COM SDK OFICIAL
+        this.ai = new GoogleGenAI({ apiKey: this.GEMINI_API_KEY });
+        
+        // ✅ MODELO GRATUITO DISPONÍVEL - gemini-2.5-flash
+        this.MODEL_NAME = 'gemini-2.5-flash';
         
         this.currentConversationId = null;
         this.conversations = [];
@@ -131,7 +139,6 @@ Responda sempre em português brasileiro e mantenha o foco em soluções prátic
     }
 
     async init() {
-        // ✅ AGUARDAR O DOM CARREGAR COMPLETAMENTE
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', () => {
                 this.setupEventListeners();
@@ -151,39 +158,28 @@ Responda sempre em português brasileiro e mantenha o foco em soluções prátic
     setupEventListeners() {
         console.log('Configurando event listeners...');
         
-        // ✅ VERIFICAR SE ELEMENTOS EXISTEM ANTES DE USAR
         const sendBtn = document.getElementById('sendBtn');
         const newChatBtn = document.getElementById('newChatBtn');
         const newChatMobile = document.getElementById('newChatMobile');
         const logoutBtn = document.getElementById('logoutBtn');
         const messageInput = document.getElementById('messageInput');
 
-        // Botões principais - COM VERIFICAÇÃO
         if (sendBtn) {
             sendBtn.onclick = () => this.sendMessage();
-        } else {
-            console.warn('Elemento sendBtn não encontrado');
         }
 
         if (newChatBtn) {
             newChatBtn.onclick = () => this.startNewChat();
-        } else {
-            console.warn('Elemento newChatBtn não encontrado');
         }
 
         if (newChatMobile) {
             newChatMobile.onclick = () => this.startNewChat();
-        } else {
-            console.warn('Elemento newChatMobile não encontrado');
         }
 
         if (logoutBtn) {
             logoutBtn.onclick = () => this.logout();
-        } else {
-            console.warn('Elemento logoutBtn não encontrado');
         }
 
-        // Input de mensagem - COM VERIFICAÇÃO
         if (messageInput) {
             messageInput.onkeydown = (e) => {
                 if (e.key === 'Enter' && !e.shiftKey) {
@@ -192,37 +188,27 @@ Responda sempre em português brasileiro e mantenha o foco em soluções prátic
                 }
             };
             
-            // Auto-resize do textarea
             messageInput.oninput = (e) => {
                 e.target.style.height = 'auto';
                 e.target.style.height = e.target.scrollHeight + 'px';
                 
-                // Habilitar/desabilitar botão enviar
                 if (sendBtn) {
                     sendBtn.disabled = !e.target.value.trim();
                 }
             };
-        } else {
-            console.warn('Elemento messageInput não encontrado');
         }
 
-        // Tópicos sugeridos - COM VERIFICAÇÃO
         const topicBtns = document.querySelectorAll('.topic-btn');
-        if (topicBtns.length > 0) {
-            topicBtns.forEach(btn => {
-                btn.onclick = () => {
-                    const topic = btn.getAttribute('data-topic');
-                    if (messageInput) {
-                        messageInput.value = topic;
-                        this.sendMessage();
-                    }
-                };
-            });
-        } else {
-            console.warn('Nenhum botão de tópico encontrado');
-        }
+        topicBtns.forEach(btn => {
+            btn.onclick = () => {
+                const topic = btn.getAttribute('data-topic');
+                if (messageInput) {
+                    messageInput.value = topic;
+                    this.sendMessage();
+                }
+            };
+        });
 
-        // Botão de limpar histórico
         this.addClearHistoryButton();
     }
 
@@ -253,7 +239,6 @@ Responda sempre em português brasileiro e mantenha o foco em soluções prátic
         
         this.updateConversationsList();
 
-        // Mensagem inicial automática
         setTimeout(() => {
             const initialMessage = `Olá, ${this.currentUser.nome}! 👋
 
@@ -307,46 +292,47 @@ Qual é sua dúvida ou projeto?`;
         const message = messageInput.value.trim();
         if (!message || this.isTyping) return;
 
-        // Se não há conversa ativa, criar uma nova
         if (!this.currentConversationId) {
             await this.createNewConversationFirst();
         }
 
-        // Adicionar mensagem do usuário
         this.addMessage('user', message);
         messageInput.value = '';
         if (sendBtn) sendBtn.disabled = true;
 
-        // Mostrar indicador de digitação
         this.showTypingIndicator();
 
         try {
-            // 🚀 CHAMADA PARA O GEMINI
+            // 🚀 CHAMADA USANDO SDK OFICIAL @google/genai
             const response = await this.callGeminiAPI(message);
             
-            // Remover indicador de digitação
             this.hideTypingIndicator();
-            
-            // Adicionar resposta da IA
             this.addMessage('assistant', response);
-            
-            // Salvar conversa
             await this.saveCurrentConversation();
         } catch (error) {
             console.error('Erro ao obter resposta:', error);
             this.hideTypingIndicator();
-            const errorMessage = "Desculpe, ocorreu um erro ao processar sua mensagem. Verifique sua chave API do Gemini ou tente novamente. 🤔";
+            
+            let errorMessage = "Desculpe, ocorreu um erro ao processar sua mensagem. ";
+            
+            if (error.message.includes('API_KEY_INVALID') || error.message.includes('401')) {
+                errorMessage += "Sua chave API é inválida. Gere uma nova em https://aistudio.google.com/app/apikey 🔑";
+            } else if (error.message.includes('429') || error.message.includes('quota')) {
+                errorMessage += "Limite de requisições atingido. Aguarde alguns minutos ou considere a API paga. ⏰";
+            } else {
+                errorMessage += `Erro: ${error.message} 🤔`;
+            }
+            
             this.addMessage('assistant', errorMessage);
         }
     }
 
-    // 🎯 FUNÇÃO PRINCIPAL - CHAMADA PARA O GEMINI (CORRIGIDA)
+    // 🎯 FUNÇÃO PRINCIPAL - USANDO SDK OFICIAL @google/genai
     async callGeminiAPI(userMessage) {
-        // Construir histórico da conversa
         const conversation = this.conversations.find(c => c.id === this.currentConversationId);
-        const messages = conversation ? conversation.messages.slice(-10) : []; // Últimas 10 mensagens
+        const messages = conversation ? conversation.messages.slice(-10) : [];
 
-        // Construir contexto para o Gemini
+        // Construir histórico para o contexto
         let conversationContext = this.systemPrompt + '\n\nHistórico da conversa:\n';
         messages.forEach(msg => {
             if (msg.role === 'user') {
@@ -357,40 +343,27 @@ Qual é sua dúvida ou projeto?`;
         });
         conversationContext += `\nUsuário: ${userMessage}\nTerra:`;
 
-        const requestBody = {
-            contents: [{
-                parts: [{
-                    text: conversationContext
-                }]
-            }],
-            generationConfig: {
-                temperature: 0.7,
-                topK: 40,
-                topP: 0.95,
-                maxOutputTokens: 1000,
-            }
-        };
+        try {
+            // ✅ USANDO SDK OFICIAL - MÉTODO generateContent
+            const response = await this.ai.models.generateContent({
+                model: this.MODEL_NAME,
+                contents: conversationContext,
+                config: {
+                    temperature: 0.7,
+                    topK: 40,
+                    topP: 0.95,
+                    maxOutputTokens: 2048,
+                }
+            });
 
-        const response = await fetch(this.GEMINI_URL, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(requestBody)
-        });
-
-        if (!response.ok) {
-            const errorText = await response.text();
-            console.error('Erro da API:', errorText);
-            throw new Error(`Erro da API Gemini: ${response.status} - ${errorText}`);
-        }
-
-        const data = await response.json();
-        
-        if (data.candidates && data.candidates[0] && data.candidates[0].content) {
-            return data.candidates[0].content.parts[0].text.trim();
-        } else {
-            throw new Error('Resposta inválida da API');
+            console.log('✅ Resposta recebida:', response);
+            
+            // ✅ EXTRAIR TEXTO DA RESPOSTA
+            return response.text || "Desculpe, não consegui gerar uma resposta.";
+            
+        } catch (error) {
+            console.error('❌ Erro na chamada Gemini:', error);
+            throw error;
         }
     }
 
@@ -424,7 +397,6 @@ Qual é sua dúvida ou projeto?`;
         conversation.messages.push(message);
         conversation.updatedAt = new Date().toISOString();
 
-        // Atualizar título da conversa com base na primeira mensagem do usuário
         if (role === 'user' && conversation.messages.filter(m => m.role === 'user').length === 1) {
             conversation.title = content.length > 50 ? content.substring(0, 50) + '...' : content;
         }
@@ -436,12 +408,8 @@ Qual é sua dúvida ou projeto?`;
 
     renderMessage(message) {
         const messagesContainer = document.getElementById('messagesContainer');
-        if (!messagesContainer) {
-            console.warn('messagesContainer não encontrado');
-            return;
-        }
+        if (!messagesContainer) return;
 
-        // Mostrar container se estiver oculto
         if (messagesContainer.style.display === 'none') {
             const welcomeScreen = document.getElementById('welcomeScreen');
             if (welcomeScreen) welcomeScreen.style.display = 'none';
@@ -459,7 +427,6 @@ Qual é sua dúvida ou projeto?`;
         const contentDiv = document.createElement('div');
         contentDiv.className = 'message-content';
         
-        // Processar formatação da mensagem
         const formattedContent = this.formatMessage(message.content);
         contentDiv.innerHTML = formattedContent;
 
@@ -477,13 +444,8 @@ Qual é sua dúvida ou projeto?`;
     }
 
     formatMessage(content) {
-        // Converter quebras de linha
         let formatted = content.replace(/\n/g, '<br>');
-        
-        // Destacar texto em negrito
         formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-        
-        // Destacar listas com bullets
         formatted = formatted.replace(/^💧\s(.+)/gm, '<div style="margin-left: 20px;">💧 $1</div>');
         formatted = formatted.replace(/^⚡\s(.+)/gm, '<div style="margin-left: 20px;">⚡ $1</div>');
         formatted = formatted.replace(/^🌱\s(.+)/gm, '<div style="margin-left: 20px;">🌱 $1</div>');
@@ -667,7 +629,7 @@ Qual é sua dúvida ou projeto?`;
     }
 }
 
-// Inicializar o assistente quando o DOM estiver pronto
+// Inicializar
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
         new TerraAIAssistant();
