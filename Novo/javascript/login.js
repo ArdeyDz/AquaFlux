@@ -2,14 +2,16 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebas
 import { getDatabase, ref, get, update } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
 
 const firebaseConfig = {
- apiKey: "AIzaSyDWlhl2qpyb-LFlrxd9Rmb30BgQ3LC32gQ",
- authDomain: "aquafluxweb.firebaseapp.com",
- databaseURL: "https://aquafluxweb-default-rtdb.firebaseio.com",
- projectId: "aquafluxweb",
- storageBucket: "aquafluxweb.firebasestorage.app",
- messagingSenderId: "882337726839",
- appId: "1:882337726839:web:0de41595eebf6eaaa1e172"
+  apiKey: "AIzaSyBycnpeGWw-ecRDXLxdOr_NAMhfQzLWwp4",
+  authDomain: "aqua-flux.firebaseapp.com",
+  databaseURL: "https://aqua-flux-default-rtdb.firebaseio.com",
+  projectId: "aqua-flux",
+  storageBucket: "aqua-flux.firebasestorage.app",
+  messagingSenderId: "188013221293",
+  appId: "1:188013221293:web:c98dc4ef68966f95677d24",
+  measurementId: "G-1651EB8ML3"
 };
+
 
 const app = initializeApp(firebaseConfig);
 const database = getDatabase(app);
