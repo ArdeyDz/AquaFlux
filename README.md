@@ -5,13 +5,13 @@
 
 **Acesse:** [https://aqua-flux.web.app/index.html](https://aqua-flux.web.app/index.html)
 
-## 📖 Sobre o Projeto
+## Sobre o Projeto
 
 O **AquaFlux** é uma solução inovadora de IoT criada como Trabalho de Conclusão de Curso para a ETEC Jardim Ângela, com o objetivo de revolucionar o controle sobre o uso da água em propriedades rurais, empreendimentos comerciais e residências.
 
 Unindo sensores inteligentes, hardware Arduino/ESP8266, inteligência de dados e automação em tempo real, o AquaFlux promove **eficiência**, **economia** e **sustentabilidade** em um sistema escalável que cresce junto com as necessidades do usuário.
 
-### 🎯 Objetivos do Projeto
+### Objetivos do Projeto
 - Reduzir **até 50%** o consumo de água através de irrigação inteligente
 - Monitorar em tempo real o status de dispositivos IoT conectados
 - Automatizar sistemas de irrigação baseados em dados ambientais e agendamentos
@@ -20,9 +20,9 @@ Unindo sensores inteligentes, hardware Arduino/ESP8266, inteligência de dados e
 
 ***
 
-## ✨ Funcionalidades Principais
+## Funcionalidades Principais
 
-### 🏠 **Dashboard Inteligente (home.html)**
+### **Dashboard Inteligente (home.html)**
 O painel principal oferece visão completa do sistema em tempo real:
 
 - **Monitoramento de Dispositivos IoT**: Status online/offline de ESP8266/Arduino conectados
@@ -32,7 +32,7 @@ O painel principal oferece visão completa do sistema em tempo real:
 - **Dados Ambientais**: Temperatura, umidade, pressão atmosférica, velocidade do vento e previsão de chuva
 - **Mensagens de Boas-Vindas Personalizadas**: Interface adaptada ao horário e nome do usuário
 
-### 🔐 **Sistema de Autenticação (login.html / cadastro.html)**
+### **Sistema de Autenticação (login.html / cadastro.html)**
 
 #### Cadastro de Usuários (cadastro.js)
 Sistema robusto de registro com validações avançadas:
@@ -57,7 +57,7 @@ Sistema de autenticação exclusivo por CPF/CNPJ:
 - **Persistência de Sessão**: Dados armazenados em localStorage com chave única `aquaflux_user_data`
 - **Redirecionamento Inteligente**: Usuários já logados são enviados direto ao dashboard
 
-### 💧 **Configuração de Bombas e Agendamentos (configBombas.html)**
+### **Configuração de Bombas e Agendamentos (configBombas.html)**
 Gerenciamento completo de dispositivos e automação:
 
 #### Gerenciamento de Dispositivos
@@ -83,7 +83,7 @@ Motor de automação inteligente com funcionalidades avançadas:
 - **Status Visual**: Interface mostra próxima execução, status ativo/inativo e histórico
 - **Edição e Exclusão**: Modifique ou remova agendamentos a qualquer momento
 
-### 📊 **Análise de Dados e Relatórios (dados.html)**
+### **Análise de Dados e Relatórios (dados.html)**
 Painel analítico completo com métricas detalhadas:
 
 #### Estatísticas em Tempo Real
@@ -120,7 +120,7 @@ Tabela com registro completo de todas as ativações:
 - Origem (manual/automático)
 - Status da operação
 
-### 👤 **Perfil do Usuário (infoUsuarios.html)**
+### **Perfil do Usuário (infoUsuarios.html)**
 Gerenciamento completo de conta e informações pessoais:
 
 #### Dados Pessoais Editáveis
@@ -147,20 +147,20 @@ Gerenciamento completo de conta e informações pessoais:
 - Interface para adicionar novos dispositivos
 - Exclusão de dispositivos inativos
 
-### 🤖 **Assistente IA - Terra (terra.html)**
+### **Assistente IA - Terra (terra.html)**
 Chatbot especializado em irrigação e agricultura sustentável:
 
 #### Tecnologia
 - **Motor de IA**: Google Gemini 2.5 Flash (SDK oficial @google/genai)
 - **Contexto Especializado**: Prompt engineering com conhecimento técnico em:
-  - 🌊 Sistemas de irrigação (gotejamento, microaspersão, pivô central, aspersão)
-  - ⚡ Bombas hidráulicas (centrífugas, submersíveis, periféricas)
-  - 🤖 Automação e IoT (Arduino, ESP8266, sensores, protocolos)
-  - 🌱 Agricultura sustentável (evapotranspiração, coeficientes culturais)
-  - 💧 Cálculos hidráulicos (vazão, perda de carga, altura manométrica)
-  - 💰 Economia e eficiência (custos, payback, produtividade)
-  - 🔬 Análise de solo e água (pH, condutividade elétrica, nutrientes)
-  - 🌡️ Dados climáticos (evapotranspiração, precipitação efetiva)
+  - Sistemas de irrigação (gotejamento, microaspersão, pivô central, aspersão)
+  - Bombas hidráulicas (centrífugas, submersíveis, periféricas)
+  - Automação e IoT (Arduino, ESP8266, sensores, protocolos)
+  - Agricultura sustentável (evapotranspiração, coeficientes culturais)
+  - Cálculos hidráulicos (vazão, perda de carga, altura manométrica)
+  - Economia e eficiência (custos, payback, produtividade)
+  - Análise de solo e água (pH, condutividade elétrica, nutrientes)
+  - Dados climáticos (evapotranspiração, precipitação efetiva)
 
 #### Funcionalidades
 - **Conversas Persistentes**: Histórico salvo no Firebase Realtime Database
@@ -179,7 +179,7 @@ Chatbot especializado em irrigação e agricultura sustentável:
 
 ***
 
-## 🛠️ Tecnologias Utilizadas
+## Tecnologias Utilizadas
 
 ### Frontend
 - **HTML5**: Estrutura semântica e acessível
@@ -211,7 +211,7 @@ Chatbot especializado em irrigação e agricultura sustentável:
 
 ***
 
-## 📁 Estrutura de Arquivos Completa
+## Estrutura de Arquivos Completa
 
 ```
 📦 aqua-flux/
@@ -253,7 +253,7 @@ Chatbot especializado em irrigação e agricultura sustentável:
 
 ***
 
-## 🗄️ Estrutura do Banco de Dados Firebase
+## Estrutura do Banco de Dados Firebase
 
 ```
 aqua-flux-default-rtdb/
@@ -340,7 +340,7 @@ aqua-flux-default-rtdb/
 
 ***
 
-## 🚀 Pré-requisitos para Uso
+## Pré-requisitos para Uso
 
 ### Para Usuários Finais
 - **Navegador Moderno**: Chrome 90+, Firefox 88+, Edge 90+, Safari 14+
@@ -359,7 +359,7 @@ aqua-flux-default-rtdb/
 
 ***
 
-## 📦 Como Executar o Projeto
+## Como Executar o Projeto
 
 ### 1. Clone o Repositório
 ```bash
@@ -395,7 +395,7 @@ firebase deploy --only hosting
 
 ***
 
-## 🎓 Equipe de Desenvolvimento
+## Equipe de Desenvolvimento
 
 | Nome             | Função                          |
 |------------------|---------------------------------|
@@ -411,7 +411,7 @@ firebase deploy --only hosting
 
 ***
 
-## 🌟 Diferenciais do Projeto
+## Diferenciais do Projeto
 
 ### Técnicos
 - **Arquitetura Moderna**: Firebase Realtime Database com sincronização em tempo real
@@ -435,7 +435,7 @@ firebase deploy --only hosting
 
 ***
 
-## 🔮 Roadmap - Melhorias Futuras
+## Roadmap - Melhorias Futuras
 
 ### Curto Prazo (v2.0)
 - [ ] Implementar autenticação com hash (bcrypt) para senhas
@@ -460,7 +460,7 @@ firebase deploy --only hosting
 
 ***
 
-## 📚 Documentação Técnica Adicional
+## Documentação Técnica Adicional
 
 ### Configuração do Firebase
 ```javascript
@@ -519,13 +519,13 @@ São Paulo - SP, CEP: 04941-175
 
 ***
 
-## 📄 Licença
+## Licença
 
 Este projeto está sob licença educacional. Para uso comercial, entre em contato com a equipe de desenvolvimento.
 
 ***
 
-## 🙏 Agradecimentos
+## Agradecimentos
 
 - **ETEC Jardim Ângela**: Pelo suporte institucional e infraestrutura
 - **Professor Quaiati**: Pela mentoria e direcionamento técnico
@@ -535,7 +535,7 @@ Este projeto está sob licença educacional. Para uso comercial, entre em contat
 
 ***
 
-## 📊 Estatísticas do Projeto
+## Estatísticas do Projeto
 
 - **Linhas de Código**: ~15.000+ (JavaScript, HTML, CSS)
 - **Arquivos**: 15 arquivos principais
@@ -547,7 +547,7 @@ Este projeto está sob licença educacional. Para uso comercial, entre em contat
 
 ***
 
-**AquaFlux: Transformando o futuro da agricultura com tecnologia, sustentabilidade e inovação.** 🌱💧🚀
+**AquaFlux: Transformando o futuro da agricultura com tecnologia, sustentabilidade e inovação.** 
 
 ***
 
