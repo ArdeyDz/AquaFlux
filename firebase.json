@@ -1,6 +1,6 @@
 {
   "hosting": {
-    "public": "public",
+    "public": "Novo",
     "ignore": [
       "firebase.json",
       "**/.*",
