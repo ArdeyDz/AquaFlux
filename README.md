@@ -1,6 +1,6 @@
 # AquaFlux - Sistema Web IoT para Gestão Inteligente de Recursos Hídricos 🌱💧
 
-https://aquafluxweb.web.app/index.html é uma solução inovadora de IoT criada como TCC para a ETEC Jardim Ângela, com o objetivo de elevar o controle sobre o uso da água em propriedades rurais, empreendimentos e residências.  
+https://aqua-flux.web.app/index.html é uma solução inovadora de IoT criada como TCC para a ETEC Jardim Ângela, com o objetivo de elevar o controle sobre o uso da água em propriedades rurais, empreendimentos e residências.  
 Unindo sensores, hardware de mercado, inteligência de dados e automação via Arduino, promovemos eficiência, economia e sustentabilidade em um sistema que cresce junto com sua necessidade.
 
 **Destaques do AquaFlux:**

@@ -27,8 +27,8 @@ class TerraAIAssistant {
             return;
         }
 
-        // ⚠️ API KEY DO GEMINI - SUBSTITUA PELA SUA
-        this.GEMINI_API_KEY = 'AIzaSyCP6hDrte17JhhGIvazdPkv5bwDMgj1Arg';
+        // ⚠️ API KEY DO GEMINI 
+        this.GEMINI_API_KEY = 'AIzaSyCWk53FmjtHA5MEbsAkUhfY43SF14byM-A';
         this.GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent?key=${this.GEMINI_API_KEY}`;
         
         this.currentConversationId = null;
