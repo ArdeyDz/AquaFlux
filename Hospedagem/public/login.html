@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <noscript>
+     <style>
+     body { display: none; }
+     </style>
+     <meta http-equiv="refresh" content="0;url=/index.html">
+  </noscript>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AquaFlux - Login</title>
+  <link rel="stylesheet" href="css/login.css"> <!-- Link para o CSS de login -->
+  <link rel="icon" type="image/x-icon" href="img/logo.ico">
+</head>
+<body>
+
+   <script>
+// Coloque em um arquivo js comum, ex: transition.js, e chame em todas as páginas
+
+function showWaveTransition(reverse, callback) {
+  const el = document.getElementById('waveTransition');
+  el.style.display = 'block';
+  el.classList.remove('show','reverse');
+  setTimeout(() => {
+    el.classList.add(reverse ? 'reverse' : 'show');
+    setTimeout(() => { callback && callback(); }, 780);
+  }, 10);
+}
+
+document.querySelectorAll('a').forEach(link => {
+  link.addEventListener('click', e => {
+    if (link.target === '_blank' || !link.href || link.href[0] === '#') return;
+    e.preventDefault();
+    // Decide direção: se indo para login.html, use 'reverse', se indo para cadastro.html, use 'show'
+    const reverse = link.href.includes('login.html');
+    showWaveTransition(reverse, () => window.location.href = link.href);
+  });
+});
+
+window.addEventListener('DOMContentLoaded', () => {
+  document.body.classList.add('visible');
+});
+
+
+</script>
+
+
+   <!-- Container principal que divide a tela em duas partes -->
+  <div class="login-wrapper">
+
+  <!-- Lado azul com ondas a ESQUERDA -->
+  <div class="project-side">
+    <svg class="waves" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320" preserveAspectRatio="none">
+      <path fill="#1a3d7c" fill-opacity="0.5" d="M0,64L80,74.7C160,85,320,107,480,106.7C640,107,800,85,960,90.7C1120,96,1280,128,1360,144L1440,160L1440,320L1360,320C1280,320,1120,320,960,320C800,320,640,320,480,320C320,320,160,320,80,320L0,320Z"></path>
+      <path fill="#4091f7" fill-opacity="0.5" d="M0,224L80,197.3C160,171,320,117,480,122.7C640,128,800,192,960,181.3C1120,171,1280,85,1360,42.7L1440,0L1440,320L1360,320C1280,320,1120,320,960,320C800,320,640,320,480,320C320,320,160,320,80,320L0,320Z"></path>
+    </svg>
+  </div>
+
+  <!-- Lado do formulário de login a DIREITA -->
+  <div class="form-side">
+    <!-- Conteúdo do formulário -->
+    <div class="container">
+      <!-- Botão sair -->
+      <button class="btn-sair" aria-label="Fechar cadastro">×</button>
+
+         <!-- Script para redirecionar ao clicar no botão de sair para index.html -->
+      <script>
+        document.querySelector('.btn-sair').addEventListener('click', () => {
+          window.location.href = 'index.html'; // redireciona para a página inicial
+        });
+      </script>
+
+      <div class="logo">
+        <img class="FotoLogo" src="img/Aquaflux.png" alt="Logo AquaFlux" />
+        <h1>AquaFlux</h1>
+        <h2>Bem-vindo de volta!</h2>
+      </div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <input type="text" id="usuario" maxlength="18" placeholder="Digite seu CPF, CNPJ" required />
+        </div>
+        <div class="form-group">
+          <input type="password" id="senha" placeholder="Digite sua senha" required />
+        </div>
+        <button type="submit" class="btn-primary" id="submitBtn">Entrar</button>
+      </form>
+
+      <div id="msg"></div>
+
+      <div class="forgot-password">
+        <a href="#" onclick="alert('Funcionalidade em desenvolvimento')">Esqueci minha senha</a>
+      </div>
+
+      <div class="login-link"> 
+        <p>
+           <a href="cadastro.html">Cadastrar-se</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="wave-transition" id="waveTransition">
+  <svg class="transition-waves" viewBox="0 0 1440 320" preserveAspectRatio="none">
+    <path fill="#1976d2" fill-opacity="0.7"
+      d="M0,160 Q480,280 960,160 T1440,160 V320 H0 Z"/>
+    <path fill="#4091f7" fill-opacity="0.4"
+      d="M0,250 Q400,180 1000,250 T1440,220 V320 H0 Z"/>
+  </svg>
+</div>
+  <script type="module" src="javascript/login.js"></script>
+</body>
+</html>
