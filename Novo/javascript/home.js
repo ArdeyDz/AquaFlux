@@ -42,208 +42,91 @@ let lastKnownUptime = null;
 let lastKnownLastSeen = null;
 let stagnantCount = 0;
 
-// ============= INICIALIZAÇÃO =============
-
+// Inicialização quando o DOM estiver carregado
 document.addEventListener('DOMContentLoaded', async () => {
-    console.log('🚀 Dashboard carregando - Modo Alta Performance...');
-    
-    try {
-        await initializeUser();
-    
-    // Verificar perfil incompleto
-    if (shouldShowIncompleteNotification()) {
-        await checkIncompleteProfile();
-    }
-
+  console.log('🚀 Dashboard carregando - Modo Alta Performance...');
+  
+  try {
+    await initializeUser();
     await Promise.all([
-            loadUserDevices(),
-            loadUserAddress()
-        ]);
-        
-        await getWeatherData();
-        initializeEventListeners();
-        updateWelcomeMessage();
-        startOfflineDetection();
-        
-        console.log('✅ Dashboard carregado com sucesso!');
-    } catch (error) {
-        console.error('❌ Erro na inicialização:', error);
-        showMessage('Erro na inicialização do sistema', 'error');
-    }
+      loadUserDevices(),
+      loadUserAddress()
+    ]);
+    await getWeatherData();
+    
+    initializeEventListeners();
+    updateWelcomeMessage();
+    startOfflineDetection();
+    
+    console.log('✅ Dashboard carregado com sucesso!');
+  } catch (error) {
+    console.error('❌ Erro na inicialização:', error);
+    showMessage('Erro na inicialização do sistema', 'error');
+  }
 });
 
 // Inicialização do usuário
 async function initializeUser() {
-    const userData = localStorage.getItem('aquaflux_user_data');
+  const userData = localStorage.getItem('aquaflux_user_data');
+  
+  if (!userData) {
+    redirectToLogin();
+    return;
+  }
+
+  try {
+    currentUser = JSON.parse(userData);
     
-    if (!userData) {
-        redirectToLogin();
-        return;
+    if (!validateUser(currentUser)) {
+      throw new Error('Dados de usuário inválidos');
     }
 
-    try {
-        currentUser = JSON.parse(userData);
-        
-        if (!validateUser(currentUser)) {
-            throw new Error('Dados de usuário inválidos');
-        }
-
-        // Verificar se usuário ainda existe no Firebase
-        const userRef = ref(database, `users/${currentUser.userId}`);
-        const userSnapshot = await get(userRef);
-        
-        if (!userSnapshot.exists() || !userSnapshot.val().ativo) {
-            throw new Error('Usuário não encontrado ou inativo');
-        }
-
-        updateUserInterface();
-        console.log('✅ Usuário autenticado:', currentUser.email);
-    } catch (error) {
-        console.error('❌ Erro na verificação do usuário:', error);
-        localStorage.removeItem('aquaflux_user_data');
-        redirectToLogin();
+    // Verificar se usuário ainda existe no Firebase
+    const userRef = ref(database, 'users/' + currentUser.userId);
+    const userSnapshot = await get(userRef);
+    
+    if (!userSnapshot.exists() || !userSnapshot.val().ativo) {
+      throw new Error('Usuário não encontrado ou inativo');
     }
+
+    updateUserInterface();
+    console.log('✅ Usuário autenticado:', currentUser.email);
+    
+  } catch (error) {
+    console.error('❌ Erro na verificação do usuário:', error);
+    localStorage.removeItem('aquaflux_user_data');
+    redirectToLogin();
+  }
 }
 
 // Validação dos dados do usuário
 function validateUser(user) {
-    return user && user.nome && user.email && user.isLoggedIn && user.userId;
+  return user && 
+         user.nome && 
+         user.email && 
+         user.isLoggedIn && 
+         user.userId;
 }
 
 // Atualizar interface com dados do usuário
 function updateUserInterface() {
-    const userNameElement = document.getElementById('userName');
-    const userEmailElement = document.getElementById('userEmail');
-    
-    if (userNameElement) {
-        userNameElement.textContent = currentUser.nomeExibicao || currentUser.nome;
-    }
-    
-    if (userEmailElement) {
-        userEmailElement.textContent = currentUser.email;
-    }
+  const userNameElement = document.getElementById('userName');
+  const userEmailElement = document.getElementById('userEmail');
+  
+  if (userNameElement) {
+    userNameElement.textContent = currentUser.nomeExibicao || currentUser.nome;
+  }
+  if (userEmailElement) {
+    userEmailElement.textContent = currentUser.email;
+  }
 }
 
-// ============= VERIFICAÇÃO DE CADASTRO INCOMPLETO =============
-
-async function checkIncompleteProfile() {
-    console.log('Verificando completude do perfil...');
-    
-    try {
-        const userRef = ref(database, `users/${currentUser.userId}`);
-        const snapshot = await get(userRef);
-        
-        if (snapshot.exists()) {
-            const userData = snapshot.val();
-            const missingFields = [];
-            
-            // Verificar campos obrigatórios
-            if (!userData.dataNascimento) missingFields.push('Data de Nascimento');
-            if (!userData.genero) missingFields.push('Gênero');
-            if (!userData.telefone) missingFields.push('Telefone');
-            if (!userData.endereco?.rua) missingFields.push('Endereço (Rua)');
-            if (!userData.endereco?.cidade) missingFields.push('Cidade');
-            if (!userData.endereco?.estado) missingFields.push('Estado');
-            if (!userData.endereco?.cep) missingFields.push('CEP');
-            
-            if (missingFields.length > 0) {
-                console.log('Campos incompletos encontrados:', missingFields);
-                showIncompleteProfileNotification(missingFields);
-            } else {
-                console.log('✅ Perfil completo!');
-            }
-        }
-    } catch (error) {
-        console.error('Erro ao verificar perfil:', error);
-    }
-}
-
-function showIncompleteProfileNotification(missingFields) {
-    const notificationsSection = document.querySelector('.notifications-section');
-    
-    if (!notificationsSection) {
-        console.warn('Seção de notificações não encontrada');
-        return;
-    }
-    
-    // Verificar se já existe notificação de perfil incompleto
-    if (document.querySelector('.incomplete-profile-notification')) {
-        return;
-    }
-    
-    // Criar card de notificação
-    const notificationCard = document.createElement('div');
-    notificationCard.className = 'notification-card incomplete-profile-notification';
-    notificationCard.style.background = 'linear-gradient(135deg, #fff3cd, #ffeaa7)';
-    notificationCard.style.border = '2px solid #ffc107';
-    notificationCard.style.marginBottom = '15px';
-    
-    notificationCard.innerHTML = `
-        <div class="notification-header" style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
-            <span style="font-size: 1.5rem;">⚠️</span>
-            <h4 style="margin: 0; color: #856404; font-size: 1.1rem;">Cadastro Incompleto</h4>
-        </div>
-        <div class="notification-body">
-            <p style="color: #856404; margin-bottom: 12px; font-weight: 500;">
-                Complete seu cadastro para aproveitar todos os recursos do sistema.
-            </p>
-            <div style="background: rgba(255, 255, 255, 0.7); padding: 12px; border-radius: 8px; margin-bottom: 12px;">
-                <p style="font-weight: 600; color: #856404; margin-bottom: 8px;">📋 Campos faltantes:</p>
-                <ul style="list-style: none; padding-left: 0; margin: 0;">
-                    ${missingFields.map(field => `
-                        <li style="padding: 4px 0; color: #856404;">
-                            <span style="margin-right: 8px;">•</span>${field}
-                        </li>
-                    `).join('')}
-                </ul>
-            </div>
-            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                <button onclick="window.location.href='infoUsuarios.html'" class="btn-complete-profile">
-                    ✏️ Completar Agora
-                </button>
-                <button onclick="dismissIncompleteNotification()" class="btn-dismiss-notification">
-                    Lembrar Depois
-                </button>
-            </div>
-        </div>
-    `;
-    
-    // Inserir logo após o título da seção
-    const sectionTitle = notificationsSection.querySelector('.section-title');
-    if (sectionTitle && sectionTitle.nextSibling) {
-        notificationsSection.insertBefore(notificationCard, sectionTitle.nextSibling);
-    } else {
-        notificationsSection.appendChild(notificationCard);
-    }
-}
-
-window.dismissIncompleteNotification = function() {
-    const notification = document.querySelector('.incomplete-profile-notification');
-    if (notification) {
-        notification.style.transition = 'all 0.3s ease';
-        notification.style.opacity = '0';
-        notification.style.transform = 'translateX(100%)';
-        
-        setTimeout(() => {
-            notification.remove();
-        }, 300);
-        
-        sessionStorage.setItem('dismissedIncompleteProfile', 'true');
-    }
-};
-
-function shouldShowIncompleteNotification() {
-    return !sessionStorage.getItem('dismissedIncompleteProfile');
-}
-
-
-// ============= CARREGAR ENDEREÇO =============
-
+// Carregar endereço do usuário
 async function loadUserAddress() {
   console.log('📍 Carregando endereço do usuário...');
   
   try {
-    const userRef = ref(database, `users/${currentUser.userId}`);
+    const userRef = ref(database, 'users/' + currentUser.userId);
     const snapshot = await get(userRef);
     
     if (snapshot.exists()) {
@@ -265,14 +148,10 @@ async function loadUserAddress() {
   }
 }
 
+// Mostrar notificação para preencher endereço
 function showAddressNotification() {
   // Evitar múltiplas notificações
   if (document.querySelector('.address-notification')) return;
-  
-  showMessage(
-    'Complete seu endereço na seção de Informações do Usuário para obter dados meteorológicos precisos!', 
-    'warning'
-  );
   
   setTimeout(() => {
     const notification = document.createElement('div');
@@ -293,484 +172,866 @@ function showAddressNotification() {
   }, 1000);
 }
 
-// ============= GERENCIAMENTO DE DISPOSITIVOS =============
-
-async function loadUserDevices() {
-    console.log('📱 Carregando dispositivos do usuário...');
+// Obter coordenadas baseadas no endereço do usuário
+async function getCoordinatesFromAddress() {
+  if (!userAddress || !userAddress.cidade || !userAddress.estado) {
+    return null;
+  }
+  
+  try {
+    // Construir query de busca otimizada
+    let addressQuery = '';
     
-    try {
-        const arduinosRef = ref(database, 'arduinos');
-        const snapshot = await get(arduinosRef);
-        
-        if (!snapshot.exists()) {
-            console.log('⚠️ Nenhum dispositivo encontrado no sistema');
-            updateDevicesList([]);
-            return;
-        }
-
-        const allDevices = snapshot.val();
-        userDevices = Object.values(allDevices).filter(device => 
-            device.userId === currentUser.userId
-        );
-
-        console.log(`✅ ${userDevices.length} dispositivo(s) encontrado(s)`);
-        updateDevicesList(userDevices);
-        
-        if (userDevices.length > 0 && !currentActiveDevice) {
-            selectDevice(userDevices[0].id);
-        }
-    } catch (error) {
-        console.error('❌ Erro ao carregar dispositivos:', error);
-        showMessage('Erro ao carregar dispositivos', 'error');
+    if (userAddress.rua && userAddress.numero) {
+      addressQuery += `${userAddress.rua}, ${userAddress.numero}, `;
     }
+    if (userAddress.bairro) {
+      addressQuery += `${userAddress.bairro}, `;
+    }
+    addressQuery += `${userAddress.cidade}, ${userAddress.estado}, Brasil`;
+    
+    console.log('🌐 Buscando coordenadas para:', addressQuery);
+    
+    // Usar API de geocoding do OpenWeatherMap
+    const geocodingUrl = `https://api.openweathermap.org/geo/1.0/direct?q=${encodeURIComponent(addressQuery)}&limit=1&appid=${WEATHER_API_KEY}`;
+    
+    const response = await fetch(geocodingUrl);
+    
+    if (response.ok) {
+      const locations = await response.json();
+      
+      if (locations && locations.length > 0) {
+        const location = locations[0];
+        return {
+          lat: location.lat,
+          lon: location.lon,
+          name: `${location.name}, ${location.state || userAddress.estado}, ${location.country}`
+        };
+      }
+    }
+    
+    // Fallback: tentar apenas com cidade e estado
+    const fallbackQuery = `${userAddress.cidade}, ${userAddress.estado}, Brasil`;
+    const fallbackUrl = `https://api.openweathermap.org/geo/1.0/direct?q=${encodeURIComponent(fallbackQuery)}&limit=1&appid=${WEATHER_API_KEY}`;
+    
+    const fallbackResponse = await fetch(fallbackUrl);
+    
+    if (fallbackResponse.ok) {
+      const fallbackLocations = await fallbackResponse.json();
+      
+      if (fallbackLocations && fallbackLocations.length > 0) {
+        const location = fallbackLocations[0];
+        return {
+          lat: location.lat,
+          lon: location.lon,
+          name: `${location.name}, ${location.state || userAddress.estado}, ${location.country}`
+        };
+      }
+    }
+    
+    return null;
+    
+  } catch (error) {
+    console.error('❌ Erro ao obter coordenadas:', error);
+    return null;
+  }
 }
 
-function updateDevicesList(devices) {
-    const devicesList = document.getElementById('devicesList');
-    const noDevicesMessage = document.getElementById('noDevicesMessage');
-    
-    if (!devicesList) return;
-
-    devicesList.innerHTML = '';
-
-    if (devices.length === 0) {
-        if (noDevicesMessage) {
-            noDevicesMessage.style.display = 'block';
-        }
-        return;
-    }
-
-    if (noDevicesMessage) {
-        noDevicesMessage.style.display = 'none';
-    }
-
-    devices.forEach(device => {
-        const deviceCard = createDeviceCard(device);
-        devicesList.appendChild(deviceCard);
-    });
-}
-
-function createDeviceCard(device) {
-    const card = document.createElement('div');
-    card.className = 'device-card';
-    card.dataset.deviceId = device.id;
-    
-    const isOnline = device.online || false;
-    const statusClass = isOnline ? 'online' : 'offline';
-    const statusText = isOnline ? 'Online' : 'Offline';
-    
-    const deviceName = device.deviceName || device.id;
-    
-    card.innerHTML = `
-        <div class="device-header">
-            <h3 class="device-name">${deviceName}</h3>
-            <span class="device-status ${statusClass}">${statusText}</span>
-        </div>
-        <div class="device-info">
-            <p><strong>ID:</strong> ${device.id}</p>
-            ${device.ip ? `<p><strong>IP:</strong> ${device.ip}</p>` : ''}
-            ${device.rssi ? `<p><strong>Sinal:</strong> ${device.rssi} dBm</p>` : ''}
-        </div>
-        <div class="device-actions">
-            <button class="btn-select" onclick="selectDevice('${device.id}')">
-                Selecionar
-            </button>
-        </div>
-    `;
-    
-    return card;
-}
-
-window.selectDevice = async function(deviceId) {
-    console.log('🎯 Selecionando dispositivo:', deviceId);
-    
-    try {
-        const deviceRef = ref(database, `arduinos/${deviceId}`);
-        const snapshot = await get(deviceRef);
-        
-        if (!snapshot.exists()) {
-            showMessage('Dispositivo não encontrado', 'error');
-            return;
-        }
-
-        currentActiveDevice = snapshot.val();
-        currentActiveDevice.id = deviceId;
-        
-        document.querySelectorAll('.device-card').forEach(card => {
-            card.classList.remove('active');
-        });
-        
-        const selectedCard = document.querySelector(`[data-device-id="${deviceId}"]`);
-        if (selectedCard) {
-            selectedCard.classList.add('active');
-        }
-
-        updateDeviceControls();
-        startDeviceMonitoring(deviceId);
-        
-        console.log('✅ Dispositivo selecionado:', currentActiveDevice.deviceName || deviceId);
-        showMessage(`Dispositivo ${currentActiveDevice.deviceName || deviceId} selecionado`, 'success');
-    } catch (error) {
-        console.error('❌ Erro ao selecionar dispositivo:', error);
-        showMessage('Erro ao selecionar dispositivo', 'error');
-    }
-};
-
-function updateDeviceControls() {
-    const controlsSection = document.querySelector('.device-controls');
-    
-    if (!currentActiveDevice) {
-        if (controlsSection) {
-            controlsSection.style.display = 'none';
-        }
-        return;
-    }
-    
-    if (controlsSection) {
-        controlsSection.style.display = 'block';
-    }
-
-    const toggleSwitch = document.getElementById('deviceToggle');
-    if (toggleSwitch) {
-        toggleSwitch.checked = currentActiveDevice.state || false;
-    }
-
-    updateDeviceStatus();
-}
-
-function updateDeviceStatus() {
-    const statusElement = document.getElementById('deviceStatus');
-    const toggleSwitch = document.getElementById('deviceToggle');
-    
-    if (!currentActiveDevice) return;
-
-    const isOnline = currentActiveDevice.online || false;
-    const isActive = currentActiveDevice.state || false;
-
-    if (statusElement) {
-        if (!isOnline) {
-            statusElement.textContent = '🔴 Offline';
-            statusElement.className = 'status-badge offline';
-        } else if (isActive) {
-            statusElement.textContent = '💧 Irrigando';
-            statusElement.className = 'status-badge active';
-        } else {
-            statusElement.textContent = '✅ Pronto';
-            statusElement.className = 'status-badge ready';
-        }
-    }
-
-    if (toggleSwitch) {
-        toggleSwitch.disabled = !isOnline;
-        toggleSwitch.checked = isActive;
-    }
-}
-
-// ============= MONITORAMENTO DE DISPOSITIVOS =============
-
-function startDeviceMonitoring(deviceId) {
-    console.log('🔄 Iniciando monitoramento do dispositivo:', deviceId);
-    
-    stopDeviceMonitoring();
-    
-    const deviceRef = ref(database, `arduinos/${deviceId}`);
-    
-    onValue(deviceRef, (snapshot) => {
-        if (snapshot.exists()) {
-            const deviceData = snapshot.val();
-            currentActiveDevice = { ...deviceData, id: deviceId };
-            updateDeviceControls();
-        }
-    });
-}
-
-function stopDeviceMonitoring() {
-    if (currentActiveDevice && currentActiveDevice.id) {
-        const deviceRef = ref(database, `arduinos/${currentActiveDevice.id}`);
-        off(deviceRef);
-    }
-}
-
-// ============= CONTROLE DE DISPOSITIVOS =============
-
-window.toggleDevice = async function() {
-    if (!currentActiveDevice) {
-        showMessage('Nenhum dispositivo selecionado', 'warning');
-        return;
-    }
-
-    if (!currentActiveDevice.online) {
-        showMessage('Dispositivo offline. Não é possível controlá-lo.', 'error');
-        return;
-    }
-
-    const toggleSwitch = document.getElementById('deviceToggle');
-    const newState = toggleSwitch ? toggleSwitch.checked : !currentActiveDevice.state;
-
-    try {
-        console.log('🎮 Alterando estado do dispositivo para:', newState);
-        
-        const deviceRef = ref(database, `arduinos/${currentActiveDevice.id}`);
-        await update(deviceRef, {
-            state: newState,
-            lastCommand: Date.now()
-        });
-
-        currentActiveDevice.state = newState;
-        updateDeviceStatus();
-        
-        const actionText = newState ? 'ligado' : 'desligado';
-        showMessage(`Dispositivo ${actionText} com sucesso`, 'success');
-        console.log('✅ Comando enviado com sucesso');
-    } catch (error) {
-        console.error('❌ Erro ao controlar dispositivo:', error);
-        showMessage('Erro ao enviar comando', 'error');
-        
-        if (toggleSwitch) {
-            toggleSwitch.checked = currentActiveDevice.state;
-        }
-    }
-};
-
-// ============= DADOS METEOROLÓGICOS =============
-
+// Obter dados meteorológicos com cache para máxima velocidade
 async function getWeatherData() {
-    console.log('🌦️ Obtendo dados meteorológicos...');
-
-    const now = Date.now();
-    if (weatherCache && (now - weatherCacheTime) < WEATHER_CACHE_DURATION) {
-        console.log('✅ Usando dados meteorológicos em cache');
-        displayWeatherData(weatherCache);
-        return;
-    }
-
-    if (!userAddress || !userAddress.cidade || !userAddress.estado) {
-        console.log('⚠️ Endereço não disponível para buscar clima');
-        displayWeatherError();
-        return;
-    }
-
-    try {
-        const location = `${userAddress.cidade},${userAddress.estado},BR`;
-        const url = `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(location)}&appid=${WEATHER_API_KEY}&units=metric&lang=pt_br`;
-
-        const response = await fetch(url);
-
-        if (!response.ok) {
-            throw new Error(`Erro na API: ${response.status}`);
-        }
-
-        weatherData = await response.json();
-        weatherCache = weatherData;
-        weatherCacheTime = now;
-
-        console.log('✅ Dados meteorológicos obtidos com sucesso');
-        displayWeatherData(weatherData);
-    } catch (error) {
-        console.error('❌ Erro ao obter dados meteorológicos:', error);
-        displayWeatherError();
-    }
-}
-
-function displayWeatherData(data) {
-    if (!data || !data.main) {
-        displayWeatherError();
-        return;
-    }
-
-    const tempElement = document.getElementById('temperature');
-    const humidityElement = document.getElementById('humidity');
-    const conditionElement = document.getElementById('weatherCondition');
-    const locationElement = document.getElementById('location');
-
-    if (tempElement) {
-        tempElement.textContent = `${Math.round(data.main.temp)}°C`;
-    }
-
-    if (humidityElement) {
-        humidityElement.textContent = `${data.main.humidity}%`;
-    }
-
-    if (conditionElement) {
-        const condition = data.weather && data.weather[0] 
-            ? data.weather[0].description 
-            : 'N/A';
-        conditionElement.textContent = condition.charAt(0).toUpperCase() + condition.slice(1);
-    }
-
-    if (locationElement && data.name) {
-        locationElement.textContent = data.name;
-    }
-}
-
-function displayWeatherError() {
-    const tempElement = document.getElementById('temperature');
-    const humidityElement = document.getElementById('humidity');
-    const conditionElement = document.getElementById('weatherCondition');
-
-    if (tempElement) tempElement.textContent = '--°C';
-    if (humidityElement) humidityElement.textContent = '--%';
-    if (conditionElement) conditionElement.textContent = 'Não disponível';
-}
-
-// ============= DETECÇÃO INTELIGENTE DE OFFLINE =============
-
-function startOfflineDetection() {
-    console.log('🔍 Iniciando detecção inteligente de offline...');
+  // Verificar cache primeiro
+  const now = Date.now();
+  if (weatherCache && (now - weatherCacheTime) < WEATHER_CACHE_DURATION) {
+    console.log('🔄 Usando dados meteorológicos em cache');
+    weatherData = weatherCache;
+    updateWeatherDisplay();
+    updateForecastDisplay();
+    return;
+  }
+  
+  // Verificar se a chave da API foi configurada
+  if (WEATHER_API_KEY === "9b42ae1214844b3598006acf013a176d") {
+    console.warn('⚠️ Chave da API não configurada, usando dados simulados');
+    useSimulatedWeatherData();
+    return;
+  }
+  
+  // Se não tiver endereço, usar dados simulados
+  if (!userAddress || !userAddress.cidade || !userAddress.estado) {
+    console.log('⚠️ Endereço não disponível, usando dados simulados');
+    useSimulatedWeatherData();
+    updateLocationDisplay('Localização não definida');
+    return;
+  }
+  
+  try {
+    console.log('🌤️ Obtendo dados meteorológicos reais...');
     
-    if (offlineCheckInterval) {
-        clearInterval(offlineCheckInterval);
+    // Obter coordenadas baseadas no endereço
+    const coordinates = await getCoordinatesFromAddress();
+    
+    if (!coordinates) {
+      throw new Error('Não foi possível obter coordenadas do endereço');
     }
-
-    offlineCheckInterval = setInterval(() => {
-        checkDevicesOfflineStatus();
-    }, 15000);
+    
+    userLocation = coordinates;
+    console.log('✅ Coordenadas obtidas:', userLocation);
+    
+    // URLs da API OpenWeatherMap
+    const currentWeatherUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${userLocation.lat}&lon=${userLocation.lon}&appid=${WEATHER_API_KEY}&units=metric&lang=pt_br`;
+    const forecastUrl = `https://api.openweathermap.org/data/2.5/forecast?lat=${userLocation.lat}&lon=${userLocation.lon}&appid=${WEATHER_API_KEY}&units=metric&lang=pt_br`;
+    
+    const [weatherResponse, forecastResponse] = await Promise.all([
+      fetch(currentWeatherUrl),
+      fetch(forecastUrl)
+    ]);
+    
+    if (weatherResponse.ok && forecastResponse.ok) {
+      const currentWeather = await weatherResponse.json();
+      const forecastData = await forecastResponse.json();
+      
+      // Processar dados reais
+      weatherData = {
+        main: {
+          temp: Math.round(currentWeather.main.temp),
+          humidity: currentWeather.main.humidity,
+          pressure: currentWeather.main.pressure,
+          temp_max: Math.round(currentWeather.main.temp_max),
+          temp_min: Math.round(currentWeather.main.temp_min)
+        },
+        wind: {
+          speed: currentWeather.wind.speed || 0
+        },
+        weather: [{
+          icon: getWeatherEmoji(currentWeather.weather[0].icon),
+          description: currentWeather.weather[0].description
+        }],
+        forecast: {
+          rainChance: calculateRainChance(forecastData)
+        }
+      };
+      
+      // Salvar no cache
+      weatherCache = weatherData;
+      weatherCacheTime = now;
+      
+      console.log('✅ Dados meteorológicos reais obtidos e cachados');
+      updateWeatherDisplay();
+      updateForecastDisplay();
+      updateLocationDisplay(userLocation.name);
+      
+    } else {
+      throw new Error(`Erro na API: ${weatherResponse.status} / ${forecastResponse.status}`);
+    }
+    
+  } catch (error) {
+    console.error('❌ Erro ao obter dados meteorológicos:', error);
+    showMessage('Erro ao carregar dados meteorológicos. Usando dados de exemplo.', 'warning');
+    useSimulatedWeatherData();
+    updateLocationDisplay(`${userAddress.cidade}, ${userAddress.estado}`);
+  }
 }
 
-async function checkDevicesOfflineStatus() {
-    if (userDevices.length === 0) return;
+// Converter ícones da API para emojis
+function getWeatherEmoji(iconCode) {
+  const iconMap = {
+    '01d': '☀️', '01n': '🌙', '02d': '⛅', '02n': '☁️',
+    '03d': '☁️', '03n': '☁️', '04d': '☁️', '04n': '☁️',
+    '09d': '🌧️', '09n': '🌧️', '10d': '🌦️', '10n': '🌧️',
+    '11d': '⛈️', '11n': '⛈️', '13d': '❄️', '13n': '❄️',
+    '50d': '🌫️', '50n': '🌫️'
+  };
+  
+  return iconMap[iconCode] || '🌤️';
+}
 
-    try {
-        const arduinosRef = ref(database, 'arduinos');
-        const snapshot = await get(arduinosRef);
+// Calcular chance de chuva baseada na previsão
+function calculateRainChance(forecastData) {
+  if (!forecastData || !forecastData.list) return 0;
+  
+  const next24Hours = forecastData.list.slice(0, 8);
+  let totalRainProb = 0;
+  
+  next24Hours.forEach(item => {
+    if (item.pop) {
+      totalRainProb += item.pop * 100;
+    }
+  });
+  
+  return Math.round(totalRainProb / next24Hours.length);
+}
 
-        if (!snapshot.exists()) return;
+// Usar dados meteorológicos simulados (fallback)
+function useSimulatedWeatherData() {
+  console.log('🎲 Usando dados meteorológicos simulados');
+  
+  const conditions = [
+    { icon: '☀️', desc: 'Ensolarado', rain: 5 },
+    { icon: '⛅', desc: 'Parcialmente nublado', rain: 15 },
+    { icon: '☁️', desc: 'Nublado', rain: 35 },
+    { icon: '🌧️', desc: 'Chuva leve', rain: 70 },
+    { icon: '⛈️', desc: 'Tempestade', rain: 85 }
+  ];
+  
+  const randomCondition = conditions[Math.floor(Math.random() * conditions.length)];
+  const baseTemp = 18 + Math.random() * 15;
+  
+  weatherData = {
+    main: {
+      temp: Math.round(baseTemp),
+      humidity: Math.round(40 + Math.random() * 40),
+      pressure: Math.round(1005 + Math.random() * 20),
+      temp_max: Math.round(baseTemp + 2 + Math.random() * 5),
+      temp_min: Math.round(baseTemp - 3 - Math.random() * 5)
+    },
+    wind: {
+      speed: Math.round(Math.random() * 20)
+    },
+    weather: [{
+      icon: randomCondition.icon,
+      description: randomCondition.desc
+    }],
+    forecast: {
+      rainChance: randomCondition.rain
+    }
+  };
+  
+  updateWeatherDisplay();
+  updateForecastDisplay();
+}
 
-        const allDevices = snapshot.val();
-        const now = Date.now();
+// Atualizar displays meteorológicos
+function updateWeatherDisplay() {
+  if (!weatherData) return;
+  
+  const elements = {
+    temperature: `${weatherData.main.temp}°C`,
+    humidity: `${weatherData.main.humidity}%`,
+    pressure: `${weatherData.main.pressure} hPa`,
+    windSpeed: `${Math.round(weatherData.wind.speed * 3.6)} km/h`
+  };
+  
+  Object.keys(elements).forEach(id => {
+    const element = document.getElementById(id);
+    if (element) element.textContent = elements[id];
+  });
+}
 
-        userDevices.forEach(device => {
-            const deviceData = allDevices[device.id];
-            
-            if (!deviceData) return;
+function updateForecastDisplay() {
+  if (!weatherData) return;
+  
+  const elements = {
+    weatherIcon: weatherData.weather[0].icon,
+    weatherDescription: weatherData.weather[0].description,
+    rainChance: `Chuva: ${weatherData.forecast.rainChance}%`,
+    maxTemp: `${weatherData.main.temp_max}°`,
+    minTemp: `${weatherData.main.temp_min}°`
+  };
+  
+  Object.keys(elements).forEach(id => {
+    const element = document.getElementById(id);
+    if (element) element.textContent = elements[id];
+  });
+}
 
-            const currentUptime = deviceData.uptime;
-            const currentLastSeen = deviceData.lastSeen;
+function updateLocationDisplay(location) {
+  const locationElement = document.getElementById('locationName');
+  if (locationElement) {
+    locationElement.textContent = location;
+  }
+}
 
-            if (lastKnownUptime === currentUptime && lastKnownLastSeen === currentLastSeen) {
-                stagnantCount++;
-                
-                if (stagnantCount >= 3 && deviceData.online) {
-                    console.log(`⚠️ Dispositivo ${device.id} detectado como offline (dados estagnados)`);
-                    markDeviceOffline(device.id);
-                }
-            } else {
-                stagnantCount = 0;
-                lastKnownUptime = currentUptime;
-                lastKnownLastSeen = currentLastSeen;
-            }
-
-            if (currentActiveDevice && currentActiveDevice.id === device.id) {
-                currentActiveDevice = { ...deviceData, id: device.id };
-                updateDeviceControls();
-            }
+// Carregar dispositivos do usuário
+async function loadUserDevices() {
+  console.log('📱 Carregando dispositivos do usuário...');
+  
+  try {
+    const userRef = ref(database, `users/${currentUser.userId}/devices`);
+    const snapshot = await get(userRef);
+    
+    userDevices = [];
+    
+    if (snapshot.exists()) {
+      const devices = snapshot.val();
+      Object.keys(devices).forEach(key => {
+        userDevices.push({
+          id: key,
+          ...devices[key]
         });
-    } catch (error) {
-        console.error('❌ Erro na detecção de offline:', error);
+      });
     }
+    
+    console.log('✅ Dispositivos carregados:', userDevices.length);
+    
+    if (userDevices.length > 0) {
+      currentActiveDevice = userDevices[0];
+      console.log('🔧 Dispositivo ativo:', currentActiveDevice.name);
+      initializeArduinoListener();
+      updateSystemStatus();
+    } else {
+      console.log('⚠️ Nenhum dispositivo encontrado');
+      updateSystemStatusNoDevice();
+    }
+    
+  } catch (error) {
+    console.error('❌ Erro ao carregar dispositivos:', error);
+    showMessage('Erro ao carregar dispositivos: ' + error.message, 'error');
+  }
 }
 
-async function markDeviceOffline(deviceId) {
-    try {
-        const deviceRef = ref(database, `arduinos/${deviceId}`);
-        await update(deviceRef, {
-            online: false
+// ✅ FUNÇÃO CORRIGIDA - Inicializar listener do Arduino
+function initializeArduinoListener() {
+  if (!currentActiveDevice || !currentActiveDevice.arduinoId) {
+    console.log('⚠️ Nenhum dispositivo ativo para monitorar');
+    return;
+  }
+  
+  console.log('🚀 Iniciando monitoramento INTELIGENTE do Arduino:', currentActiveDevice.arduinoId);
+  
+  // Listener para status do Arduino
+  const arduinoRef = ref(database, `arduinos/${currentActiveDevice.arduinoId}`);
+  onValue(arduinoRef, (snapshot) => {
+    const data = snapshot.val();
+    console.log('📡 Dados do Arduino recebidos:', data);
+    
+    if (data) {
+      // ✅ CORREÇÃO: Confiar no campo "online" do banco
+      // lastSeen é o uptime do ESP, não um timestamp Unix
+      const isOnline = data.online === true;
+      
+      // Se voltou online, resetar detecção
+      if (isOnline) {
+        resetOfflineDetection();
+      }
+      
+      console.log('⚡ Status check:', {
+        online: data.online,
+        uptime: data.uptime,
+        isOnline: isOnline
+      });
+      
+      updateSystemStatus({
+        ...data,
+        online: isOnline,
+        lastSeen: data.lastSeen,
+        uptime: data.uptime
+      });
+      updateRelayUI(data.state || false);
+    } else {
+      updateSystemStatusOffline();
+    }
+  }, (error) => {
+    console.error('❌ Erro ao escutar Arduino:', error);
+    updateSystemStatusOffline();
+  });
+  
+  // Listener para devices (ações do usuário)
+  const deviceRef = ref(database, `users/${currentUser.userId}/devices/${currentActiveDevice.id}`);
+  onValue(deviceRef, (snapshot) => {
+    const deviceData = snapshot.val();
+    if (deviceData && deviceData.lastUpdated) {
+      currentActiveDevice.lastUpdated = deviceData.lastUpdated;
+      console.log('📝 Device lastUpdated atualizado:', deviceData.lastUpdated);
+    }
+  });
+}
+
+// Mensagem de boas-vindas personalizada
+function updateWelcomeMessage() {
+  const welcomeElement = document.getElementById('welcomeMessage');
+  if (!welcomeElement || !currentUser) return;
+  
+  const currentHour = new Date().getHours();
+  let greeting;
+  
+  if (currentHour < 12) greeting = 'Bom dia';
+  else if (currentHour < 18) greeting = 'Boa tarde';
+  else greeting = 'Boa noite';
+  
+  const firstName = (currentUser.nomeExibicao || currentUser.nome).split(' ')[0];
+  let message = `${greeting}, ${firstName}!`;
+  
+  if (userDevices.length === 0) {
+    message += ' Configure um dispositivo Arduino para começar a usar o sistema.';
+  } else {
+    message += ' Sistema de irrigação pronto para uso.';
+  }
+  
+  welcomeElement.textContent = message;
+}
+
+// Inicializar event listeners
+function initializeEventListeners() {
+  const relaySwitch = document.getElementById('relaySwitch');
+  if (relaySwitch) {
+    relaySwitch.addEventListener('change', toggleRelay);
+  }
+
+  const logoutBtn = document.getElementById('logoutBtn');
+  if (logoutBtn) {
+    logoutBtn.addEventListener('click', logout);
+  }
+
+  // Botões do menu
+  const menuButtons = {
+    pumpConfigBtn: 'configBombas.html',
+    userInfoBtn: 'infoUsuarios.html',
+    chartsBtn: 'dados.html',
+    terraBtn: 'terra.html'
+  };
+
+  Object.keys(menuButtons).forEach(btnId => {
+    const btn = document.getElementById(btnId);
+    if (btn) {
+      btn.addEventListener('click', () => window.location.href = menuButtons[btnId]);
+    }
+  });
+
+  // Atualizar dados meteorológicos a cada 15 minutos
+  if (weatherUpdateInterval) clearInterval(weatherUpdateInterval);
+  weatherUpdateInterval = setInterval(async () => {
+    await getWeatherData();
+  }, 15 * 60 * 1000);
+}
+
+// Controlar relé - FUNÇÃO PRINCIPAL OTIMIZADA
+async function toggleRelay() {
+  const relaySwitch = document.getElementById('relaySwitch');
+  const newState = relaySwitch.checked;
+
+  if (!currentActiveDevice || !currentActiveDevice.arduinoId) {
+    showMessage('Nenhum dispositivo Arduino configurado!', 'error');
+    relaySwitch.checked = false;
+    return;
+  }
+
+  console.log('⚡ Alterando estado do Arduino', currentActiveDevice.arduinoId, 'para:', newState);
+
+  relaySwitch.disabled = true;
+
+  try {
+    const currentTime = new Date().toISOString();
+    
+    // Atualizar ambos em paralelo para máxima velocidade
+    await Promise.all([
+      // Arduino state
+      update(ref(database, `arduinos/${currentActiveDevice.arduinoId}`), {
+        state: newState,
+        lastControlled: currentTime,
+        controlledBy: currentUser.userId
+      }),
+      
+      // Device action log
+      update(ref(database, `users/${currentUser.userId}/devices/${currentActiveDevice.id}`), {
+        lastUpdated: currentTime,
+        lastAction: {
+          type: 'manual_control',
+          state: newState,
+          timestamp: currentTime,
+          user: currentUser.email
+        }
+      })
+    ]);
+
+    // Atualizar localmente
+    currentActiveDevice.lastUpdated = currentTime;
+
+    console.log('✅ Estado do Arduino e Device atualizados:', newState);
+    showMessage(
+      `${currentActiveDevice.name} ${newState ? 'LIGADO' : 'DESLIGADO'} com sucesso!`,
+      'success'
+    );
+
+  } catch (error) {
+    console.error('❌ Erro ao controlar Arduino:', error);
+    showMessage('Erro ao alterar estado do sistema!', 'error');
+    relaySwitch.checked = !newState;
+  } finally {
+    relaySwitch.disabled = false;
+  }
+}
+
+// SISTEMA DE DETECÇÃO OFFLINE INTELIGENTE
+function startOfflineDetection() {
+  if (offlineCheckInterval) clearInterval(offlineCheckInterval);
+  
+  // Verificação a cada 3 segundos
+  offlineCheckInterval = setInterval(() => {
+    if (currentActiveDevice && currentActiveDevice.arduinoId) {
+      checkDeviceTimeout();
+    }
+  }, 3000);
+  
+  console.log('🔍 Detecção offline INTELIGENTE iniciada - Verificação a cada 3s');
+}
+
+// Função auxiliar para resetar quando ESP reconectar
+function resetOfflineDetection() {
+  lastKnownUptime = null;
+  lastKnownLastSeen = null;
+  stagnantCount = 0;
+  console.log('🔄 Detecção offline resetada - Device voltou online');
+}
+
+// Verificação INTELIGENTE - só marca offline se valores estagnarem
+async function checkDeviceTimeout() {
+  try {
+    const arduinoRef = ref(database, `arduinos/${currentActiveDevice.arduinoId}`);
+    const snapshot = await get(arduinoRef);
+    const data = snapshot.val();
+    
+    if (!data) return;
+    
+    console.log('🔍 Verificando status do device:', {
+      online: data.online,
+      uptime: data.uptime,
+      lastSeen: data.lastSeen
+    });
+    
+    // Se o ESP diz que está online
+    if (data.online === true) {
+      const currentUptime = parseInt(data.uptime) || 0;
+      const currentLastSeen = parseInt(data.lastSeen) || 0;
+      
+      // PRIMEIRA VERIFICAÇÃO: Salvar valores iniciais
+      if (lastKnownUptime === null) {
+        lastKnownUptime = currentUptime;
+        lastKnownLastSeen = currentLastSeen;
+        stagnantCount = 0;
+        console.log('✅ Valores iniciais salvos - Device ONLINE e ativo');
+        return;
+      }
+      
+      // SEGUNDA VERIFICAÇÃO: Ver se os valores MUDARAM
+      const uptimeChanged = currentUptime !== lastKnownUptime;
+      const lastSeenChanged = currentLastSeen !== lastKnownLastSeen;
+      
+      if (uptimeChanged || lastSeenChanged) {
+        // VALORES MUDARAM = ESP ESTÁ VIVO E ATUALIZANDO
+        console.log('✅ Device ATIVO - Valores atualizados:', {
+          uptime: `${lastKnownUptime} -> ${currentUptime}`,
+          lastSeen: `${lastKnownLastSeen} -> ${currentLastSeen}`
         });
         
-        await loadUserDevices();
-    } catch (error) {
-        console.error('❌ Erro ao marcar dispositivo offline:', error);
-    }
-}
-
-// ============= MENSAGEM DE BOAS-VINDAS =============
-
-function updateWelcomeMessage() {
-    const welcomeElement = document.getElementById('welcomeMessage');
-    
-    if (!welcomeElement || !currentUser) return;
-
-    const hour = new Date().getHours();
-    let greeting = '';
-
-    if (hour >= 5 && hour < 12) {
-        greeting = 'Bom dia';
-    } else if (hour >= 12 && hour < 18) {
-        greeting = 'Boa tarde';
+        lastKnownUptime = currentUptime;
+        lastKnownLastSeen = currentLastSeen;
+        stagnantCount = 0;
+        
+        // NÃO FAZER NADA NO BANCO - ESP ESTÁ FUNCIONANDO PERFEITAMENTE
+        return;
+      } else {
+        // VALORES NÃO MUDARAM = POSSÍVEL PROBLEMA
+        stagnantCount++;
+        console.log(`⚠️ Valores estagnados (${stagnantCount}/3):`, {
+          uptime: currentUptime,
+          lastSeen: currentLastSeen
+        });
+        
+        // SÓ MARCA OFFLINE APÓS 3 VERIFICAÇÕES SEM MUDANÇA (9 segundos)
+        if (stagnantCount >= 3) {
+          console.log('❌ Device confirmado OFFLINE - Valores não mudam há 9s - Marcando no banco...');
+          
+          await update(ref(database, `arduinos/${currentActiveDevice.arduinoId}`), {
+            online: false
+          });
+          
+          // Resetar contadores
+          lastKnownUptime = null;
+          lastKnownLastSeen = null;
+          stagnantCount = 0;
+          
+          console.log('💾 Banco atualizado: online = false');
+        }
+      }
     } else {
-        greeting = 'Boa noite';
+      // Se já está offline, resetar contadores
+      if (lastKnownUptime !== null) {
+        console.log('🔄 Device já está offline - Resetando contadores');
+        lastKnownUptime = null;
+        lastKnownLastSeen = null;
+        stagnantCount = 0;
+      }
     }
-
-    const userName = currentUser.nomeExibicao || currentUser.nome.split(' ')[0];
-    welcomeElement.textContent = `${greeting}, ${userName}! Bem-vindo ao AquaFlux.`;
+    
+  } catch (error) {
+    console.error('❌ Erro na verificação de timeout:', error);
+  }
 }
 
-// ============= EVENT LISTENERS =============
-
-function initializeEventListeners() {
-    const logoutBtn = document.getElementById('logoutBtn');
-    const toggleSwitch = document.getElementById('deviceToggle');
-
-    if (logoutBtn) {
-        logoutBtn.addEventListener('click', logout);
+// Funções de atualização de status
+function updateSystemStatus(arduinoData = null) {
+  const elements = {
+    statusElement: document.getElementById('espStatus'),
+    statusDot: document.getElementById('statusDot'),
+    statusText: document.getElementById('espStatusText'),
+    lastSeenElement: document.getElementById('lastSeen')
+  };
+  
+  if (!elements.statusElement || !elements.statusDot || !elements.statusText || !elements.lastSeenElement) return;
+  
+  if (!currentActiveDevice) {
+    updateSystemStatusNoDevice();
+    return;
+  }
+  
+  if (arduinoData && arduinoData.online) {
+    elements.statusDot.className = 'status-dot online';
+    elements.statusText.textContent = `${currentActiveDevice.name} Online`;
+    elements.lastSeenElement.textContent = 'Conectado agora';
+  } else {
+    elements.statusDot.className = 'status-dot offline';
+    elements.statusText.textContent = `${currentActiveDevice.name} Offline`;
+    
+    // Prioridade: devices lastUpdated > arduinos lastSeen
+    let lastConnectionTime = null;
+    
+    if (currentActiveDevice.lastUpdated) {
+      lastConnectionTime = new Date(currentActiveDevice.lastUpdated);
+    } else if (arduinoData && arduinoData.lastSeen) {
+      lastConnectionTime = new Date(parseInt(arduinoData.lastSeen));
     }
-
-    if (toggleSwitch) {
-        toggleSwitch.addEventListener('change', toggleDevice);
+    
+    if (lastConnectionTime && !isNaN(lastConnectionTime.getTime())) {
+      elements.lastSeenElement.textContent = `Última conexão: ${formatDateTime(lastConnectionTime)}`;
+    } else {
+      elements.lastSeenElement.textContent = 'Aguardando primeira conexão...';
     }
+  }
 }
 
-// ============= UTILITÁRIOS =============
+function updateSystemStatusNoDevice() {
+  const elements = {
+    statusDot: document.getElementById('statusDot'),
+    statusText: document.getElementById('espStatusText'),
+    lastSeenElement: document.getElementById('lastSeen'),
+    relaySwitch: document.getElementById('relaySwitch')
+  };
+  
+  if (!elements.statusDot || !elements.statusText || !elements.lastSeenElement) return;
+  
+  elements.statusDot.className = 'status-dot offline';
+  elements.statusText.textContent = 'Nenhum dispositivo configurado';
+  elements.lastSeenElement.textContent = 'Configure um dispositivo Arduino para começar';
+  
+  if (elements.relaySwitch) {
+    elements.relaySwitch.disabled = true;
+    elements.relaySwitch.checked = false;
+  }
+  
+  updateRelayUI(false);
+}
 
-function showMessage(message, type = 'info') {
-    console.log(`📢 ${type.toUpperCase()}: ${message}`);
-    
-    const messageDiv = document.createElement('div');
-    messageDiv.className = `message-toast ${type}`;
-    messageDiv.textContent = message;
-    
-    document.body.appendChild(messageDiv);
-    
-    setTimeout(() => {
-        messageDiv.style.opacity = '0';
-        setTimeout(() => messageDiv.remove(), 300);
-    }, 3000);
+function updateSystemStatusOffline() {
+  const elements = {
+    statusDot: document.getElementById('statusDot'),
+    statusText: document.getElementById('espStatusText'),
+    lastSeenElement: document.getElementById('lastSeen')
+  };
+  
+  if (!elements.statusDot || !elements.statusText || !elements.lastSeenElement) return;
+  
+  if (currentActiveDevice) {
+    elements.statusDot.className = 'status-dot offline';
+    elements.statusText.textContent = `${currentActiveDevice.name} Offline`;
+    elements.lastSeenElement.textContent = 'Dispositivo desconectado';
+  } else {
+    updateSystemStatusNoDevice();
+  }
+}
+
+function updateRelayUI(relayState) {
+  const relaySwitch = document.getElementById('relaySwitch');
+  const relayStatus = document.getElementById('relayStatus');
+  
+  if (!relaySwitch || !relayStatus) return;
+  
+  console.log('🔄 Atualizando UI do relé:', relayState);
+  
+  if (relaySwitch.checked !== relayState) {
+    relaySwitch.checked = relayState;
+  }
+  
+  relaySwitch.disabled = !(currentActiveDevice && currentActiveDevice.arduinoId);
+  
+  if (relayState) {
+    relayStatus.textContent = 'LIGADO';
+    relayStatus.className = 'status-text on';
+  } else {
+    relayStatus.textContent = 'DESLIGADO';
+    relayStatus.className = 'status-text off';
+  }
+}
+
+// Logout otimizado
+function logout() {
+  console.log('👋 Fazendo logout...');
+  
+  // Limpar todos os intervalos
+  if (offlineCheckInterval) clearInterval(offlineCheckInterval);
+  if (weatherUpdateInterval) clearInterval(weatherUpdateInterval);
+  
+  localStorage.removeItem('aquaflux_user_data');
+  
+  currentUser = null;
+  userDevices = [];
+  currentActiveDevice = null;
+  
+  // Resetar variáveis de detecção offline
+  resetOfflineDetection();
+  
+  try {
+    if (currentActiveDevice && currentActiveDevice.arduinoId) {
+      off(ref(database, `arduinos/${currentActiveDevice.arduinoId}`));
+    }
+  } catch (error) {
+    console.error('❌ Erro ao limpar listeners:', error);
+  }
+  
+  redirectToLogin();
 }
 
 function redirectToLogin() {
-    console.log('🔄 Redirecionando para login...');
-    window.location.href = 'index.html';
+  window.location.href = 'login.html';
 }
 
-function logout() {
-    console.log('👋 Fazendo logout...');
-    
-    stopDeviceMonitoring();
-    
-    if (offlineCheckInterval) {
-        clearInterval(offlineCheckInterval);
+// Sistema de mensagens otimizado
+function showMessage(text, type) {
+  const msgContainer = document.getElementById('messageContainer');
+  if (!msgContainer) {
+    console.log(`📢 Mensagem (${type}):`, text);
+    return;
+  }
+  
+  const messageElement = document.createElement('div');
+  messageElement.className = `message ${type}`;
+  messageElement.textContent = text;
+  
+  msgContainer.appendChild(messageElement);
+  
+  setTimeout(() => {
+    if (messageElement.parentNode) {
+      messageElement.parentNode.removeChild(messageElement);
     }
-    
-    if (weatherUpdateInterval) {
-        clearInterval(weatherUpdateInterval);
-    }
-    
-    localStorage.removeItem('aquaflux_user_data');
-    sessionStorage.clear();
-    
+  }, 4000);
+}
+
+// Formatação de data otimizada
+function formatDateTime(date) {
+  return date.toLocaleString('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+}
+
+// Verificação periódica de sessão
+setInterval(() => {
+  const userData = localStorage.getItem('aquaflux_user_data');
+  if (!userData) {
+    console.log('⏰ Sessão expirada, redirecionando...');
     redirectToLogin();
+  }
+}, 30000);
+
+// Limpeza ao sair da página
+window.addEventListener('beforeunload', () => {
+  console.log('🔄 Limpando recursos...');
+  
+  if (offlineCheckInterval) clearInterval(offlineCheckInterval);
+  if (weatherUpdateInterval) clearInterval(weatherUpdateInterval);
+  
+  try {
+    if (currentActiveDevice && currentActiveDevice.arduinoId) {
+      off(ref(database, `arduinos/${currentActiveDevice.arduinoId}`));
+    }
+  } catch (error) {
+    console.error('❌ Erro ao limpar listeners:', error);
+  }
+});
+
+// Expor funções necessárias globalmente
+window.closePanel = () => {
+  const modalOverlay = document.getElementById('modalOverlay');
+  if (modalOverlay) {
+    modalOverlay.classList.remove('active');
+  }
+};
+
+// ========================================
+// SISTEMA DE MONITORAMENTO VISUAL DO STATUS
+// ========================================
+
+function getActiveArduinoId() {
+    if (currentActiveDevice && currentActiveDevice.arduinoId) {
+        return currentActiveDevice.arduinoId;
+    }
+    return null;
 }
 
-// ============= LIMPEZA =============
+function initVisualStatusMonitor() {
+    const arduinoId = getActiveArduinoId();
+    
+    if (!arduinoId) {
+        console.log('⚠️ Nenhum Arduino ID encontrado para monitoramento visual');
+        return;
+    }
+    
+    console.log('👁️ Iniciando monitoramento visual para:', arduinoId);
+    
+    const onlineRef = ref(database, `arduinos/${arduinoId}/online`);
+    
+    onValue(onlineRef, (snapshot) => {
+        const isOnline = snapshot.val();
+        console.log('👁️ Status visual atualizado:', isOnline);
+        updateVisualStatusOnly(isOnline, arduinoId);
+    }, (error) => {
+        console.error('❌ Erro no monitoramento visual:', error);
+    });
+}
 
-window.addEventListener('beforeunload', () => {
-    stopDeviceMonitoring();
+function updateVisualStatusOnly(isOnline, arduinoId) {
+    const statusDot = document.getElementById('statusDot');
+    const statusText = document.getElementById('espStatusText');
+    const lastSeen = document.getElementById('lastSeen');
     
-    if (offlineCheckInterval) {
-        clearInterval(offlineCheckInterval);
+    if (!statusDot || !statusText) {
+        console.warn('⚠️ Elementos visuais não encontrados');
+        return;
     }
     
-    if (weatherUpdateInterval) {
-        clearInterval(weatherUpdateInterval);
+    const deviceName = currentActiveDevice ? currentActiveDevice.name : arduinoId.replace('_', ' ');
+    
+    if (isOnline === true) {
+        statusDot.classList.remove('offline');
+        statusDot.classList.add('online');
+        statusText.textContent = `${deviceName} Online`;
+        if (lastSeen) lastSeen.textContent = 'Conectado agora';
+        console.log('✅ Visual: ONLINE');
+    } else {
+        statusDot.classList.remove('online');
+        statusDot.classList.add('offline');
+        statusText.textContent = `${deviceName} Offline`;
+        if (lastSeen) lastSeen.textContent = 'Aguardando conexão...';
+        console.log('❌ Visual: OFFLINE');
     }
-});
+}
+
+let visualMonitorInitialized = false;
+const originalInitArduinoListener = initializeArduinoListener;
+
+initializeArduinoListener = function() {
+    originalInitArduinoListener();
+    
+    if (!visualMonitorInitialized && currentActiveDevice) {
+        setTimeout(() => {
+            initVisualStatusMonitor();
+            visualMonitorInitialized = true;
+        }, 1500);
+    }
+};
+
+console.log('✅ Sistema de monitoramento visual inicializado');
+
+console.log('✅ home.js carregado - Versão Inteligente v3.0 - Detecção Offline Não-Invasiva');
