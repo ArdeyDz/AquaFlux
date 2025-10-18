@@ -13,6 +13,7 @@ const firebaseConfig = {
   measurementId: "G-1651EB8ML3"
 };
 
+
 const app = initializeApp(firebaseConfig);
 const database = getDatabase(app);
 
@@ -48,13 +49,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     
     try {
         await initializeUser();
-        
-        // Verificar perfil incompleto
-        if (shouldShowIncompleteNotification()) {
-            await checkIncompleteProfile();
-        }
-        
-        await Promise.all([
+    
+    // Verificar perfil incompleto
+    if (shouldShowIncompleteNotification()) {
+        await checkIncompleteProfile();
+    }
+
+    await Promise.all([
             loadUserDevices(),
             loadUserAddress()
         ]);
@@ -149,7 +150,7 @@ async function checkIncompleteProfile() {
                 console.log('Campos incompletos encontrados:', missingFields);
                 showIncompleteProfileNotification(missingFields);
             } else {
-                console.log('Perfil completo!');
+                console.log('✅ Perfil completo!');
             }
         }
     } catch (error) {
@@ -239,32 +240,58 @@ function shouldShowIncompleteNotification() {
 // ============= CARREGAR ENDEREÇO =============
 
 async function loadUserAddress() {
-    console.log('📍 Carregando endereço do usuário...');
+  console.log('📍 Carregando endereço do usuário...');
+  
+  try {
+    const userRef = ref(database, `users/${currentUser.userId}`);
+    const snapshot = await get(userRef);
     
-    try {
-        const userRef = ref(database, `users/${currentUser.userId}`);
-        const snapshot = await get(userRef);
-        
-        if (snapshot.exists()) {
-            const userData = snapshot.val();
-            userAddress = userData.endereco;
-            
-            if (userAddress && userAddress.cidade && userAddress.estado) {
-                console.log('✅ Endereço encontrado:', `${userAddress.cidade}, ${userAddress.estado}`);
-                return true;
-            } else {
-                console.log('⚠️ Endereço incompleto ou não encontrado');
-                // Notificação de endereço antiga removida
-                return false;
-            }
-        }
-    } catch (error) {
-        console.error('❌ Erro ao carregar endereço do usuário:', error);
+    if (snapshot.exists()) {
+      const userData = snapshot.val();
+      userAddress = userData.endereco;
+      
+      if (userAddress && userAddress.cidade && userAddress.estado) {
+        console.log('✅ Endereço encontrado:', `${userAddress.cidade}, ${userAddress.estado}`);
+        return true;
+      } else {
+        console.log('⚠️ Endereço incompleto ou não encontrado');
+        showAddressNotification();
         return false;
+      }
     }
+  } catch (error) {
+    console.error('❌ Erro ao carregar endereço do usuário:', error);
+    return false;
+  }
 }
 
-// Função showAddressNotification() removida
+function showAddressNotification() {
+  // Evitar múltiplas notificações
+  if (document.querySelector('.address-notification')) return;
+  
+  showMessage(
+    'Complete seu endereço na seção de Informações do Usuário para obter dados meteorológicos precisos!', 
+    'warning'
+  );
+  
+  setTimeout(() => {
+    const notification = document.createElement('div');
+    notification.className = 'address-notification';
+    notification.innerHTML = `
+      <div class="notification-content">
+        <span>📍 Complete seu endereço para dados meteorológicos precisos</span>
+        <button onclick="window.location.href='infoUsuarios.html'" class="btn-complete-address">
+          Completar Agora
+        </button>
+        <button onclick="this.parentElement.parentElement.remove()" class="btn-close-notification">
+          ✕
+        </button>
+      </div>
+    `;
+    
+    document.body.appendChild(notification);
+  }, 1000);
+}
 
 // ============= GERENCIAMENTO DE DISPOSITIVOS =============
 

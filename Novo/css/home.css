@@ -1129,4 +1129,69 @@ input:checked + .switch-slider .switch-button {
         opacity: 0.6;
     }
 }
+/* ========== NOTIFICAÇÃO DE PERFIL INCOMPLETO ========== */
+
+.incomplete-profile-notification {
+    animation: slideInFromTop 0.4s ease;
+}
+
+@keyframes slideInFromTop {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.btn-complete-profile {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-complete-profile:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+}
+
+.btn-dismiss-notification {
+    background: #e0e0e0;
+    color: #666;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-dismiss-notification:hover {
+    background: #d0d0d0;
+    transform: translateY(-1px);
+}
+
+@media (max-width: 480px) {
+    .incomplete-profile-notification .notification-body > div:last-child {
+        flex-direction: column;
+    }
+    
+    .btn-complete-profile,
+    .btn-dismiss-notification {
+        width: 100%;
+        justify-content: center;
+    }
+}
 
