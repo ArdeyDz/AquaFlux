@@ -13,7 +13,6 @@ const firebaseConfig = {
   measurementId: "G-1651EB8ML3"
 };
 
-
 const app = initializeApp(firebaseConfig);
 const database = getDatabase(app);
 
@@ -41,6 +40,9 @@ let weatherUpdateInterval = null;
 let lastKnownUptime = null;
 let lastKnownLastSeen = null;
 let stagnantCount = 0;
+
+// Variável para controle do monitor visual
+let visualMonitorInitialized = false;
 
 // Inicialização quando o DOM estiver carregado
 document.addEventListener('DOMContentLoaded', async () => {
@@ -249,8 +251,8 @@ async function getWeatherData() {
     return;
   }
   
-  // Verificar se a chave da API foi configurada
-  if (WEATHER_API_KEY === "96a17bd792e1581c45bea4fd2ed75ce0") {
+  // ✅ CORREÇÃO 1: Verificar se a chave da API foi configurada corretamente
+  if (!WEATHER_API_KEY || WEATHER_API_KEY === 'SUA_CHAVE_API_AQUI') {
     console.warn('⚠️ Chave da API não configurada, usando dados simulados');
     useSimulatedWeatherData();
     return;
@@ -479,7 +481,7 @@ async function loadUserDevices() {
   }
 }
 
-// ✅ FUNÇÃO CORRIGIDA - Inicializar listener do Arduino
+// ✅ CORREÇÃO 4: Função corrigida com monitor visual integrado
 function initializeArduinoListener() {
   if (!currentActiveDevice || !currentActiveDevice.arduinoId) {
     console.log('⚠️ Nenhum dispositivo ativo para monitorar');
@@ -495,8 +497,7 @@ function initializeArduinoListener() {
     console.log('📡 Dados do Arduino recebidos:', data);
     
     if (data) {
-      // ✅ CORREÇÃO: Confiar no campo "online" do banco
-      // lastSeen é o uptime do ESP, não um timestamp Unix
+      // Confiar no campo "online" do banco
       const isOnline = data.online === true;
       
       // Se voltou online, resetar detecção
@@ -534,6 +535,14 @@ function initializeArduinoListener() {
       console.log('📝 Device lastUpdated atualizado:', deviceData.lastUpdated);
     }
   });
+  
+  // ✅ CORREÇÃO 4: Integrar monitor visual aqui (em vez de sobrescrever)
+  if (!visualMonitorInitialized) {
+    setTimeout(() => {
+      initVisualStatusMonitor();
+      visualMonitorInitialized = true;
+    }, 1500);
+  }
 }
 
 // Mensagem de boas-vindas personalizada
@@ -560,7 +569,7 @@ function updateWelcomeMessage() {
   welcomeElement.textContent = message;
 }
 
-// Inicializar event listeners
+// ✅ CORREÇÃO 3: Função corrigida com initializeRelayButtonControl() integrado
 function initializeEventListeners() {
   const relaySwitch = document.getElementById('relaySwitch');
   if (relaySwitch) {
@@ -592,6 +601,9 @@ function initializeEventListeners() {
   weatherUpdateInterval = setInterval(async () => {
     await getWeatherData();
   }, 15 * 60 * 1000);
+  
+  // ✅ CORREÇÃO 3: Inicializar controle do botão do relé aqui
+  initializeRelayButtonControl();
 }
 
 // Controlar relé - FUNÇÃO PRINCIPAL OTIMIZADA
@@ -717,7 +729,6 @@ async function checkDeviceTimeout() {
         lastKnownLastSeen = currentLastSeen;
         stagnantCount = 0;
         
-        // NÃO FAZER NADA NO BANCO - ESP ESTÁ FUNCIONANDO PERFEITAMENTE
         return;
       } else {
         // VALORES NÃO MUDARAM = POSSÍVEL PROBLEMA
@@ -1018,27 +1029,14 @@ function updateVisualStatusOnly(isOnline, arduinoId) {
     }
 }
 
-let visualMonitorInitialized = false;
-const originalInitArduinoListener = initializeArduinoListener;
-
-initializeArduinoListener = function() {
-    originalInitArduinoListener();
-    
-    if (!visualMonitorInitialized && currentActiveDevice) {
-        setTimeout(() => {
-            initVisualStatusMonitor();
-            visualMonitorInitialized = true;
-        }, 1500);
-    }
-};
 // ============================================================================
 // SISTEMA DE CONTROLE DO BOTÃO BASEADO NO STATUS DO ESP8266
 // ============================================================================
 
-// Função para desabilitar/habilitar o botão do relé baseado no status do ESP
+// ✅ CORREÇÃO 2: Função corrigida com seletor correto
 function updateRelayButtonState() {
   const relaySwitch = document.getElementById('relaySwitch');
-  const statusText = document.querySelector('.status-label'); // Texto que mostra "Online/Offline"
+  const statusText = document.getElementById('espStatusText'); // ✅ CORREÇÃO: Usar ID correto
   
   if (!relaySwitch) return;
   
@@ -1077,7 +1075,7 @@ function initializeRelayButtonControl() {
   updateRelayButtonState();
   
   // Observar mudanças no DOM (quando o status mudar)
-  const statusElement = document.querySelector('.status-label');
+  const statusElement = document.getElementById('espStatusText'); // ✅ CORREÇÃO: Usar ID correto
   
   if (statusElement) {
     // Criar um MutationObserver para detectar mudanças no texto
@@ -1097,12 +1095,9 @@ function initializeRelayButtonControl() {
   
   // Verificar periodicamente (backup caso o observer não funcione)
   setInterval(updateRelayButtonState, 3000);
-}
-
-// Adicionar evento de clique para alertar quando offline
-document.addEventListener('DOMContentLoaded', () => {
-  const relaySwitch = document.getElementById('relaySwitch');
   
+  // Adicionar evento de clique para alertar quando offline
+  const relaySwitch = document.getElementById('relaySwitch');
   if (relaySwitch) {
     relaySwitch.addEventListener('click', (e) => {
       if (relaySwitch.disabled) {
@@ -1111,11 +1106,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
-  
-  // Inicializar o sistema de controle
-  initializeRelayButtonControl();
-});
+}
 
 console.log('✅ Sistema de monitoramento visual inicializado');
-
-console.log('✅ home.js carregado - Versão Inteligente v3.0 - Detecção Offline Não-Invasiva');
+console.log('✅ home.js carregado - Versão Corrigida v4.0 - Todas as correções aplicadas');
