@@ -1194,4 +1194,38 @@ input:checked + .switch-slider .switch-button {
         justify-content: center;
     }
 }
+/* ============================================================================
+   ESTILO PARA BOTÃO DESABILITADO QUANDO ESP OFFLINE
+   ============================================================================ */
+
+.power-switch.switch-disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.power-switch.switch-disabled .switch-slider {
+  background: #ccc !important;
+  cursor: not-allowed;
+}
+
+.power-switch.switch-disabled .switch-button {
+  background: #999 !important;
+}
+
+/* Animação de pulso quando desabilitado */
+.power-switch.switch-disabled::after {
+  content: '🔒';
+  position: absolute;
+  top: -25px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 16px;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
 

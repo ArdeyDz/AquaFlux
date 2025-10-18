@@ -1031,6 +1031,90 @@ initializeArduinoListener = function() {
         }, 1500);
     }
 };
+// ============================================================================
+// SISTEMA DE CONTROLE DO BOTÃO BASEADO NO STATUS DO ESP8266
+// ============================================================================
+
+// Função para desabilitar/habilitar o botão do relé baseado no status do ESP
+function updateRelayButtonState() {
+  const relaySwitch = document.getElementById('relaySwitch');
+  const statusText = document.querySelector('.status-label'); // Texto que mostra "Online/Offline"
+  
+  if (!relaySwitch) return;
+  
+  // Verificar se o ESP está offline
+  const isOffline = statusText && statusText.textContent.toLowerCase().includes('offline');
+  
+  if (isOffline) {
+    // ESP OFFLINE - Desabilitar botão
+    relaySwitch.disabled = true;
+    relaySwitch.checked = false; // Forçar para desligado
+    
+    // Adicionar classe visual de desabilitado
+    const switchContainer = relaySwitch.closest('.power-switch');
+    if (switchContainer) {
+      switchContainer.classList.add('switch-disabled');
+    }
+    
+    console.log('🔴 ESP8266 Offline - Botão do relé desabilitado');
+  } else {
+    // ESP ONLINE - Habilitar botão
+    relaySwitch.disabled = false;
+    
+    // Remover classe visual de desabilitado
+    const switchContainer = relaySwitch.closest('.power-switch');
+    if (switchContainer) {
+      switchContainer.classList.remove('switch-disabled');
+    }
+    
+    console.log('🟢 ESP8266 Online - Botão do relé habilitado');
+  }
+}
+
+// Observar mudanças no status do ESP8266
+function initializeRelayButtonControl() {
+  // Executar verificação inicial
+  updateRelayButtonState();
+  
+  // Observar mudanças no DOM (quando o status mudar)
+  const statusElement = document.querySelector('.status-label');
+  
+  if (statusElement) {
+    // Criar um MutationObserver para detectar mudanças no texto
+    const observer = new MutationObserver(() => {
+      updateRelayButtonState();
+    });
+    
+    // Configurar o observer
+    observer.observe(statusElement, {
+      childList: true,
+      characterData: true,
+      subtree: true
+    });
+    
+    console.log('👁️ Sistema de controle do botão inicializado');
+  }
+  
+  // Verificar periodicamente (backup caso o observer não funcione)
+  setInterval(updateRelayButtonState, 3000);
+}
+
+// Adicionar evento de clique para alertar quando offline
+document.addEventListener('DOMContentLoaded', () => {
+  const relaySwitch = document.getElementById('relaySwitch');
+  
+  if (relaySwitch) {
+    relaySwitch.addEventListener('click', (e) => {
+      if (relaySwitch.disabled) {
+        e.preventDefault();
+        showMessage('⚠️ ESP8266 está offline! Aguarde a reconexão para controlar o sistema.', 'warning');
+      }
+    });
+  }
+  
+  // Inicializar o sistema de controle
+  initializeRelayButtonControl();
+});
 
 console.log('✅ Sistema de monitoramento visual inicializado');
 
