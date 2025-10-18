@@ -18,7 +18,7 @@ const app = initializeApp(firebaseConfig);
 const database = getDatabase(app);
 
 // CONFIGURAÇÃO DA API METEOROLÓGICA
-const WEATHER_API_KEY = "9b42ae1214844b3598006acf013a176d";
+const WEATHER_API_KEY = "96a17bd792e1581c45bea4fd2ed75ce0";
 
 // Estado global da aplicação
 let currentUser = null;
@@ -250,7 +250,7 @@ async function getWeatherData() {
   }
   
   // Verificar se a chave da API foi configurada
-  if (WEATHER_API_KEY === "9b42ae1214844b3598006acf013a176d") {
+  if (WEATHER_API_KEY === "96a17bd792e1581c45bea4fd2ed75ce0") {
     console.warn('⚠️ Chave da API não configurada, usando dados simulados');
     useSimulatedWeatherData();
     return;
