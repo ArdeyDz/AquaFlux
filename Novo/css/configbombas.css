@@ -42,7 +42,7 @@
     left: -50%;
     width: 200%;
     height: 200%;
-    background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+    background: white;
     background-size: 50px 50px;
     animation: float 20s linear infinite;
     pointer-events: none;
@@ -131,7 +131,7 @@
      HEADER
      ============================ */
   .page-header {
-    background: rgba(255, 255, 255, 0.1);
+    background: linear-gradient(135deg, #209cb4 10%, #353994 85%);
     backdrop-filter: blur(20px);
     border-bottom: 1px solid rgba(255, 255, 255, 0.2);
     padding: 20px 0;
@@ -150,6 +150,7 @@
     align-items: center;
     gap: 20px;
     flex-wrap: wrap;
+    background-color:  linear-gradient(135deg, #209cb4 10%, #353994 85%);
   }
   
   .nav-section {
@@ -169,9 +170,9 @@
   }
   
   .back-btn {
-    background: rgba(255, 255, 255, 0.15);
+    background: white;
     border: 1px solid rgba(255, 255, 255, 0.3);
-    color: white;
+    color: #209cb4;
     padding: 10px 20px;
     border-radius: 25px;
     cursor: pointer;
@@ -185,7 +186,8 @@
   }
   
   .back-btn:hover {
-    background: rgba(255, 255, 255, 0.25);
+    background: linear-gradient(135deg, #209cb4 10%, #353994 85%);
+    color: white;
     transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   }
@@ -204,9 +206,9 @@
   }
   
   .logout-btn {
-    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    background: white;
     border: none;
-    color: white;
+    color: #209cb4;
     padding: 10px 20px;
     border-radius: 25px;
     cursor: pointer;
@@ -218,7 +220,8 @@
   .logout-btn:hover {
     transform: translateY(-2px);
     box-shadow: var(--shadow-md);
-    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+    background: linear-gradient(135deg, #209cb4 10%, #353994 85%);
+    color: white;
   }
   
   /* ============================
@@ -237,7 +240,7 @@
   }
   
   section h2 {
-    color: white;
+    color:#177dac;
     font-size: 2rem;
     font-weight: 700;
     margin-bottom: 25px;
@@ -391,7 +394,7 @@
   .add-device-btn {
     width: 100%;
     padding: 18px;
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    background: linear-gradient(135deg, #353994 10%, #209cb4 85%);
     border: none;
     border-radius: 15px;
     color: white;
@@ -409,7 +412,8 @@
   .add-device-btn:hover {
     transform: translateY(-3px);
     box-shadow: var(--shadow-lg);
-    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    background: white;
+    color: #209cb4;
   }
   
   /* ============================
@@ -530,7 +534,7 @@
   .save-config-btn {
     width: 100%;
     padding: 16px;
-    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+    background: linear-gradient(135deg, #353994 10%, #209cb4 85%);
     border: none;
     border-radius: 12px;
     color: white;
@@ -564,7 +568,7 @@
   
   .add-schedule-btn {
     padding: 16px 30px;
-    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    background: linear-gradient(135deg, #5bb0c5 10%, #64c5ad 85%);
     border: none;
     border-radius: 12px;
     color: white;
