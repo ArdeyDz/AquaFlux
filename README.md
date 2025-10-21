@@ -343,7 +343,7 @@ aqua-flux-default-rtdb/
 ## Pré-requisitos para Uso
 
 ### Para Usuários Finais
-- **Navegador Moderno**: Chrome 90+, Firefox 88+, Edge 90+, Safari 14+
+- **Navegador Moderno**: Chrome, Firefox, Edge, Safari
 - **Conexão com Internet**: Necessária para comunicação com Firebase
 - **Cadastro Válido**: CPF/CNPJ real, e-mail e telefone válidos
 - **Dispositivo Arduino/ESP8266** (opcional): Para monitoramento real (funciona em modo simulação)
