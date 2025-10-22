@@ -1,0 +1,216 @@
+#include <ESP8266WiFi.h>
+#include <FirebaseESP8266.h>
+#include <WiFiManager.h>
+#include <ArduinoJson.h>
+
+// Configurações do Firebase
+#define FIREBASE_HOST "aqua-flux-default-rtdb.firebaseio.com"
+#define FIREBASE_AUTH "AIzaSyBycnpeGWw-ecRDXLxdOr_NAMhfQzLWwp4"
+
+// ID único do Arduino
+const String ARDUINO_ID = "ESP_001";
+
+// Pinos
+const int RELAY_PIN = 2; // D4 no NodeMCU
+const int LED_PIN = 16; // LED interno
+
+// Objetos Firebase
+FirebaseData firebaseData;
+FirebaseConfig config;
+FirebaseAuth auth;
+
+// Variáveis de controle
+bool relayState = false;
+bool lastRelayState = false;
+bool firebaseReady = false;
+
+// Timers
+unsigned long lastUpdate = 0;
+unsigned long lastHeartbeat = 0;
+
+// ⚡ OTIMIZADO: Intervalos reduzidos para máxima velocidade
+const unsigned long UPDATE_INTERVAL = 500;    // 2000ms → 500ms (4X mais rápido!)
+const unsigned long HEARTBEAT_INTERVAL = 5000; // 10000ms → 5000ms (2X mais rápido!)
+
+void setup() {
+  Serial.begin(115200);
+  
+  // ⚡ OTIMIZAÇÃO: Aumentar velocidade do CPU para 160MHz
+  system_update_cpu_freq(160); // 80MHz → 160MHz (2X mais rápido!)
+  
+  Serial.println();
+  Serial.println("===== AQUAFLUX ESP8266 OTIMIZADO =====");
+  Serial.println("ID: " + ARDUINO_ID);
+  Serial.println("CPU: 160MHz | Update: 500ms");
+  Serial.println("======================================");
+
+  // Configurar pinos
+  pinMode(RELAY_PIN, OUTPUT);
+  pinMode(LED_PIN, OUTPUT);
+
+  // Estado inicial
+  digitalWrite(RELAY_PIN, LOW);
+  digitalWrite(LED_PIN, HIGH); // LED aceso = inicializando
+
+  // Conectar ao Wi-Fi
+  connectToWiFi();
+
+  // Configurar Firebase
+  setupFirebase();
+
+  // Registrar dispositivo
+  registerDevice();
+
+  Serial.println("Sistema iniciado e pronto!");
+  digitalWrite(LED_PIN, LOW); // LED apagado = funcionando
+}
+
+void loop() {
+  // Verificar Wi-Fi
+  if (WiFi.status() != WL_CONNECTED) {
+    Serial.println("Wi-Fi perdido! Reconectando...");
+    digitalWrite(LED_PIN, HIGH);
+    connectToWiFi();
+    return;
+  }
+
+  unsigned long now = millis();
+
+  // Verificar comandos do Firebase
+  if (now - lastUpdate >= UPDATE_INTERVAL) {
+    checkCommands();
+    lastUpdate = now;
+  }
+
+  // Enviar heartbeat
+  if (now - lastHeartbeat >= HEARTBEAT_INTERVAL) {
+    sendHeartbeat();
+    lastHeartbeat = now;
+  }
+
+  // Controlar relé
+  controlRelay();
+  
+  // ⚡ OTIMIZAÇÃO CRÍTICA: Substituir delay(100) por yield()
+  // delay(100); // ❌ REMOVIDO - Bloqueava o processamento
+  yield(); // ✅ Permite Wi-Fi funcionar sem bloquear
+}
+
+void connectToWiFi() {
+  WiFiManager wifiManager;
+  if (!wifiManager.autoConnect("AquaFlux_ESP001")) {
+    Serial.println("Falha na conexão. Reiniciando...");
+    delay(3000);
+    ESP.restart();
+  }
+
+  Serial.println("✓ Conectado!");
+  Serial.println("IP: " + WiFi.localIP().toString());
+  Serial.println("RSSI: " + String(WiFi.RSSI()) + " dBm");
+}
+
+void setupFirebase() {
+  Serial.println("Configurando Firebase...");
+  config.host = FIREBASE_HOST;
+  config.signer.tokens.legacy_token = FIREBASE_AUTH;
+  config.database_url = "https://" + String(FIREBASE_HOST) + "/";
+  
+  Firebase.begin(&config, &auth);
+  Firebase.reconnectWiFi(true);
+  
+  delay(2000); // Aguardar conexão estabilizar
+
+  // Teste de conexão
+  if (Firebase.setString(firebaseData, "test", "ok")) {
+    firebaseReady = true;
+    Serial.println("Firebase conectado!");
+    Firebase.deleteNode(firebaseData, "test");
+  } else {
+    Serial.println("Erro Firebase: " + firebaseData.errorReason());
+    firebaseReady = false;
+  }
+}
+
+void registerDevice() {
+  if (!firebaseReady) return;
+
+  Serial.println("Registrando dispositivo...");
+  String path = "arduinos/" + ARDUINO_ID;
+
+  FirebaseJson json;
+  json.set("id", ARDUINO_ID);
+  json.set("online", true);
+  json.set("state", false);
+  json.set("lastSeen", String(millis()));
+  json.set("ip", WiFi.localIP().toString());
+  json.set("rssi", WiFi.RSSI());
+  json.set("firmware", "2.0.0-FAST"); // ⚡ Versão otimizada
+  json.set("userId", "");
+  json.set("deviceName", "");
+  json.set("lastLinked", "");
+
+  if (Firebase.setJSON(firebaseData, path, json)) {
+    Serial.println("Dispositivo registrado: " + ARDUINO_ID);
+  } else {
+    Serial.println("Erro no registro: " + firebaseData.errorReason());
+  }
+}
+
+void checkCommands() {
+  if (!firebaseReady) return;
+
+  String path = "arduinos/" + ARDUINO_ID + "/state";
+
+  if (Firebase.getBool(firebaseData, path)) {
+    bool newState = firebaseData.boolData();
+    if (newState != relayState) {
+      relayState = newState;
+      Serial.println("⚡ Comando recebido: " + String(relayState ? "LIGAR" : "DESLIGAR"));
+    }
+  }
+}
+
+void controlRelay() {
+  if (relayState != lastRelayState) {
+    digitalWrite(RELAY_PIN, relayState ? HIGH : LOW);
+    Serial.println("⚡ Relé: " + String(relayState ? "LIGADO" : "DESLIGADO"));
+
+    // Atualizar status no Firebase
+    updateStatus();
+    lastRelayState = relayState;
+  }
+}
+
+void updateStatus() {
+  if (!firebaseReady) return;
+
+  String path = "arduinos/" + ARDUINO_ID;
+
+  FirebaseJson json;
+  json.set("online", true);
+  json.set("state", relayState);
+  json.set("lastSeen", String(millis()));
+  json.set("rssi", WiFi.RSSI());
+  json.set("uptime", millis());
+
+  if (Firebase.updateNode(firebaseData, path, json)) {
+    Serial.println("Status atualizado");
+  }
+}
+
+void sendHeartbeat() {
+  if (!firebaseReady) return;
+
+  String path = "arduinos/" + ARDUINO_ID;
+
+  FirebaseJson json;
+  json.set("online", true);
+  json.set("lastSeen", String(millis()));
+  json.set("rssi", WiFi.RSSI());
+  json.set("uptime", millis());
+  json.set("freeHeap", ESP.getFreeHeap());
+
+  if (Firebase.updateNode(firebaseData, path, json)) {
+    Serial.println("⚡ Heartbeat (RSSI: " + String(WiFi.RSSI()) + " dBm)");
+  }
+}
