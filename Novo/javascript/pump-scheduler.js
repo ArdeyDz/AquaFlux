@@ -1,21 +1,28 @@
 // pump-scheduler.js - COMPLETO E FUNCIONAL
 import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
 import { getDatabase, ref, get, set, push, remove, update, onValue, off } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check.js";
 
 // Configuração Firebase
 const firebaseConfig = {
-  apiKey: "AIzaSyBycnpeGWw-ecRDXLxdOr_NAMhfQzLWwp4",
-  authDomain: "aqua-flux.firebaseapp.com",
-  databaseURL: "https://aqua-flux-default-rtdb.firebaseio.com",
-  projectId: "aqua-flux",
-  storageBucket: "aqua-flux.firebasestorage.app",
-  messagingSenderId: "188013221293",
-  appId: "1:188013221293:web:c98dc4ef68966f95677d24",
-  measurementId: "G-1651EB8ML3"
+    apiKey: "AIzaSyBycnpeGWw-ecRDXLxdOr_NAMhfQzLWwp4",
+    authDomain: "aqua-flux.firebaseapp.com",
+    databaseURL: "https://aqua-flux-default-rtdb.firebaseio.com",
+    projectId: "aqua-flux",
+    storageBucket: "aqua-flux.firebasestorage.app",
+    messagingSenderId: "188013221293",
+    appId: "1:188013221293:web:c98dc4ef68966f95677d24",
+    measurementId: "G-1651EB8ML3"
 };
 
-
 const app = initializeApp(firebaseConfig);
+
+// ✅ INICIALIZAR APP CHECK
+const appCheck = initializeAppCheck(app, {
+    provider: new ReCaptchaV3Provider('6Lc6fPMrAAAAA0yT3_LIeh-Qa1Pnf8dV8OLKRNpP'),
+    isTokenAutoRefreshEnabled: true
+});
+
 const database = getDatabase(app);
 
 let currentUser = null;

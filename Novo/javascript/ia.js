@@ -1,10 +1,7 @@
 // ia.js - Sistema de Chat com IA usando Google Gemini SDK Oficial (@google/genai)
-
 import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
-import { getDatabase, ref, set, get, remove } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
-
-// ✅ IMPORTAR SDK OFICIAL DO GEMINI
-import { GoogleGenAI } from "https://esm.run/@google/genai";
+import { getDatabase, ref, get, set, push, onValue, off } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check.js";
 
 const firebaseConfig = {
     apiKey: "AIzaSyBycnpeGWw-ecRDXLxdOr_NAMhfQzLWwp4",
@@ -18,8 +15,14 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
-const database = getDatabase(app);
 
+// ✅ INICIALIZAR APP CHECK
+const appCheck = initializeAppCheck(app, {
+    provider: new ReCaptchaV3Provider('6Lc6fPMrAAAAA0yT3_LIeh-Qa1Pnf8dV8OLKRNpP'),
+    isTokenAutoRefreshEnabled: true
+});
+
+const database = getDatabase(app);
 class TerraAIAssistant {
     constructor() {
         // Verificar usuário logado
