@@ -18,7 +18,7 @@ const app = initializeApp(firebaseConfig);
 
 // ✅ INICIALIZAR APP CHECK
 const appCheck = initializeAppCheck(app, {
-    provider: new ReCaptchaV3Provider('6Lc6fPMrAAAAA0yT3_LIeh-Qa1Pnf8dV8OLKRNpP'),
+    provider: new ReCaptchaV3Provider('6LdmsvsrAAAAAKsOGim9zoPQxWCs6GxdEupSHelo'),
     isTokenAutoRefreshEnabled: true
 });
 
