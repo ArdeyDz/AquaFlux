@@ -1413,4 +1413,81 @@ transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
   background: #353994;
   color: #fff;
 }
+.notification-bar {
+  background: linear-gradient(90deg, #209cb4 10%, #353994 100%);
+  color: #f3f3f3;
+  padding: 20px 25px;
+  border-radius: 12px;
+  margin: 18px auto 15px auto;
+  font-size: 1.14rem;
+  box-shadow: 0 3px 12px rgba(44,62,80,0.10);
+  max-width: 900px;
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  flex-wrap: wrap;
+  min-height: 48px;
+  transition: min-height 0.25s, padding 0.25s;
+}
+
+/* Quando há notificação, aumente espaço (aplique, por exemplo, via class no JS) */
+.notification-bar.has-tip {
+  min-height: 84px;
+  padding-bottom: 28px;
+}
+
+/* Saudação */
+.welcome-title {
+  font-weight: 600;
+  font-size: 1.18rem;
+  color: #fff;
+}
+
+/* Texto após a saudação */
+.notification-text {
+  font-weight: 400;
+  font-size: 1.06rem;
+  color: #e4f2fa;
+  margin-left: 10px;
+}
+
+/* Notificação para completar cadastro */
+.complete-profile-tip {
+  background: #f9eabb;
+  color: #d99c07;
+  padding: 8px 14px;
+  border-radius: 8px;
+  margin-left: 10px;
+  font-size: 1rem;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  box-shadow: 0 1px 4px rgba(44,62,80,0.06);
+  word-break: break-word;
+}
+
+/* Link da notificação */
+.notification-action-btn {
+  background: #209cb4;
+  color: #fff;
+  padding: 2px 10px;
+  border-radius: 6px;
+  font-weight: 600;
+  text-decoration: none;
+  margin-left: 8px;
+  transition: background 0.22s, color 0.22s;
+  box-shadow: 0 1px 8px rgba(44,62,80,0.09);
+}
+
+.notification-action-btn:hover {
+  background: #353994;
+  color: #fff;
+}
+
+@media (max-width: 650px) {
+  .notification-bar { font-size: 1.01rem; padding: 12px; }
+  .welcome-title { font-size: 1rem; }
+  .complete-profile-tip { font-size: 0.97rem; padding: 8px 8px; margin-left: 0;}
+}
 

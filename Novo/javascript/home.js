@@ -566,6 +566,12 @@ function updateWelcomeMessage() {
       Bem-vindo ao sistema AquaFlux! Estamos às suas disposições. Confira suas notificações aqui nesta barra.
     </span>
     ${completeMessage}`;
+    
+    if (missingFields.length > 0) {
+      welcomeElement.classList.add('has-tip');
+    } else {
+      welcomeElement.classList.remove('has-tip');
+    }
 
   welcomeElement.innerHTML = message;
 }
