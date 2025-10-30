@@ -151,7 +151,6 @@ async function loadUserAddress() {
         return true;
       } else {
         console.log('⚠️ Endereço incompleto ou não encontrado');
-        showAddressNotification();
         return false;
       }
     }
@@ -159,29 +158,6 @@ async function loadUserAddress() {
     console.error('❌ Erro ao carregar endereço do usuário:', error);
     return false;
   }
-}
-
-// Mostrar notificação para preencher endereço
-function showAddressNotification() {
-  if (document.querySelector('.address-notification')) return;
-  
-  setTimeout(() => {
-    const notification = document.createElement('div');
-    notification.className = 'address-notification';
-    notification.innerHTML = `
-      <div class="notification-content">
-        <span>📍 Complete seu endereço para dados meteorológicos precisos</span>
-        <button onclick="window.location.href='infoUsuarios.html'" class="btn-complete-address">
-          Completar Agora
-        </button>
-        <button onclick="this.parentElement.parentElement.remove()" class="btn-close-notification">
-          ✕
-        </button>
-      </div>
-    `;
-    
-    document.body.appendChild(notification);
-  }, 1000);
 }
 
 // Obter coordenadas baseadas no endereço do usuário
@@ -550,28 +526,49 @@ function initializeArduinoListener() {
   }
 }
 
-// Mensagem de boas-vindas personalizada
+// Mensagem de boas-vindas personalizada v3
 function updateWelcomeMessage() {
   const welcomeElement = document.getElementById('welcomeMessage');
   if (!welcomeElement || !currentUser) return;
-  
+
   const currentHour = new Date().getHours();
   let greeting;
-  
+
   if (currentHour < 12) greeting = 'Bom dia';
   else if (currentHour < 18) greeting = 'Boa tarde';
   else greeting = 'Boa noite';
-  
+
   const firstName = (currentUser.nomeExibicao || currentUser.nome).split(' ')[0];
-  let message = `${greeting}, ${firstName}!`;
-  
-  if (userDevices.length === 0) {
-    message += ' Configure um dispositivo Arduino para começar a usar o sistema.';
-  } else {
-    message += ' Sistema de irrigação pronto para uso.';
+
+  // Lista os campos obrigatórios para completar
+  const missingFields = [];
+
+  // Verificar endereço
+  if (!userAddress || !userAddress.cidade || !userAddress.estado) {
+    missingFields.push('endereço');
   }
-  
-  welcomeElement.textContent = message;
+
+  // Verificar sexo, dataNascimento (assumindo que esteja no currentUser)
+  if (!currentUser.sexo || currentUser.sexo.trim() === '') {
+    missingFields.push('sexo');
+  }
+  if (!currentUser.dataNascimento || currentUser.dataNascimento.trim() === '') {
+    missingFields.push('data de nascimento');
+  }
+
+  // Monta a mensagem dos campos faltantes, se houver
+  let completeMessage = '';
+  if (missingFields.length > 0) {
+    completeMessage = `<span class="complete-profile-tip">
+      &nbsp;|&nbsp;<span style="color:#eab616;">⚠️</span>
+      Por favor, complete seu cadastro (${missingFields.join(', ')}) <a href="infoUsuarios.html" class="notification-action-btn">clicando aqui</a>.
+    </span>`;
+  }
+
+  // Monta a mensagem final da barra
+  const message = `<span class="welcome-title">${greeting}, ${firstName}!</span> <span class="notification-text">Bem-vindo ao sistema AquaFlux! Estamos às suas disposições. Confira suas notificações aqui nesta barra.</span> ${completeMessage}`;
+
+  welcomeElement.innerHTML = message;
 }
 
 // ✅ CORREÇÃO 3: Função corrigida com initializeRelayButtonControl() integrado

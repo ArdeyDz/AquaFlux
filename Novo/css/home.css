@@ -1370,4 +1370,74 @@ transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
     background: linear-gradient(135deg, #209cb4 10%, #353994 85%);
     color: white;
 }
+/* Container principal */
+.notification-bar {
+  background: linear-gradient(90deg, #209cb4 10%, #353994 100%);
+  color: #f3f3f3;
+  padding: 14px 20px;
+  border-radius: 10px;
+  margin: 18px auto 12px auto;
+  font-size: 1.1rem;
+  box-shadow: 0 3px 12px rgba(44,62,80,0.10);
+  max-width: 850px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+/* Saudação (Bom dia, etc) */
+.welcome-title {
+  font-weight: 600;
+  margin-right: 12px;
+  letter-spacing: 0.1px;
+}
+
+/* Texto após a saudação */
+.notification-text {
+  font-weight: 400;
+  font-size: 1rem;
+}
+
+/* Notificação para completar cadastro */
+.complete-profile-tip {
+  background: rgba(235,182,22,0.14);
+  color: #eab616;
+  padding: 3px 12px;
+  border-radius: 8px;
+  margin-left: 12px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Link da notificação */
+.notification-action-btn {
+  background: #fff;
+  color: #209cb4;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-weight: 600;
+  text-decoration: none;
+  margin-left: 6px;
+  transition: background 0.22s, color 0.22s;
+  box-shadow: 0 2px 8px rgba(44,62,80,0.1);
+}
+
+.notification-action-btn:hover {
+  background: #eab616;
+  color: #353994;
+}
+
+@media (max-width: 600px) {
+  .notification-bar {
+    font-size: 1rem;
+    padding: 10px;
+  }
+  .complete-profile-tip {
+    margin-left: 8px;
+    padding: 3px 8px;
+  }
+}
 
