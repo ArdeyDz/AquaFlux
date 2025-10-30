@@ -545,10 +545,10 @@ function updateWelcomeMessage() {
   if (!userAddress || !userAddress.cidade || !userAddress.estado || !userAddress.rua || !userAddress.numero) {
     missingFields.push("endereço");
   }
-  if (!currentUser.dataNascimento || typeof currentUser.dataNascimento !== "string" || currentUser.dataNascimento.trim() === "") {
+  if (!User.dataNascimento || typeof User.dataNascimento !== "string" || User.dataNascimento.trim() === "") {
     missingFields.push("data de nascimento");
   }
-  if (!currentUser.genero || typeof currentUser.genero !== "string" || currentUser.genero.trim() === "") {
+  if (!User.genero || typeof User.genero !== "string" || User.genero.trim() === "") {
     missingFields.push("gênero");
   }
   let completeMessage = "";
