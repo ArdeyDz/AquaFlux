@@ -562,7 +562,7 @@ function updateWelcomeMessage() {
   // Mensagem principal
   const message = `<span class="welcome-title">${greeting}, ${firstName}!</span>
     <span class="notification-text">
-      Bem-vindo ao sistema AquaFlux! Estamos às suas disposições.
+      Sistema de irrigação pronto para uso.
     </span>
     ${completeMessage}`;
 
