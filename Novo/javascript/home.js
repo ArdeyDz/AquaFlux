@@ -527,37 +527,32 @@ function initializeArduinoListener() {
 }
 
 // Mensagem de boas-vindas personalizada v3
+
 function updateWelcomeMessage() {
   const welcomeElement = document.getElementById('welcomeMessage');
   if (!welcomeElement || !currentUser) return;
 
   const currentHour = new Date().getHours();
   let greeting;
-
   if (currentHour < 12) greeting = 'Bom dia';
   else if (currentHour < 18) greeting = 'Boa tarde';
   else greeting = 'Boa noite';
 
   const firstName = (currentUser.nomeExibicao || currentUser.nome).split(' ')[0];
 
-  // Lista os campos obrigatórios para completar
+  // Verifica os campos obrigatórios e monta a lista do que falta
   const missingFields = [];
-
-  // Verificar endereço
-  if (!userAddress || !userAddress.cidade || !userAddress.estado) {
-    missingFields.push('endereço');
+  if (!userAddress || !userAddress.cidade || !userAddress.estado || !userAddress.rua || !userAddress.numero) {
+    missingFields.push("endereço");
+  }
+  if (!currentUser.sexo || currentUser.sexo.trim() === "") {
+    missingFields.push("sexo");
+  }
+  if (!currentUser.dataNascimento || currentUser.dataNascimento.trim() === "") {
+    missingFields.push("data de nascimento");
   }
 
-  // Verificar sexo, dataNascimento (assumindo que esteja no currentUser)
-  if (!currentUser.sexo || currentUser.sexo.trim() === '') {
-    missingFields.push('sexo');
-  }
-  if (!currentUser.dataNascimento || currentUser.dataNascimento.trim() === '') {
-    missingFields.push('data de nascimento');
-  }
-
-  // Monta a mensagem dos campos faltantes, se houver
-  let completeMessage = '';
+  let completeMessage = "";
   if (missingFields.length > 0) {
     completeMessage = `<span class="complete-profile-tip">
       &nbsp;|&nbsp;<span style="color:#eab616;">⚠️</span>
@@ -565,8 +560,12 @@ function updateWelcomeMessage() {
     </span>`;
   }
 
-  // Monta a mensagem final da barra
-  const message = `<span class="welcome-title">${greeting}, ${firstName}!</span> <span class="notification-text">Bem-vindo ao sistema AquaFlux! Estamos às suas disposições. Confira suas notificações aqui nesta barra.</span> ${completeMessage}`;
+  // Mensagem principal
+  const message = `<span class="welcome-title">${greeting}, ${firstName}!</span>
+    <span class="notification-text">
+      Bem-vindo ao sistema AquaFlux! Estamos às suas disposições. Confira suas notificações aqui nesta barra.
+    </span>
+    ${completeMessage}`;
 
   welcomeElement.innerHTML = message;
 }
