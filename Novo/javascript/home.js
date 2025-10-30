@@ -545,13 +545,12 @@ function updateWelcomeMessage() {
   if (!userAddress || !userAddress.cidade || !userAddress.estado || !userAddress.rua || !userAddress.numero) {
     missingFields.push("endereço");
   }
-  if (!currentUser.sexo || currentUser.sexo.trim() === "") {
-    missingFields.push("sexo");
-  }
-  if (!currentUser.dataNascimento || currentUser.dataNascimento.trim() === "") {
+  if (!currentUser.dataNascimento || typeof currentUser.dataNascimento !== "string" || currentUser.dataNascimento.trim() === "") {
     missingFields.push("data de nascimento");
   }
-
+  if (!currentUser.genero || typeof currentUser.genero !== "string" || currentUser.genero.trim() === "") {
+    missingFields.push("gênero");
+  }
   let completeMessage = "";
   if (missingFields.length > 0) {
     completeMessage = `<span class="complete-profile-tip">
@@ -563,10 +562,10 @@ function updateWelcomeMessage() {
   // Mensagem principal
   const message = `<span class="welcome-title">${greeting}, ${firstName}!</span>
     <span class="notification-text">
-      Bem-vindo ao sistema AquaFlux! Estamos às suas disposições. Confira suas notificações aqui nesta barra.
+      Bem-vindo ao sistema AquaFlux! Estamos às suas disposições.
     </span>
     ${completeMessage}`;
-    
+
     if (missingFields.length > 0) {
       welcomeElement.classList.add('has-tip');
     } else {
