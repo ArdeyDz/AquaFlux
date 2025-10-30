@@ -16,7 +16,7 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 
-// ✅ INICIALIZAR APP CHECK
+// ✅ APP CHECK CONFIGURADO
 const appCheck = initializeAppCheck(app, {
     provider: new ReCaptchaV3Provider('6LdmsvsrAAAAAKsOGim9zoPQxWCs6GxdEupSHelo'),
     isTokenAutoRefreshEnabled: true
@@ -35,7 +35,7 @@ let weatherData = null;
 let userLocation = null;
 let userAddress = null;
 
-// Cache para melhor performance
+// Cache para melhor performance - ✅ CORRIGIDO
 let deviceListeners = {};
 let weatherCache = {
     data: null,
@@ -163,7 +163,6 @@ async function loadUserAddress() {
 
 // Mostrar notificação para preencher endereço
 function showAddressNotification() {
-  // Evitar múltiplas notificações
   if (document.querySelector('.address-notification')) return;
   
   setTimeout(() => {
@@ -192,7 +191,6 @@ async function getCoordinatesFromAddress() {
   }
   
   try {
-    // Construir query de busca otimizada
     let addressQuery = '';
     
     if (userAddress.rua && userAddress.numero) {
@@ -205,7 +203,6 @@ async function getCoordinatesFromAddress() {
     
     console.log('🌐 Buscando coordenadas para:', addressQuery);
     
-    // Usar API de geocoding do OpenWeatherMap
     const geocodingUrl = `https://api.openweathermap.org/geo/1.0/direct?q=${encodeURIComponent(addressQuery)}&limit=1&appid=${WEATHER_API_KEY}`;
     
     const response = await fetch(geocodingUrl);
@@ -250,26 +247,25 @@ async function getCoordinatesFromAddress() {
   }
 }
 
-// Obter dados meteorológicos com cache para máxima velocidade
+// ✅ FUNÇÃO CORRIGIDA - Obter dados meteorológicos
 async function getWeatherData() {
-  // Verificar cache primeiro
   const now = Date.now();
-  if (weatherCache && (now - weatherCacheTime) < WEATHER_CACHE_DURATION) {
+  
+  // ✅ CORREÇÃO: Verificar cache corretamente
+  if (weatherCache.data && (now - weatherCache.timestamp) < weatherCache.duration) {
     console.log('🔄 Usando dados meteorológicos em cache');
-    weatherData = weatherCache;
+    weatherData = weatherCache.data; // ✅ CORRIGIDO
     updateWeatherDisplay();
     updateForecastDisplay();
     return;
   }
   
-  // ✅ CORREÇÃO 1: Verificar se a chave da API foi configurada corretamente
   if (!WEATHER_API_KEY || WEATHER_API_KEY === 'SUA_CHAVE_API_AQUI') {
     console.warn('⚠️ Chave da API não configurada, usando dados simulados');
     useSimulatedWeatherData();
     return;
   }
   
-  // Se não tiver endereço, usar dados simulados
   if (!userAddress || !userAddress.cidade || !userAddress.estado) {
     console.log('⚠️ Endereço não disponível, usando dados simulados');
     useSimulatedWeatherData();
@@ -280,7 +276,6 @@ async function getWeatherData() {
   try {
     console.log('🌤️ Obtendo dados meteorológicos reais...');
     
-    // Obter coordenadas baseadas no endereço
     const coordinates = await getCoordinatesFromAddress();
     
     if (!coordinates) {
@@ -290,7 +285,6 @@ async function getWeatherData() {
     userLocation = coordinates;
     console.log('✅ Coordenadas obtidas:', userLocation);
     
-    // URLs da API OpenWeatherMap
     const currentWeatherUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${userLocation.lat}&lon=${userLocation.lon}&appid=${WEATHER_API_KEY}&units=metric&lang=pt_br`;
     const forecastUrl = `https://api.openweathermap.org/data/2.5/forecast?lat=${userLocation.lat}&lon=${userLocation.lon}&appid=${WEATHER_API_KEY}&units=metric&lang=pt_br`;
     
@@ -303,7 +297,7 @@ async function getWeatherData() {
       const currentWeather = await weatherResponse.json();
       const forecastData = await forecastResponse.json();
       
-      // Processar dados reais
+      // ✅ CORREÇÃO: Atribuir corretamente aos objetos separados
       weatherData = {
         main: {
           temp: Math.round(currentWeather.main.temp),
@@ -324,9 +318,9 @@ async function getWeatherData() {
         }
       };
       
-      // Salvar no cache
-      weatherCache = weatherData;
-      weatherCacheTime = now;
+      // ✅ CORREÇÃO: Salvar no cache corretamente
+      weatherCache.data = weatherData;
+      weatherCache.timestamp = now;
       
       console.log('✅ Dados meteorológicos reais obtidos e cachados');
       updateWeatherDisplay();
