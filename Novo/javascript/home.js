@@ -545,12 +545,6 @@ function updateWelcomeMessage() {
   if (!userAddress || !userAddress.cidade || !userAddress.estado || !userAddress.rua || !userAddress.numero) {
     missingFields.push("endereço");
   }
-  if (!currentUser.dataNascimento || currentUser.dataNascimento.trim() === "") {
-    missingFields.push("data de nascimento");
-  }
-  if (!currentUser.genero || currentUser.genero.trim() === "") {
-    missingFields.push("gênero");
-  }
 
   let completeMessage = "";
   if (missingFields.length > 0) {
