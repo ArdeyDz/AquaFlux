@@ -1,215 +1,257 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
   <!-- Definindo o charset e a responsividade da página -->
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>AquaFlux - Sistema de Gerenciamento de Água</title>
-  <link rel="stylesheet" href="css/index.css"> <!-- Link para o CSS -->
-  <link rel="icon" type="image/x-icon" href="img/logo.ico">
+
+  <!-- Bootstrap CSS CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
   
+  <!-- Seu CSS personalizado -->
+  <link rel="stylesheet" href="css/index.css" />
+  <link rel="icon" type="image/x-icon" href="img/logo.ico" />
 </head>
+
 <body>
   <!-- Cabeçalho com navegação -->
-  <header>
-    <nav>
-      <img class="FotoLogo" src="img/Aquaflux.png" alt="Logo AquaFlux">
-      <a href="#hero" class="logo">AQUAFLUX</a>
-      <div class="menu-buttons">
+  <header class="mb-4">
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+      <div class="container">
+        <a class="navbar-brand d-flex align-items-center" href="#hero">
+          <img class="me-2" src="img/Aquaflux.png" alt="Logo AquaFlux" style="height: 40px;" />
+          AQUAFLUX
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+          aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse justify-content-between" id="navbarNav">
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+            <li class="nav-item">
+              <a class="nav-link" href="#economia">Economia Sustentável</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#tecnologias-container">Nossas Tecnologias</a>
+            </li>
+          </ul>
 
-          <!-- Econnomia Sustentavel e Nossas Tecnologias -->
-      
-        
-    
-
-        <!-- Botões de navegação para Econnomia Sustentavel, Nossas Tecnologias, Cadastro e Login -->
-
-        <div class="nav-left">
-          <a href="#economia" class="btn btn-economia">Economia Sustentável</a>
-          <a href="#tecnologias-container" class="btn btn-tecnologia">Nossas Tecnologias</a>
+          <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center">
+            <li class="nav-item me-2">
+              <a class="nav-link" href="#contact">Nosso Contato</a>
+            </li>
+            <li class="nav-item me-2">
+              <a href="cadastro.html" class="btn btn-outline-primary">Cadastrar</a>
+            </li>
+            <li class="nav-item">
+              <a href="login.html" class="btn btn-primary">Login</a>
+            </li>
+          </ul>
         </div>
-        
-          <div class="nav-center-right">
-            <a href="#contact" class="btn btn-contato">Nosso Contato</a>
-          </div>
-          
-        <div class="nav-right">
-          <a href="cadastro.html" class="btn btn-outline">Cadastrar</a>
-          <a href="login.html" class="btn btn-primary">Login</a>
-        </div>
-      
-
-      
-
       </div>
     </nav>
   </header>
 
   <main>
     <!-- Hero Section com chamada para ação -->
-    <section class="hero" id="hero">
-      <div class="hero-content" >
-        <img class="FotoLogo1" src="img/Aquaflux1.png" alt="Logo AquaFlux">
-        <p>Sistema inteligente de gerenciamento e monitoramento de recursos hídricos para um futuro mais sustentável</p>
-        <div class="cta-buttons">
-          <!-- Botões para começar ou saber mais -->
-          <a href="cadastro.html" class="btn-cta primary">Começar Agora</a>
-          <a href="#about" class="btn-cta secondary">Saiba Mais</a>
+    <section class="hero py-5 bg-light" id="hero">
+      <div class="container text-center">
+        <img class="mb-3" src="img/Aquaflux1.png" alt="Logo AquaFlux" style="max-width: 200px; width: 100%;" />
+        <p class="lead">Sistema inteligente de gerenciamento e monitoramento de recursos hídricos para um futuro mais
+          sustentável</p>
+        <div class="d-flex justify-content-center gap-3 mt-3">
+          <a href="cadastro.html" class="btn btn-primary btn-lg">Começar Agora</a>
+          <a href="#about" class="btn btn-outline-primary btn-lg">Saiba Mais</a>
         </div>
       </div>
     </section>
 
     <!-- Features Section mostrando os recursos do sistema -->
-    <section class="features">
+    <section class="features py-5">
       <div class="container">
-        <div class="section-title">
+        <div class="text-center mb-5">
           <h2>Recursos Principais</h2>
           <p>Descubra como o AquaFlux pode revolucionar o gerenciamento de água na sua propriedade</p>
         </div>
-        <div class="features-grid">
+        <div class="row g-4">
           <!-- Cartões com ícones e descrição dos recursos -->
-          <div class="feature-card">
-            <div class="feature-icon"><img src="img/af_icon1.png" alt="icone da faeture" id="icon"></div>
-            <h3>Monitoramento em Tempo Real</h3>
-            <p>Acompanhe o consumo de água em tempo real com dashboards interativos e alertas inteligentes.</p>
+          <div class="col-md-6 col-lg-4">
+            <div class="card h-100 text-center p-3">
+              <img src="img/af_icon1.png" alt="icone da feature" class="mx-auto mb-3" style="height: 60px;" />
+              <div class="card-body">
+                <h5 class="card-title">Monitoramento em Tempo Real</h5>
+                <p class="card-text">Acompanhe o consumo de água em tempo real com dashboards interativos e alertas
+                  inteligentes.</p>
+              </div>
+            </div>
           </div>
-          <div class="feature-card">
-            <div class="feature-icon"><img src="img/af_icon2.png" alt="icone da faeture" id="icon"></div>
-            <h3>Controle de Qualidade</h3>
-            <p>Monitore a qualidade da água com sensores avançados e receba relatórios detalhados.</p>
+
+          <div class="col-md-6 col-lg-4">
+            <div class="card h-100 text-center p-3">
+              <img src="img/af_icon2.png" alt="icone da feature" class="mx-auto mb-3" style="height: 60px;" />
+              <div class="card-body">
+                <h5 class="card-title">Controle de Qualidade</h5>
+                <p class="card-text">Monitore a qualidade da água com sensores avançados e receba relatórios detalhados.
+                </p>
+              </div>
+            </div>
           </div>
-          <div class="feature-card">
-            <div class="feature-icon"><img src="img/af_icon3.png" alt="icone da faeture" id="icon"></div>
-            <h3>Acesso Mobile</h3>
-            <p>Gerencie seu sistema de qualquer lugar através do nosso aplicativo mobile intuitivo.</p>
+
+          <div class="col-md-6 col-lg-4">
+            <div class="card h-100 text-center p-3">
+              <img src="img/af_icon3.png" alt="icone da feature" class="mx-auto mb-3" style="height: 60px;" />
+              <div class="card-body">
+                <h5 class="card-title">Acesso Mobile</h5>
+                <p class="card-text">Gerencie seu sistema de qualquer lugar através do nosso aplicativo mobile intuitivo.
+                </p>
+              </div>
+            </div>
           </div>
-          <div class="feature-card">
-            <div class="feature-icon"><img src="img/af_icon4.png" alt="icone da faeture" id="icon"></div>
-            <h3>Economia de Energia</h3>
-            <p>Otimize o uso de bombas e sistemas de irrigação para reduzir custos operacionais.</p>
+
+          <div class="col-md-6 col-lg-4">
+            <div class="card h-100 text-center p-3">
+              <img src="img/af_icon4.png" alt="icone da feature" class="mx-auto mb-3" style="height: 60px;" />
+              <div class="card-body">
+                <h5 class="card-title">Economia de Energia</h5>
+                <p class="card-text">Otimize o uso de bombas e sistemas de irrigação para reduzir custos operacionais.
+                </p>
+              </div>
+            </div>
           </div>
-          <div class="feature-card">
-            <div class="feature-icon"><img src="img/af_icon5.png" alt="icone da faeture" id="icon"></div>
-            <h3>Alertas Inteligentes</h3>
-            <p>Receba notificações automáticas sobre vazamentos, manutenção e anomalias no sistema.</p>
+
+          <div class="col-md-6 col-lg-4">
+            <div class="card h-100 text-center p-3">
+              <img src="img/af_icon5.png" alt="icone da feature" class="mx-auto mb-3" style="height: 60px;" />
+              <div class="card-body">
+                <h5 class="card-title">Alertas Inteligentes</h5>
+                <p class="card-text">Receba notificações automáticas sobre vazamentos, manutenção e anomalias no sistema.
+                </p>
+              </div>
+            </div>
           </div>
-          <div class="feature-card">
-            <div class="feature-icon"><img src="img/af_icon6.png" alt="icone da faeture" id="icon"></div>
-            <h3>Relatórios Avançados</h3>
-            <p>Gere relatórios personalizados com análises preditivas e insights acionáveis.</p>
+
+          <div class="col-md-6 col-lg-4">
+            <div class="card h-100 text-center p-3">
+              <img src="img/af_icon6.png" alt="icone da feature" class="mx-auto mb-3" style="height: 60px;" />
+              <div class="card-body">
+                <h5 class="card-title">Relatórios Avançados</h5>
+                <p class="card-text">Gere relatórios personalizados com análises preditivas e insights acionáveis.</p>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- About Section com informações sobre o AquaFlux -->
-    <section class="about" id="about">
+    <section class="about py-5 bg-light" id="about">
       <div class="container">
-        <div class="about-content">
-          <div class="about-text">
+        <div class="row align-items-center">
+          <div class="col-md-6 about-text">
             <h2>Sobre o AquaFlux</h2>
-            <p>O AquaFlux é uma solução completa de IoT (Internet das Coisas) desenvolvida para transformar a gestão de recursos hídricos. Nossa plataforma integra sensores inteligentes, análise de dados e automação para proporcionar um controle total sobre o uso da água.</p>
-            <p>Com tecnologia de ponta e interface intuitiva, ajudamos empresas, produtores rurais e condomínios a reduzirem desperdícios, cortarem custos e contribuírem para um planeta mais sustentável.</p>
-            <div class="about-stats">
-              <!-- Estatísticas sobre o impacto do AquaFlux -->
-              <div class="stat-item">
-                <div class="stat-number">50%</div>
-                <div class="stat-label">Redução no Consumo</div>
+            <p>O AquaFlux é uma solução completa de IoT (Internet das Coisas) desenvolvida para transformar a gestão
+              de recursos hídricos. Nossa plataforma integra sensores inteligentes, análise de dados e automação para
+              proporcionar um controle total sobre o uso da água.</p>
+            <p>Com tecnologia de ponta e interface intuitiva, ajudamos empresas, produtores rurais e condomínios a
+              reduzirem desperdícios, cortarem custos e contribuírem para um planeta mais sustentável.</p>
+            <div class="d-flex flex-wrap gap-4 mt-4">
+              <div class="text-center flex-fill">
+                <div class="h1 text-primary fw-bold">50%</div>
+                <div>Redução no Consumo</div>
               </div>
-              <div class="stat-item">
-                <div class="stat-number">24/7</div>
-                <div class="stat-label">Monitoramento</div>
+              <div class="text-center flex-fill">
+                <div class="h1 text-primary fw-bold">24/7</div>
+                <div>Monitoramento</div>
               </div>
-              <div class="stat-item">
-                <div class="stat-number">99%</div>
-                <div class="stat-label">Precisão dos Dados</div>
+              <div class="text-center flex-fill">
+                <div class="h1 text-primary fw-bold">99%</div>
+                <div>Precisão dos Dados</div>
               </div>
-              <div class="stat-item">
-                <div class="stat-number">100+</div>
-                <div class="stat-label">Clientes Satisfeitos</div>
+              <div class="text-center flex-fill">
+                <div class="h1 text-primary fw-bold">100+</div>
+                <div>Clientes Satisfeitos</div>
               </div>
             </div>
           </div>
-<div class="about-visual"> </div>   
-
- 
+          <div class="col-md-6 about-visual">
+            <!-- Aqui pode ficar uma imagem ou ilustração -->
+          </div>
+        </div>
+      </div>
     </section>
 
-
-    
- <!-- Bloco de texto -->
- 
     <!-- Seção Economia Sustentável -->
-    <section class="economia-container" id="economia">
-      
-    <div class="economia-text" id="economia-text">
-
-      <h2>Economia Sustentavel</h2>
-      <p>O AquaFlux vai além de um simples sistema de monitoramento ele transforma a forma como usamos a água, integrando sensores inteligentes e automação, conseguimos otimizar a irrigação e ajustar o consumo em tempo real. Isso significa uma redução média de até 50% no uso de água, sem comprometer a produtividade.</p>
-      <p>Além da economia hídrica, o AquaFlux também gera impacto financeiro direto. Com menos desperdício, diminui o gasto com energia elétrica e reduz custos de manutenção. Para empresas, produtores rurais e condomínios, é uma solução que se paga em pouco tempo e continua entregando resultados a longo prazo.</p>
-      
-    </div>
-
-      </div>
-      <div class="economia-content">
-        <!-- Bloco de imagens sobrepostas -->
-        <div class="economia-image">
-          <img src="img/imag2.jpg" alt="Irrigação Sustentável" class="img-base">
-          <img src="img/imag1.jpg" alt="Economia de Água" class="img-overlay">
-
-        </div>
-
-        <div class="economia-visual"> </div>   
-
-        </section>
-
-<!-- Seção Nossas Tecnologias -->
-<section class="tecnologias-container" id="tecnologias-container">
- 
-      <div class="tecnologias-text">
-        <h2>Nossas Tecnologias</h2>
-        <p>No projeto AquaFlux, desenvolvemos soluções unindo criatividade e inovação. Somos alunos da ETEC JA, e aplicamos na prática nossos conhecimentos com Arduinos e diversos sensores inteligentes.</p>
-        <p>Esses dispositivos permitem monitorar e controlar o uso da água de forma precisa, ajustando automaticamente a irrigação conforme a necessidade real das plantas. A integração entre hardware e programação garante eficiência, sustentabilidade e redução de desperdícios.</p>
-        <p>Com essa base tecnológica, mostramos como é possível transformar ideias acadêmicas em projetos de impacto, trazendo um futuro mais sustentável para a agricultura e para o uso consciente da água.</p>
-      </div> 
+    <section class="economia-container py-5" id="economia">
       <div class="container">
-    <div class="tecnologias-content">
-      <div class="tecnologias-image">
-        <!-- Retângulo em pé para imagem -->
-        <img src="img/imag3.jpg" alt="Nossas Tecnologias AquaFlux">
+        <div class="row align-items-center">
+          <div class="col-md-6 economia-text">
+            <h2>Economia Sustentável</h2>
+            <p>O AquaFlux vai além de um simples sistema de monitoramento ele transforma a forma como usamos a água,
+              integrando sensores inteligentes e automação, conseguimos otimizar a irrigação e ajustar o consumo em
+              tempo real. Isso significa uma redução média de até 50% no uso de água, sem comprometer a produtividade.
+            </p>
+            <p>Além da economia hídrica, o AquaFlux também gera impacto financeiro direto. Com menos desperdício,
+              diminui o gasto com energia elétrica e reduz custos de manutenção. Para empresas, produtores rurais e
+              condomínios, é uma solução que se paga em pouco tempo e continua entregando resultados a longo prazo.</p>
+          </div>
+          <div class="col-md-6 economia-image position-relative">
+            <img src="img/imag2.jpg" alt="Irrigação Sustentável" class="img-fluid rounded" />
+            <img src="img/imag1.jpg" alt="Economia de Água" class="img-fluid rounded position-absolute top-50 start-50 translate-middle"
+              style="max-width: 60%; box-shadow: 0 5px 15px rgba(0,0,0,0.3);" />
+          </div>
+        </div>
       </div>
-    </div>
-  </div>
-</section>
+    </section>
 
+    <!-- Seção Nossas Tecnologias -->
+    <section class="tecnologias-container py-5 bg-light" id="tecnologias-container">
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-md-6 tecnologias-text">
+            <h2>Nossas Tecnologias</h2>
+            <p>No projeto AquaFlux, desenvolvemos soluções unindo criatividade e inovação. Somos alunos da ETEC JA,
+              e aplicamos na prática nossos conhecimentos com Arduinos e diversos sensores inteligentes.</p>
+            <p>Esses dispositivos permitem monitorar e controlar o uso da água de forma precisa, ajustando automaticamente
+              a irrigação conforme a necessidade real das plantas. A integração entre hardware e programação garante
+              eficiência, sustentabilidade e redução de desperdícios.</p>
+            <p>Com essa base tecnológica, mostramos como é possível transformar ideias acadêmicas em projetos de impacto,
+              trazendo um futuro mais sustentável para a agricultura e para o uso consciente da água.</p>
+          </div>
+          <div class="col-md-6 tecnologias-image">
+            <img src="img/imag3.jpg" alt="Nossas Tecnologias AquaFlux" class="img-fluid rounded" />
+          </div>
+        </div>
+      </div>
+    </section>
 
     <!-- Contact Section com formas de contato -->
-    <section class="contact" id="contact">
+    <section class="contact py-5" id="contact">
       <div class="container">
-        <div class="section-title">
+        <div class="text-center mb-5">
           <h2>Entre em Contato</h2>
           <p>Estamos aqui para ajudar você a implementar a melhor solução de gerenciamento de água</p>
         </div>
-        <div class="contact-grid">
-          <!-- Cartões de contato com informações de e-mail, Instagram, WhatsApp e Endereço -->
-          <div class="contact-card">
-            <div class="contact-icon">📧</div>
-            <h3>E-mail</h3>
-            <p><a href="mailto:contato@aquafluxtcc.com">@aquaflux.com</a></p>
+        <div class="row g-4 text-center">
+          <div class="col-6 col-md-3 contact-card p-3 border rounded">
+            <div class="contact-icon fs-1">📧</div>
+            <h5>E-mail</h5>
+            <p><a href="mailto:contato@aquafluxtcc.com">contato@aquaflux.com</a></p>
           </div>
-          <div class="contact-card">
-            <div class="contact-icon">@</div>
-            <h3>Instagram</h3>
-            <p><a href=""> @aquafluxtcc</a></p>
+          <div class="col-6 col-md-3 contact-card p-3 border rounded">
+            <div class="contact-icon fs-1">@</div>
+            <h5>Instagram</h5>
+            <p><a href="#">@aquafluxtcc</a></p>
           </div>
-          <div class="contact-card">
-            <div class="contact-icon">💬</div>
-            <h3>WhatsApp</h3>
+          <div class="col-6 col-md-3 contact-card p-3 border rounded">
+            <div class="contact-icon fs-1">💬</div>
+            <h5>WhatsApp</h5>
             <p><a href="https://wa.me/5511999999999" target="_blank">(11) 99999-9999</a></p>
           </div>
-          <div class="contact-card">
-            <div class="contact-icon">📍</div>
-            <h3>Endereço</h3>
+          <div class="col-6 col-md-3 contact-card p-3 border rounded">
+            <div class="contact-icon fs-1">📍</div>
+            <h5>Endereço</h5>
             <p>Est Baronesa, 1695 Jardim Ângela</p>
             <p>São Paulo - SP</p>
             <p>CEP: 04941-175</p>
@@ -220,12 +262,16 @@
   </main>
 
   <!-- Rodapé com informações de copyright -->
-  <footer>
-    <div class="container">
-      <p>&copy; 2025 AquaFlux. Todos os direitos reservados. | Desenvolvido com 💧 para um futuro sustentável</p>
+  <footer class="bg-dark text-white py-3 mt-5">
+    <div class="container text-center">
+      <p class="mb-0">&copy; 2025 AquaFlux. Todos os direitos reservados. | Desenvolvido com 💧 para um futuro sustentável</p>
     </div>
   </footer>
 
+  <!-- Bootstrap JS Bundle CDN (com Popper) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Script personalizado -->
   <script>
     // Função de rolagem suave para links internos
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
@@ -235,7 +281,7 @@
         if (target) {
           target.scrollIntoView({
             behavior: 'smooth',
-            block: 'start'
+            block: 'start',
           });
         }
       });
@@ -244,11 +290,11 @@
     // Animação de entrada dos elementos ao aparecer na tela
     const observerOptions = {
       threshold: 0.1,
-      rootMargin: '0px 0px -50px 0px'
+      rootMargin: '0px 0px -50px 0px',
     };
 
     const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
+      entries.forEach((entry) => {
         if (entry.isIntersecting) {
           entry.target.style.opacity = '1';
           entry.target.style.transform = 'translateY(0)';
@@ -257,7 +303,7 @@
     }, observerOptions);
 
     // Observar elementos para animação
-    document.querySelectorAll('.feature-card, .contact-card, .about-text').forEach(el => {
+    document.querySelectorAll('.feature-card, .contact-card, .about-text').forEach((el) => {
       el.style.opacity = '0';
       el.style.transform = 'translateY(20px)';
       el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
@@ -273,4 +319,6 @@
     });
   </script>
 </body>
+
 </html>
+
