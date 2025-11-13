@@ -129,67 +129,61 @@
             </div>
         </section>
 
-        <!-- Seção de Gráficos */
-        <section class="charts-section">
-            <div class="charts-grid">
-                <!-- Gráfico de Ativações -->
-                <div class="chart-container">
-                    <h3>📊 Ativações por Período</h3>
-                    <div class="chart-controls">
-                        <button class="chart-period-btn active" data-period="7d">7 Dias</button>
-                        <button class="chart-period-btn" data-period="30d">30 Dias</button>
-                        <button class="chart-period-btn" data-period="90d">90 Dias</button>
-                    </div>
-                    <div class="simple-chart" id="activationsChart">
-                        <!-- Gráfico de barras será gerado aqui -->
-                    </div>
-                </div>
+       <!-- Gráfico de Ativações -->
+<div class="chart-container">
+    <h3>📊 Ativações por Período</h3>
+    <div class="chart-controls">
+        <button class="chart-period-btn active" data-period="7d">7 Dias</button>
+        <button class="chart-period-btn" data-period="30d">30 Dias</button>
+        <button class="chart-period-btn" data-period="90d">90 Dias</button>
+    </div>
+    <div class="simple-chart" style="position: relative; height: 300px;">
+        <canvas id="activationsChart"></canvas>
+    </div>
+</div>
 
-                <!-- Gráfico de Tempo de Uso -->
-                <div class="chart-container">
-                    <h3>⏱️ Tempo de Irrigação Diário</h3>
-                    <div class="time-chart" id="timeChart">
-                        <!-- Gráfico de linha será gerado aqui -->
-                    </div>
-                    <div class="chart-legend">
-                        <div class="legend-item">
-                            <span class="legend-color auto"></span>
-                            Irrigação Automática
-                        </div>
-                        <div class="legend-item">
-                            <span class="legend-color manual"></span>
-                            Irrigação Manual
-                        </div>
-                    </div>
-                </div>
+<!-- Gráfico de Tempo de Uso -->
+<div class="chart-container">
+    <h3>⏱️ Tempo de Irrigação Diário</h3>
+    <div class="time-chart" style="position: relative; height: 300px;">
+        <canvas id="timeChart"></canvas>
+    </div>
+    <div class="chart-legend">
+        <div class="legend-item">
+            <span class="legend-color auto"></span> Irrigação Automática
+        </div>
+        <div class="legend-item">
+            <span class="legend-color manual"></span> Irrigação Manual
+        </div>
+    </div>
+</div>
 
-                <!-- Gráfico de Distribuição por Horário -->
-                <div class="chart-container">
-                    <h3>🕐 Distribuição por Horário</h3>
-                    <div class="hourly-distribution" id="hourlyChart">
-                        <!-- Gráfico de distribuição por hora -->
-                    </div>
-                </div>
+<!-- Gráfico de Distribuição por Horário -->
+<div class="chart-container">
+    <h3>🕐 Distribuição por Horário</h3>
+    <div class="hourly-distribution" style="position: relative; height: 300px;">
+        <canvas id="hourlyChart"></canvas>
+    </div>
+</div>
 
-                <!-- Gráfico de Eficiência Semanal -->
-                <div class="chart-container">
-                    <h3>📈 Eficiência Semanal</h3>
-                    <div class="efficiency-chart" id="efficiencyChart">
-                        <!-- Gráfico de eficiência -->
-                    </div>
-                    <div class="efficiency-metrics">
-                        <div class="metric">
-                            <span class="metric-label">Taxa de Sucesso:</span>
-                            <span class="metric-value" id="successRate">98%</span>
-                        </div>
-                        <div class="metric">
-                            <span class="metric-label">Uptime:</span>
-                            <span class="metric-value" id="uptime">99.2%</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
+<!-- Gráfico de Eficiência Semanal -->
+<div class="chart-container">
+    <h3>📈 Eficiência Semanal</h3>
+    <div class="efficiency-chart" style="position: relative; height: 300px;">
+        <canvas id="efficiencyChart"></canvas>
+    </div>
+    <div class="efficiency-metrics">
+        <div class="metric">
+            <span class="metric-label">Taxa de Sucesso:</span>
+            <span class="metric-value" id="successRate">98%</span>
+        </div>
+        <div class="metric">
+            <span class="metric-label">Uptime:</span>
+            <span class="metric-value" id="uptime">99.2%</span>
+        </div>
+    </div>
+</div>
+
 
         <!-- Seção de Histórico Detalhado -->
         <section class="history-section">
