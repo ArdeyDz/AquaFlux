@@ -558,5 +558,96 @@ if (backBtn) {
         window.location.href = 'painel.html';
     });
 }
+// ========== SISTEMA DE NOTIFICAÇÕES TOAST ==========
+function showToast(message, type = 'info', title = null, duration = 5000) {
+    // Criar container se não existir
+    let container = document.getElementById('toast-container');
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'toast-container';
+        container.className = 'toast-container';
+        document.body.appendChild(container);
+    }
+    
+    // Definir ícones e títulos padrão
+    const icons = {
+        success: '✓',
+        error: '✕',
+        warning: '⚠',
+        info: 'ℹ'
+    };
+    
+    const defaultTitles = {
+        success: 'Sucesso!',
+        error: 'Erro!',
+        warning: 'Atenção!',
+        info: 'Informação'
+    };
+    
+    // Criar elemento toast
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    
+    toast.innerHTML = `
+        <div class="toast-icon">${icons[type] || icons.info}</div>
+        <div class="toast-content">
+            <div class="toast-title">${title || defaultTitles[type]}</div>
+            <div class="toast-message">${message}</div>
+        </div>
+        <button class="toast-close" aria-label="Fechar">×</button>
+    `;
+    
+    // Adicionar ao container
+    container.appendChild(toast);
+    
+    // Botão de fechar
+    const closeBtn = toast.querySelector('.toast-close');
+    closeBtn.addEventListener('click', () => {
+        removeToast(toast);
+    });
+    
+    // Auto-remover após duração
+    if (duration > 0) {
+        setTimeout(() => {
+            removeToast(toast);
+        }, duration);
+    }
+    
+    // Log para debug
+    console.log(`🔔 Toast ${type}: ${message}`);
+    
+    return toast;
+}
+
+function removeToast(toast) {
+    toast.classList.add('removing');
+    setTimeout(() => {
+        if (toast.parentNode) {
+            toast.parentNode.removeChild(toast);
+        }
+    }, 300);
+}
+
+// Atalhos para tipos específicos
+function showSuccess(message, title = null, duration = 5000) {
+    return showToast(message, 'success', title, duration);
+}
+
+function showError(message, title = null, duration = 5000) {
+    return showToast(message, 'error', title, duration);
+}
+
+function showWarning(message, title = null, duration = 5000) {
+    return showToast(message, 'warning', title, duration);
+}
+
+function showInfo(message, title = null, duration = 5000) {
+    return showToast(message, 'info', title, duration);
+}
+
+// Compatibilidade com showMessage antiga
+function showMessage(message, type = 'info') {
+    return showToast(message, type);
+}
 
 console.log('✅ Script carregado com sucesso!');
