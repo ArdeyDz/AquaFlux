@@ -6,212 +6,204 @@
         body { display: none; }
         </style>
         <meta http-equiv="refresh" content="0;url=/index.html">
-    </noscript>
+       </noscript>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AquaFlux - Dashboard</title>
-    <!-- Link Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="css/home.css">
     <link rel="icon" type="image/x-icon" href="img/logo.ico">
 </head>
 <body>
     <!-- Header Principal -->
-    <header class="main-header d-flex justify-content-between align-items-center p-2 bg-light">
-        <div class="logo-section">
-            <a href="index.html" class="text-decoration-none">
-                <h1 class="main-title mb-0">
-                    <img class="FotoLogo1 img-fluid" src="img/logo2.png" alt="Logo AquaFlux" style="max-height: 50px;">
-                </h1>
-            </a> 
-        </div>  
+    <header class="main-header">
+        <div class="header-content">
+            <div class="logo-section">
+                
+               <a href="index.html"><h1 class="main-title"><img class="FotoLogo1" src="img/logo2.png" alt="Logo AquaFlux"></h1></a> 
+            </div>  
 
-        <div class="user-section user-menu-block d-flex align-items-center">
-            <a href="infoUsuarios.html" id="userEmail" class="userEmail user-link me-3">Roronoa123@gmail.com</a>
-            <div class="user-avatar-wrapper position-relative">
-                <img class="user-avatar rounded-circle" src="img/Roronoa.png" alt="Avatar do Usuário" tabindex="0" style="width:40px; height:40px; cursor:pointer;" />
-                <!-- Bloco de menu flutuante -->
-                <div class="user-dropdown-menu position-absolute bg-white border rounded shadow" style="display:none; right:0; top:45px; z-index:1000;">
-                    <button id="profileBtn" class="dropdown-item">Acessar Perfil</button>
-                    <button id="logoutBtn" class="dropdown-item">Sair</button>
-                </div>
-            </div>
+            <div class="user-section user-menu-block">
+    <a href="infoUsuarios.html" id="userEmail" class="userEmail user-link">Roronoa123@gmail.com</a>
+    <div class="user-avatar-wrapper">
+        <img class="user-avatar" src="img/Roronoa.png" alt="Avatar do Usuário" tabindex="0" />
+        <!-- Bloco de menu flutuante -->
+        <div class="user-dropdown-menu">
+            <button id="profileBtn">Acessar Perfil</button>
+            <button id="logoutBtn">Sair</button>
         </div>
-    </header>
+    </div>
+</div>
 
+<script>// Direciona avatar para perfil
+document.querySelector('.user-avatar').addEventListener('click', function() {
+    window.location.href = 'infoUsuarios.html'; // ajuste para sua rota
+});
+
+// Acessa perfil pelo botão do menu
+document.getElementById('profileBtn').addEventListener('click', function() {
+    window.location.href = 'infoUsuarios.html';
+});
+document.getElementById('logoutBtn').addEventListener('click', function() {
+    // lógica de logout aqui
+    window.location.href = 'index.html  ';
+});
+
+
+</script>
+
+    </header>
     <!-- Barra de notificação -->
-    <div class="notification-bar alert alert-info m-3" id="welcomeMessage">
+    <div class="notification-bar" id="welcomeMessage">
         Bem-Vindo novamente ao sistema AquaFlux! Estamos às suas disposições, confira suas notificações aqui nesta barra.
     </div>
+    <!-- Container principal usando flex -->
+    <main class="main-container new-layout">
+        
+        <div class="dashboard-flex">
 
-    <!-- Container principal Bootstrap -->
-    <main class="container-fluid">
-        <div class="row g-3">
-            <!-- Dados Ambientais -->
-            <div class="col-12 col-md-4 col-lg-3">
-                <div class="card card-dados h-100" tabindex="0">
-                    <div class="card-body d-flex flex-column">
-                        <div class="card-vertical-icon mb-2 text-center">
-                            <img src="img/af_icon7.png" alt="icone de clima" class="img-fluid" />
-                        </div>
-                        <div class="card-vertical-title d-flex justify-content-center gap-1 mb-3">
-                            <span>D</span><span>A</span><span>D</span><span>O</span><span>S</span>
-                        </div>
-                        <div class="card-expanded card-dados-expanded mt-auto">
-                            <h3 class="card-title d-flex align-items-center gap-2">
-                                <img src="img/af_icon7.png" alt="icone de clima" class="img-fluid" style="height:24px;" />
-                                Dados Ambientais
-                            </h3>
-                            <div class="weather-forecast mb-3">
-                                <h4>Previsão para Hoje</h4>
-                                <div class="forecast-item d-flex align-items-center">
-                                    <img src="img/icon-sol.png" alt="icone de clima" class="forecast-icon img-fluid" style="height:40px;" id="weatherIcon"/>
-                                    <div class="forecast-info mx-2">
-                                        <span class="forecast-desc" id="weatherDescription">Ensolarado</span><br/>
-                                        <span class="forecast-rain" id="rainChance">Chuva: 10%</span>
-                                    </div>
-                                    <div class="forecast-temp ms-auto text-end">
-                                        <span id="maxTemp" class="d-block">28°</span>
-                                        <span id="minTemp" class="d-block">18°</span>
-                                    </div>
-                                </div>
+
+            <!-- Dados Ambientais Minimizados/Expandido -->
+            <div class="card-vertical card-minimized card-dados" tabindex="0">
+                <div class="card-vertical-icon">
+                    <img src="img/af_icon7.png" alt="icone de clima" />
+                </div>
+                <div class="card-vertical-title">D</div>
+                <div class="card-vertical-title">A</div>
+                <div class="card-vertical-title">D</div>
+                <div class="card-vertical-title">O</div>
+                <div class="card-vertical-title">S</div>
+                <!-- Bloco expandido ao hover/focus -->
+
+                
+                <div class="card-expanded card-dados-expanded">
+                    <h3 class="card-title"><img src="img/af_icon7.png" alt="icone de clima" />Dados Ambientais</h3>
+
+                      <div class="weather-forecast">
+                        <h4>Previsão para Hoje</h4>
+                        <div class="forecast-item">
+                            <img src="img/icon-sol.png" alt="icone de clima" class="forecast-icon" id="weatherIcon"/>
+                            <div class="forecast-info">
+                                <span class="forecast-desc" id="weatherDescription">Ensolarado</span>
+                                <span class="forecast-rain" id="rainChance">Chuva: 10%</span>
                             </div>
-
-                            <div class="environmental-data d-grid gap-2">
-                                <div class="env-item d-flex align-items-center">
-                                    <img src="img/icon-temp.png" class="env-icon img-fluid me-2" style="height:24px;"/>
-                                    <div class="env-info">
-                                        <span class="env-label">Temperatura:</span>
-                                        <span class="env-value" id="temperature">--°C</span>
-                                    </div>
-                                </div>
-                                <div class="env-item d-flex align-items-center">
-                                    <img src="img/icon-vento.png" class="env-icon img-fluid me-2" style="height:24px;"/>
-                                    <div class="env-info">
-                                        <span class="env-label">Vento:</span>
-                                        <span class="env-value" id="windSpeed">-- km/h</span>
-                                    </div>
-                                </div>
-                                <div class="env-item d-flex align-items-center">
-                                    <img src="img/icon-gota.png" class="env-icon img-fluid me-2" style="height:24px;"/>
-                                    <div class="env-info">
-                                        <span class="env-label">Umidade:</span>
-                                        <span class="env-value" id="humidity">--%</span>
-                                    </div>
-                                </div>
-                                <div class="env-item d-flex align-items-center">
-                                    <img src="img/icon-press.png" class="env-icon img-fluid me-2" style="height:24px;"/>
-                                    <div class="env-info">
-                                        <span class="env-label">Pressão:</span>
-                                        <span class="env-value" id="pressure">-- hPa</span>
-                                    </div>
-                                </div>
+                            <div class="forecast-temp">
+                                <span id="maxTemp">28°</span>
+                                <span id="minTemp">18°</span>
                             </div>
+                        </div>
+                    </div>
 
-                            <div class="location-info mt-3">
-                                <span id="locationName">Obtendo localização...</span>
+                    <div class="environmental-data">
+                        <div class="env-item">
+                            <img src="img/icon-temp.png"class="env-icon"/>
+                            <div class="env-info">
+                                <span class="env-label">Temperatura:</span>
+                                <span class="env-value" id="temperature">--°C</span>
+                            </div>
+                        </div>
+                        <div class="env-item">
+                            <img src="img/icon-vento.png"class="env-icon"/>
+                            <div class="env-info">
+                                <span class="env-label">Vento:</span>
+                                <span class="env-value" id="windSpeed">-- km/h</span>
+                            </div>
+                        </div>
+                        <div class="env-item">
+                            <img src="img/icon-gota.png"class="env-icon"/>
+                            <div class="env-info">
+                                <span class="env-label">Umidade:</span>
+                                <span class="env-value" id="humidity">--%</span>
+                            </div>
+                        </div>
+                        <div class="env-item">
+                            <img src="img/icon-press.png"class="env-icon"/>
+                            <div class="env-info">
+                                <span class="env-label">Pressão:</span>
+                                <span class="env-value" id="pressure">-- hPa</span>
+                            </div>
+                        </div>
+                    </div>
+                  
+                    <div class="location-info">
+                        <span id="locationName">Obtendo localização...</span>
+                    </div>
+                </div>
+            </div>
+            
+
+            <!-- Status do Sistema Minimizados/Expandido -->
+            <div class="card-vertical card-minimized card-sistema" tabindex="0">
+                <div class="card-vertical-icon">
+                    <img src="img/af_icon8.png" alt="icone de sistema" />
+                </div>
+                <div class="card-vertical-title">S</div>
+                <div class="card-vertical-title">I</div>
+                <div class="card-vertical-title">S</div>
+                <div class="card-vertical-title">T</div>
+                <div class="card-vertical-title">E</div>
+                <div class="card-vertical-title">M</div>
+                <div class="card-vertical-title">A</div>
+                <div class="card-expanded card-sistema-expanded">
+                    <h3 class="card-title"><img src="img/af_icon8.png" alt="icone de sistema" />Status do Sistema</h3>
+                    <div class="system-status">
+                        <div class="esp-status" id="espStatus">
+                            <div class="status-dot offline" id="statusDot"></div>
+                            <span id="espStatusText">ESP8266 Offline</span>
+                        </div>
+                        <div class="last-seen" id="lastSeen">Aguardando conexão...</div>
+                        <div class="main-control">
+                            <label class="power-switch">
+                                <input type="checkbox" id="relaySwitch">
+                                <span class="switch-slider">
+                                    <span class="switch-button"></span>
+                                </span>
+                            </label>
+                            <div class="control-status">
+                                <span id="relayStatus" class="status-text off">DESLIGADO</span>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Status do Sistema -->
-            <div class="col-12 col-md-4 col-lg-3">
-                <div class="card card-sistema h-100" tabindex="0">
-                    <div class="card-body d-flex flex-column">
-                        <div class="card-vertical-icon mb-2 text-center">
-                            <img src="img/af_icon8.png" alt="icone de sistema" class="img-fluid" />
-                        </div>
-                        <div class="card-vertical-title d-flex justify-content-center gap-1 mb-3 flex-wrap">
-                            <span>S</span><span>I</span><span>S</span><span>T</span><span>E</span><span>M</span><span>A</span>
-                        </div>
-                        <div class="card-expanded card-sistema-expanded mt-auto">
-                            <h3 class="card-title d-flex align-items-center gap-2">
-                                <img src="img/af_icon8.png" alt="icone de sistema" class="img-fluid" style="height:24px;" />Status do Sistema
-                            </h3>
-                            <div class="system-status">
-                                <div class="esp-status d-flex align-items-center" id="espStatus">
-                                    <div class="status-dot offline me-2" id="statusDot"></div>
-                                    <span id="espStatusText">ESP8266 Offline</span>
-                                </div>
-                                <div class="last-seen" id="lastSeen">Aguardando conexão...</div>
-                                <div class="main-control d-flex align-items-center mt-3">
-                                    <label class="power-switch me-3">
-                                        <input type="checkbox" id="relaySwitch">
-                                        <span class="switch-slider">
-                                            <span class="switch-button"></span>
-                                        </span>
-                                    </label>
-                                    <div class="control-status">
-                                        <span id="relayStatus" class="status-text off">DESLIGADO</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+            <!-- Menu Minimizados/Expandido -->
+            <div class="card-vertical card-minimized card-menu" tabindex="0">
+                <div class="card-vertical-icon">
+                    <img src="img/af_icon9.png" alt="icone de menu" />
                 </div>
-            </div>
-
-            <!-- Menu -->
-            <div class="col-12 col-md-4 col-lg-3">
-                <div class="card card-menu h-100" tabindex="0">
-                    <div class="card-body d-flex flex-column">
-                        <div class="card-vertical-icon mb-2 text-center">
-                            <img src="img/af_icon9.png" alt="icone de menu" class="img-fluid" />
-                        </div>
-                        <div class="card-vertical-title d-flex justify-content-center gap-1 mb-3">
-                            <span>M</span><span>e</span><span>n</span><span>u</span>
-                        </div>
-                        <div class="card-expanded card-menu-expanded mt-auto">
-                            <h3 class="card-title d-flex align-items-center gap-2">
-                                <img src="img/af_icon9.png" alt="icone de menu" class="img-fluid" style="height:24px;" />Menu Principal
-                            </h3>
-                            <div class="menu-buttons d-grid gap-2 mt-3">
-                                <button class="btn btn-outline-primary d-flex align-items-center" id="pumpConfigBtn">
-                                    <img src="img/icon-engrenagem.png" class="btn-icon me-2 img-fluid" style="height:24px;" />
-                                    <div class="btn-content text-start">
-                                        <span class="btn-title d-block">Configuração de Bombas</span>
-                                        <small class="btn-subtitle text-muted">Configure dispositivos e agendamentos</small>
-                                    </div>
-                                </button>
-                                <button class="btn btn-outline-primary d-flex align-items-center" id="chartsBtn">
-                                    <img src="img/icon-dados.png" class="btn-icon me-2 img-fluid" style="height:24px;" />
-                                    <div class="btn-content text-start">
-                                        <span class="btn-title d-block">Dados e Relatórios</span>
-                                        <small class="btn-subtitle text-muted">Visualize estatísticas e histórico</small>
-                                    </div>
-                                </button>
-                                <button class="btn btn-outline-primary d-flex align-items-center" id="terraBtn">
-                                    <img src="img/icon-terraia.png" class="btn-icon me-2 img-fluid" style="height:24px;" />
-                                    <div class="btn-content text-start">
-                                        <span class="btn-title d-block">Terra - Assistente IA</span>
-                                        <small class="btn-subtitle text-muted">Tire dúvidas sobre irrigação e agricultura</small>
-                                    </div>
-                                </button>
+                <div class="card-vertical-title">M</div>
+                <div class="card-vertical-title">e</div>
+                <div class="card-vertical-title">n</div>
+                <div class="card-vertical-title">u</div>
+                <div class="card-expanded card-menu-expanded">
+                    <h3 class="card-title"><img src="img/af_icon9.png" alt="icone de menu" />Menu Principal</h3>
+                    <div class="menu-buttons">
+                        <button class="menu-btn" id="pumpConfigBtn">
+                            <img src="img/icon-engrenagem.png"class="btn-icon"/>
+                            <div class="btn-content">
+                                <span class="btn-title">Configuração de Bombas</span>
+                                <span class="btn-subtitle">Configure dispositivos e agendamentos</span>
                             </div>
-                        </div>
+                        </button>
+                        <button class="menu-btn" id="chartsBtn">
+                            <img src="img/icon-dados.png"class="btn-icon"/>
+                            <div class="btn-content">
+                                <span class="btn-title">Dados e Relatórios</span>
+                                <span class="btn-subtitle">Visualize estatísticas e histórico</span>
+                            </div>
+                        </button>
+                        <button class="menu-btn" id="terraBtn">
+                              <img src="img/icon-terraia.png"class="btn-icon"/>
+                            <div class="btn-content">
+                                <span class="btn-title">Terra - Assistente IA</span>
+                                <span class="btn-subtitle">Tire dúvidas sobre irrigação e agricultura</span>
+                            </div>
+                        </button>
                     </div>
                 </div>
             </div>
         </div>
     </main>
-
     <script type="module" src="javascript/home.js"></script>
-    <script>
-    // Dropdown menu toggle for user avatar
-    const avatar = document.querySelector('.user-avatar');
-    const dropdown = document.querySelector('.user-dropdown-menu');
-    avatar.addEventListener('click', () => {
-        dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
-    });
-    document.getElementById('profileBtn').addEventListener('click', () => {
-        window.location.href = 'infoUsuarios.html';
-    });
-    document.getElementById('logoutBtn').addEventListener('click', () => {
-        // lógica de logout aqui
-        window.location.href = 'index.html';
-    });
-    </script>
 </body>
 </html>
