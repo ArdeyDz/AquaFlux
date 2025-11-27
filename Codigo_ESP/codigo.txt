@@ -2,6 +2,8 @@
 #include <FirebaseESP8266.h>
 #include <WiFiManager.h>
 #include <ArduinoJson.h>
+#include <NTPClient.h>
+#include <WiFiUdp.h>
 
 // Configurações do Firebase
 #define FIREBASE_HOST "aqua-flux-default-rtdb.firebaseio.com"
@@ -19,10 +21,18 @@ FirebaseData firebaseData;
 FirebaseConfig config;
 FirebaseAuth auth;
 
+// NTP para obter data/hora
+WiFiUDP ntpUDP;
+NTPClient timeClient(ntpUDP, "pool.ntp.org", -3 * 3600, 60000); // UTC-3 (Brasília)
+
 // Variáveis de controle
 bool relayState = false;
 bool lastRelayState = false;
 bool firebaseReady = false;
+
+// Variáveis para histórico
+unsigned long relayOnTime = 0;
+String currentUserId = "";
 
 // Timers
 unsigned long lastUpdate = 0;
@@ -55,6 +65,10 @@ void setup() {
   // Conectar ao Wi-Fi
   connectToWiFi();
 
+  // Iniciar NTP
+  timeClient.begin();
+  timeClient.update();
+
   // Configurar Firebase
   setupFirebase();
 
@@ -76,6 +90,9 @@ void loop() {
 
   unsigned long now = millis();
 
+  // Atualizar NTP
+  timeClient.update();
+
   // Verificar comandos do Firebase
   if (now - lastUpdate >= UPDATE_INTERVAL) {
     checkCommands();
@@ -92,7 +109,6 @@ void loop() {
   controlRelay();
   
   // ⚡ OTIMIZAÇÃO CRÍTICA: Substituir delay(100) por yield()
-  // delay(100); // ❌ REMOVIDO - Bloqueava o processamento
   yield(); // ✅ Permite Wi-Fi funcionar sem bloquear
 }
 
@@ -168,12 +184,28 @@ void checkCommands() {
       Serial.println("⚡ Comando recebido: " + String(relayState ? "LIGAR" : "DESLIGAR"));
     }
   }
+  
+  // ✅ CORRIGIDO: Buscar userId do campo controlledBy
+  String controlledByPath = "arduinos/" + ARDUINO_ID + "/controlledBy";
+  if (Firebase.getString(firebaseData, controlledByPath)) {
+    String tempUserId = firebaseData.stringData();
+    if (tempUserId != "" && tempUserId != "null") {
+      currentUserId = tempUserId;
+      Serial.println("✓ UserId detectado: " + currentUserId);
+    }
+  }
 }
 
 void controlRelay() {
   if (relayState != lastRelayState) {
     digitalWrite(RELAY_PIN, relayState ? HIGH : LOW);
     Serial.println("⚡ Relé: " + String(relayState ? "LIGADO" : "DESLIGADO"));
+
+    // Se o relé LIGOU, salvar histórico
+    if (relayState == true) {
+      relayOnTime = millis(); // Marca o tempo que ligou
+      saveHistory(); // Salva o histórico
+    }
 
     // Atualizar status no Firebase
     updateStatus();
@@ -213,4 +245,69 @@ void sendHeartbeat() {
   if (Firebase.updateNode(firebaseData, path, json)) {
     Serial.println("⚡ Heartbeat (RSSI: " + String(WiFi.RSSI()) + " dBm)");
   }
+}
+
+// ========== FUNÇÃO CORRIGIDA: SALVAR HISTÓRICO NA RAIZ ==========
+void saveHistory() {
+  if (!firebaseReady) {
+    Serial.println("❌ Firebase não está pronto");
+    return;
+  }
+
+  // Obter data e hora atual
+  String currentDate = getFormattedDate();
+  String currentTime = getFormattedTime();
+  
+  // Buscar l/m do dispositivo vinculado ao usuário (se existir)
+  float waterFlow = 10.0; // Valor padrão
+  
+  if (currentUserId != "" && currentUserId != "null") {
+    String lmPath = "users/" + currentUserId + "/devices/-ObmInC4-1Bf3ZzhhrqS/waterFlow";
+    if (Firebase.getFloat(firebaseData, lmPath)) {
+      waterFlow = firebaseData.floatData();
+      Serial.println("✓ L/M obtido: " + String(waterFlow));
+    }
+  } else {
+    Serial.println("⚠ UserId vazio, usando L/M padrão");
+  }
+  
+  // ✅ CORRIGIDO: Salvar histórico na RAIZ com ID do ESP
+  String historyPath = "history/" + ARDUINO_ID;
+  
+  FirebaseJson historyJson;
+  historyJson.set("data", currentDate);
+  historyJson.set("tempoLigado", currentTime);
+  historyJson.set("lm", waterFlow);
+  historyJson.set("espId", ARDUINO_ID); // ✅ Adiciona ID do ESP
+  historyJson.set("userId", currentUserId == "" ? "N/A" : currentUserId); // ✅ Salva userId se existir
+  
+  // Push cria um novo ID único automaticamente
+  if (Firebase.pushJSON(firebaseData, historyPath, historyJson)) {
+    Serial.println("✅ Histórico salvo na raiz!");
+    Serial.println("ESP ID: " + ARDUINO_ID);
+    Serial.println("Data: " + currentDate);
+    Serial.println("Tempo: " + currentTime);
+    Serial.println("L/M: " + String(waterFlow));
+    Serial.println("UserId: " + (currentUserId == "" ? "N/A" : currentUserId));
+  } else {
+    Serial.println("❌ Erro ao salvar histórico: " + firebaseData.errorReason());
+  }
+}
+
+// Função auxiliar para obter data formatada
+String getFormattedDate() {
+  time_t epochTime = timeClient.getEpochTime();
+  struct tm *ptm = gmtime((time_t *)&epochTime);
+  
+  int day = ptm->tm_mday;
+  int month = ptm->tm_mon + 1;
+  int year = ptm->tm_year + 1900;
+  
+  String dateStr = String(day) + "/" + String(month) + "/" + String(year);
+  return dateStr;
+}
+
+// Função auxiliar para obter hora formatada
+String getFormattedTime() {
+  return timeClient.getFormattedTime();
 }
