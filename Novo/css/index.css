@@ -1,696 +1,545 @@
-/* Reset básico: remove margens/padding padrão e define o box-sizing para incluir bordas e padding dentro da largura */
+/* ==================== RESET ==================== */
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  }
-  
-  /* Define o tamanho da logo usada no menu */
-  .FotoLogo {
-  width: 5rem;
-  }
-  
-  .FotoLogo1 {
-  width: 50%;
-  }
-  
-  /* Estilo base do corpo do site */
-  body {
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  line-height: 1.6;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
   color: #333;
-  }
+  background: #fff;
+  overflow-x: hidden;
+}
 
-  .logo {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-  }
-
-  .search-bar {
-  width: 500px;
-  padding: 10px 15px;
-  border-radius: 25px 0 0 25px; /* borda esquerda arredondada */
-  border: none;
-  outline: none;
-  font-size: 1rem;
-  background: rgba(255, 255, 255, 0.2);
-  color: white;
-  transition: all 0.3s ease;
-  backdrop-filter: blur(10px);
-  }
-  
-  .search-bar::placeholder {
-  color: #e0e0e0;
-  }
-  
-  .search-btn {
-  padding: 10px 15px;
-  border: none;
-  border-radius: 0 25px 25px 0; /* borda direita arredondada */
-  background: rgba(255, 255, 255, 0.2);
-  color: white;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  backdrop-filter: blur(10px);
-  }
-  
-  .search-btn:hover {
-  background: white;
-  color: #26a7e1;
-  transform: translateY(-2px);
-  }
-  
-  .nav-links {
-  display: flex;
-  gap: 2rem;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  justify-content: center;
+/* ==================== HEADER ==================== */
+header {
   width: 100%;
-  }
-
-  header{
-    display: flex;
-    align-items: center;
-    height: 7rem;
-    background-color: #209cb4;
-    padding-inline: 2rem;
-  }
-
-  .menu-buttons{
-    display: flex;
-    gap: 1rem;
-  }
-
-  .group{
-    display: flex;
-    gap: 0.5rem;
-  }
-
-  /* Logo reposicionada para não interferir no alinhamento central - CORRIGIDA */
-  .logo {
-  font-size: 2rem;
-  font-weight: bold;
-  text-decoration: none;
-  color: white;
-  position: static; /* remove posicionamento absoluto */
-  margin-right: auto; /* empurra para a esquerda sem quebrar alinhamento */
-  }
-  
-  /* Estilo geral dos botões */
-  .btn {
-  padding: 6px 12px;
-  border-radius: 25px;
-  text-decoration: none;
-  font-weight: 400;
-  transition: all 0.3s ease;
-  border: 2px solid transparent;
-  }
-  
-  /* Botão com fundo transparente e borda branca */
-  .btn-economia {
-  color: white;
-  border-color: white;
-  background: transparent;
-  }
-  
-  /* Efeito hover no botão outline */
-  .btn-economia:hover {
-  background: white;
-  color: #26a7e1;
-  transform: translateY(-2px);
-  }
-  
-  /* Botão com fundo transparente e borda branca */
-  .btn-tecnologia {
-  color: white;
-  border-color: white;
-  background: transparent;
-  }
-  
-  /* Efeito hover no botão outline */
-  .btn-tecnologia:hover {
-  background: white;
-  color: #26a7e1;
-  transform: translateY(-2px);
-  }
-  
-  .btn-contato {
-  color: white;
-  border-color: white;
-  background: transparent;
-  }
-  
-  /* Efeito hover no botão outline */
-  .btn-contato:hover {
-  background: white;
-  color: #26a7e1;
-  transform: translateY(-2px);
-  }
-  
-  /* Botão com fundo transparente e borda branca */
-  .btn-outline {
-  color: white;
-  border-color: white;
-  background: transparent;
-  }
-  
-  /* Efeito hover no botão outline */
-  .btn-outline:hover {
-  background: white;
-  color: #26a7e1;
-  transform: translateY(-2px);
-  }
-  
-  /* Botão com fundo levemente transparente e efeito blur */
-  .btn-primary {
-  background: rgba(255,255,255,0.2);
-  color: white;
+  padding: 15px 5%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #ffffffd8;
   backdrop-filter: blur(10px);
-  margin: 0;
-  }
-  
-  /* Efeito hover no botão primário */
-  .btn-primary:hover {
-  background: white;
-  color: #26a7e1;
-  transform: translateY(-2px);
-  }
-  
-  /* Distância entre header fixo e conteúdo principal */
-  main {
-  margin-top: 80px;
-  }
-  
-  .hero {
-  background:
-  linear-gradient(135deg, rgba(32,156,180,0.8) 0%, rgba(53,57,148,0.8) 100%),
-  url('../img/FundoSite.png') center/cover no-repeat;
-  background-attachment: fixed;
-  background-size: cover; /* cobre toda a área */
-  background-position:bottom;/* centraliza a imagem */
-  background-repeat: no-repeat;
-  color: white;
-  padding: 250px 0;
-  text-align: center;
-  position: relative;
-  overflow: hidden;
-  }
-  
-  /* Fundo com efeito de ondas (SVG inline) */
-  .hero::before {
-  content: '';
-  position: absolute;
+  position: fixed;
   top: 0;
   left: 0;
-  right: 0;
-  bottom: 0;
-  background: url('...') repeat;
-  opacity: 0.3;
-  }
-  
-  /* Conteúdo da seção hero com posicionamento correto */
-  .hero-content {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 2rem;
-  position: relative;
-  z-index: 2;
-  }
-  
-  /* Título principal com animação */
-  .hero h1 {
-  font-size: 3.5rem;
-  margin-bottom: 1rem;
-  animation: fadeInUp 1s ease-out;
-  }
-  
-  /* Parágrafo com leve atraso na animação */
-  .hero p {
-  font-size: 1.2rem;
-  margin-bottom: 2rem;
-  opacity: 0.9;
-  animation: fadeInUp 1s ease-out 0.2s both;
-  }
-  
-  /* Botões de chamada para ação (CTA) centralizados */
-  .cta-buttons {
+  z-index: 1000;
+}
+
+header .logo {
   display: flex;
-  gap: 1rem;
-  justify-content: center;
-  flex-wrap: wrap;
-  animation: fadeInUp 1s ease-out 0.4s both;
-  }
-  
-  /* Botões grandes e estilizados */
-  .btn-cta {
-  padding: 15px 30px;
-  font-size: 1.1rem;
-  border-radius: 30px;
+  align-items: center;
+  gap: 10px;
+}
+
+.FotoLogo {
+  width: 48px;
+}
+
+nav {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
+nav .group {
+  display: flex;
+  gap: 15px;
+}
+
+/* BOTÕES */
+.btn, .btn-outline, .btn-primary {
   text-decoration: none;
+  padding: 10px 18px;
+  border-radius: 8px;
+  transition: 0.3s;
   font-weight: bold;
-  transition: all 0.3s ease;
-  display: inline-block;
-  }
-  
-  /* Botão CTA principal (branco com texto azul) */
-  .btn-cta.primary {
-  background: white;
-  color: #26a7e1;
-  }
-  
-  /* Efeito hover no botão primário */
-  .btn-cta.primary:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-  }
-  
-  /* Botão CTA secundário com fundo transparente */
-  .btn-cta.secondary {
-  background: rgba(255,255,255,0.2);
-  color: white;
-  border: 2px solid white;
-  }
-  
-  /* Hover do botão secundário */
-  .btn-cta.secondary:hover {
-  background: white;
-  color: #26a7e1;
-  transform: translateY(-3px);
-  }
-  
-  /* Seção de recursos/funcionalidades com fundo claro */
-  .features {
-  position: relative;
-  padding: 80px 0;
-  background: #f8f9fa;
-  }
-  
-  /* Container para centralizar o conteúdo */
-  .container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 2rem;
-  }
-  
-  /* Título da seção */
-  .section-title {
-  text-align: center;
-  margin-bottom: 4rem;
-  }
-  
-  .section-title h2 {
-  font-size: 2.5rem;
-  color: #333;
-  margin-bottom: 1rem;
-  }
-  
-  .section-title p {
-  font-size: 1.1rem;
-  color: #666;
-  max-width: 600px;
-  margin: 0 auto;
-  }
-  
-  /* Grade de cartões de recursos */
-  .features-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 2rem;
-  }
-  
-  /* Cartões com ícone, sombra e efeito hover */
-  .feature-card {
-  background: rgba(199, 198, 198, 0.24);
-  padding: 2rem;
-  border-radius: 15px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-  text-align: center;
-  transition: transform 0.3s ease;
-  }
-  
-  .feature-card:hover {
-  transform: translateY(-10px);
-  }
-  
-  /* Ícone com efeito de degradê no texto */
-  .feature-icon {
-  font-size: 3rem;
-  margin-bottom: 1rem;
-  background: linear-gradient(135deg, #209cb4 0%, #353994 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  }
-  
-  .feature-card h3 {
-  color: #333;
-  margin-bottom: 1rem;
-  font-size: 1.3rem;
-  }
-  
-  .feature-card p {
-  color: #666;
-  line-height: 1.6;
-  }
-  
-  /* Seção "Sobre" com layout em duas colunas */
-  .about {
-  padding: 150px 0;
-  background: rgb(255, 255, 255);
-  }
-  
-  .about-content {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2rem;
-  align-items: center;
-  }
-  
-  .about-text h2 {
-  font-size: 2.2rem;
-  color: #333;
-  margin-bottom: 2.5rem;
-  }
-  
-  .about-text p {
-  color: #666;
-  margin-bottom: 3rem;
-  font-size: 1.1rem;
-  text-align: center;
-  margin: 0 auto;
-  max-width: 600px;
-  line-height: 1.6;
-  }
-  
-  /* Estatísticas exibidas na seção Sobre */
-  .about-stats {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1rem;
-  margin-top: 3rem;
-  }
-  
-  .stat-item {
-  text-align: center;
-  padding: 2rem;
-  background: rgba(236, 233, 233, 0.24);
-  border-radius: 10px;
-  }
-  
-  .stat-number {
-  font-size: 2rem;
-  font-weight: bold;
-  color: #26a7e1;
-  }
-  
-  .stat-label {
-  color: #666;
-  font-size: 0.9rem;
-  margin-top: 0.5rem;
-  }
-  
-  /* Bloco visual na seção sobre com efeito decorativo */
-  .about-visual {
-  background: white;
-  top: 2%;
-  margin-left: 60px;
+  font-size: 14px;
+}
+
+.btn-primary {
+  background: #0077ff;
+  color: #fff;
+}
+
+.btn-outline {
+  border: 2px solid #0077ff;
+  color: #0077ff;
+}
+
+.btn:hover, .btn-outline:hover, .btn-primary:hover {
+  transform: translateY(-2px);
+  opacity: .85;
+}
+
+/* ======== HERO SECTION ======== */
+
+.hero {
+    height: 100vh;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+
+    /* FOTO DE FUNDO + GRADIENTE (DO SEU LAYOUT ORIGINAL) */
+    background: 
+        linear-gradient(to bottom right, rgba(0, 94, 182, 0.7), rgba(34, 73, 143, 0.7)),
+        url(../img/FundoSite.png);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    padding: 20px;
+}
+
+/* Título */
+.hero h1 {
+    color: #fff;
+    font-size: 80px;
+    font-weight: 900;
+    letter-spacing: 4px;
+    margin-bottom: 20px;
+}
+
+/* Subtítulo */
+.hero p {
+    color: #fff;
+    font-size: 20px;
+    max-width: 900px;
+    margin-bottom: 30px;
+}
+
+/* Botões */
+.btn-container {
+    display: flex;
+    gap: 20px;
+}
+
+.btn {
+    padding: 15px 35px;
+    border-radius: 30px;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.btn-primary {
+    background-color: #0096FF;
+    color: #fff;
+    border: none;
+}
+
+.btn-primary:hover {
+    background-color: #007cd1;
+}
+
+.btn-secondary {
+    background: transparent;
+    color: #fff;
+    border: 2px solid #fff;
+}
+
+.btn-secondary:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
+/* ======== RESPONSIVIDADE ======== */
+
+@media (max-width: 768px) {
+    .hero h1 {
+        font-size: 50px;
+    }
+
+    .hero p {
+        font-size: 17px;
+    }
+
+    .btn-container {
+        flex-direction: column;
+    }
+
+    .hero {
+        padding: 40px 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .hero h1 {
+        font-size: 38px;
+    }
+
+    .hero p {
+        font-size: 16px;
+    }
+}
+
+
+/* ==================== FEATURES ==================== */
+.features .container {
   width: 90%;
-  height: 100%;
-  color: white;
+  margin: 80px auto;
+}
+
+.features-grid {
+  margin-top: 40px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 25px;
+}
+
+.feature-card {
+  padding: 25px;
+  background: #f8f8f8;
+  border-radius: 14px;
   text-align: center;
-  position: relative;
-  overflow: hidden;
-  }
-  
-  .about-visual::before {
-  content: '';
-  background: url('../img/3.png') no-repeat center center;
-  background-size: cover; /* ocupa toda a caixa */
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 100%; /* largura da imagem */
-  height: 100%; /* altura da imagem */
-  border-radius: 70px; /* arredondado como bloco */
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25); /* sombra suave */
-  }
-  
-  .about-visual-content {
-  position: relative;
-  z-index: 2;
-  }
-  
-  .economia-container {
-  padding: 150px 0;
-  background: rgb(255, 255, 255);
-  }
-  
-  .economia-content {
-  display: flex;
-  align-items: center;
-  gap: 2rem;
-  flex-wrap: wrap; /* responsivo */
-  justify-content: center;
-  }
-  
-  .economia-visual {
-  background: white;
-  top: 2%;
-  margin-left: 60px;
-  width: 90%;
-  height: 100%;
-  color: white;
+  transition: 0.3s;
+}
+
+.feature-card:hover {
+  transform: translateY(-8px);
+}
+
+#icon {
+  width: 60px;
+  margin-bottom: 15px;
+}
+
+/* ======== SOBRE ======== */
+
+.sobre {
+    width: 100%;
+    padding: 80px 5%;
+    display: flex;
+    justify-content: center;
+}
+
+.sobre-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 1300px;
+    gap: 60px;
+}
+
+/* Texto */
+.sobre-texto {
+    flex: 1;
+}
+
+.sobre-texto h2 {
+    font-size: 40px;
+    font-weight: 800;
+    margin-bottom: 25px;
+    color: #2b2b2b;
+}
+
+.sobre-texto p {
+    font-size: 18px;
+    line-height: 1.7;
+    color: #4a4a4a;
+    max-width: 600px;
+    margin-bottom: 40px;
+}
+
+/* Cards */
+.sobre-cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px;
+    max-width: 500px;
+}
+
+.card {
+    background: #f8f8f8;
+    padding: 30px;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.07);
+}
+
+.card h3 {
+    font-size: 32px;
+    color: #0096FF;
+    margin-bottom: 10px;
+}
+
+.card span {
+    font-size: 15px;
+    color: #555;
+}
+
+/* Imagem */
+.sobre-imagem {
+    flex: 1;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.sobre-imagem img {
+    width: 100%;
+    max-width: 550px;
+    border-radius: 40px;
+    object-fit: cover;
+}
+
+/* ======== RESPONSIVIDADE ======== */
+
+@media (max-width: 1024px) {
+    .sobre-container {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .sobre-imagem {
+        justify-content: center;
+    }
+
+    .sobre-cards {
+        margin: 0 auto;
+    }
+}
+
+@media (max-width: 600px) {
+    .sobre-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .sobre-texto h2 {
+        font-size: 32px;
+    }
+
+    .sobre-texto p {
+        font-size: 16px;
+    }
+}
+
+
+
+/* ======== ECONOMIA SUSTENTÁVEL (corrigido) ======== */
+.economia {
+  width: 100%;
   text-align: center;
-  position: relative;
-  overflow: hidden;
-  }
-  
-  .economia-image {
+  padding: 80px 5%;
+  box-sizing: border-box;
+}
+
+.economia h2 {
+  font-size: 38px;
+  font-weight: 800;
+  margin-bottom: 18px;
+  color: #222;
+}
+
+.economia p {
+  max-width: 900px;
+  margin: 0 auto 40px;
+  font-size: 18px;
+  line-height: 1.7;
+  color: #444;
+}
+
+/* Container das imagens */
+.economia-imagens {
   position: relative;
   width: 100%;
-  max-width: 650px;
-  min-height: 120px; /* altura mínima para comportar sobreposição */
-  }
-  
-  .economia-image img {
-  box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+  max-width: 1100px;
+  height: 420px; /* altura base do bloco — ajusta conforme necessidade */
+  margin: 0 auto;
+  display: block;
+}
+
+/* estilos comuns */
+.economia-imagens img {
   object-fit: cover;
-  transition: transform 0.3s ease;
-  }
-  
-  /* Imagem base */
-  .economia-image .img-base {
-  width: 100%;
-  height: 100%;
-  position: relative;
-  z-index: 1;
-  top: 50px;
-  left: -200px;
-  }
-  
-  /* Imagem sobreposta */
-  .economia-image .img-overlay {
-  width: 100%;
-  height: 100%;
+  border-radius: 18px;
+  box-shadow: 0 14px 40px rgba(0,0,0,0.18);
+  display: block;
+}
+
+/* imagem grande (fundo/atrás) */
+.img-back {
   position: absolute;
-  top: 150px;
-  left: 200px;
+  left: 0;
+  top: 0;
+  width: 65%;           /* largura maior à esquerda */
+  height: 100%;
+  z-index: 1;
+}
+
+/* imagem menor (frente) */
+.img-front {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 52%;           /* largura da imagem de cima */
+  max-width: 600px;
+  height: calc(100% - 40px); /* um pouco menor para mostrar recorte */
   z-index: 2;
-  }
-  
-  /* Correção dos textos das seções - CORRIGIDA */
-  .economia-text {
-  text-align: center;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 2rem;
-  }
-  
-  .economia-text h2 {
-  text-align: center;
-  font-size: 2.2rem;
-  color: #333;
-  margin-bottom: 1.5rem;
-  }
-  
-  .economia-text p {
-  text-align: center;
-  font-size: 1.1rem;
-  line-height: 1.6;
-  color: #333;
-  margin: 0 auto;
-  max-width: 600px;
-  }
-  
-  .tecnologias-container{
-  padding: 150px 0;
-  background: rgb(255, 255, 255);
-  }
-  
-  .tecnologias-text {
-  text-align: center;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 2rem;
-  }
-  
-  .tecnologias-text h2 {
-  text-align: center;
-  font-size: 2.2rem;
-  color: #333;
-  margin-bottom: 1.5rem;
-  }
-  
-  .tecnologias-text p {
-  text-align: center;
-  color: #666;
-  margin-bottom: 3rem;
-  font-size: 1.1rem;
-  line-height: 1.6;
-  margin: 0 auto;
-  max-width: 600px;
-  }
-  
-  .tecnologias-content{
-  padding: 50px;
-  display: flex;
-  align-items: center;
-  gap: 2rem;
-  flex-wrap: wrap; /* responsivo */
-  justify-content: center;
-  }
-  
-  .tecnologias-image{
-  position: relative;
-  width: 100%;
-  }
-  
-  .tecnologias-image img {
-  width: 100%;
-  max-width: 1000px; /* retângulo em pé menor */
-  height: 500px;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-  }
-  
-  /* Seção de contato com cartões */
-  .contact {
-  padding: 80px 0;
-  background: #f8f9fa;
-  }
-  
-  .contact-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 2rem;
-  }
-  
-  .contact-card {
-  background: rgba(240, 238, 238, 0.384);
-  padding: 2rem;
-  border-radius: 15px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-  text-align: center;
-  transition: transform 0.3s ease;
-  }
-  
-  .contact-card:hover {
-  transform: translateY(-5px);
-  }
-  
-  .contact-icon {
-  font-size: 2.5rem;
-  margin-bottom: 1rem;
-  color: #667eea;
-  }
-  
-  .contact-card h3 {
-  color: #333;
-  margin-bottom: 3rem;
-  }
-  
-  .contact-card p {
-  color: #666;
-  }
-  
-  .contact-card a {
-  color: #26a7e1;
-  text-decoration: none;
-  }
-  
-  .contact-card a:hover {
-  text-decoration: underline;
-  }
-  
-  /* Rodapé escuro com texto centralizado - CORRIGIDO */
-  footer {
-  background: #333;
-  color: white;
-  text-align: center;
-  padding: 2rem 0;
-  font-size: 1rem;
-  line-height: 1.4;
-  }
-  
-  /* Animação de fade e subida */
-  @keyframes fadeInUp {
-  from {
-  opacity: 0;
-  transform: translateY(30px);
-  }
-  to {
-  opacity: 1;
-  transform: translateY(0);
-  }
+  box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+}
+
+/* um pequeno recorte no canto direito para efeito igual ao modelo */
+.img-front {
+  border-radius: 18px;
+}
+
+/* ======== RESPONSIVIDADE ======== */
+@media (max-width: 1024px) {
+  .economia-imagens { height: 360px; }
+  .img-back { width: 60%; }
+  .img-front { width:  FiftyFourPercent; } /* fallback será substituído por regra abaixo no 768 */
+}
+
+/* Mobile/tablet: empilhar (sem sobreposição) */
+@media (max-width: 768px) {
+  .economia-imagens {
+    position: static;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
   }
 
-  @media(max-width: 1016px) {
-    #redirects{
-      display: none;
-    }
+  .economia-imagens img {
+    position: relative;
+    width: 100%;
+    height: auto;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.12);
   }
-    
-  /* Responsividade para telas médias - CORRIGIDA */
-  @media (max-width: 768px) {
-  .hero h1 {
-  font-size: 2.5rem;
+
+  .img-back,
+  .img-front {
+    transform: none;
+    right: auto;
+    left: auto;
   }
-  
-  .cta-buttons {
-  flex-direction: column;
-  align-items: center;
+}
+
+
+/* ==================== TECNOLOGIAS ==================== */
+.tecnologias-container {
+  padding: 80px 5%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 40px;
+}
+
+.tecnologias-image img {
+  width: 300px;
+  border-radius: 16px;
+}
+
+/* ==================== CONTACT ==================== */
+.contact .container {
+  width: 90%;
+  margin: auto;
+}
+
+.contact-grid {
+  margin-top: 40px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 25px;
+}
+
+.contact-card {
+  background: #f5f5f5;
+  padding: 25px;
+  border-radius: 14px;
+  text-align: center;
+}
+
+/* ==================== FOOTER ==================== */
+footer {
+  margin-top: 60px;
+  padding: 20px;
+  text-align: center;
+  background: #e1e1e1;
+}
+
+/* ========================================================= */
+/* ==================== RESPONSIVIDADE ===================== */
+/* ========================================================= */
+
+/* ===== Tablets (≤ 1024px) ===== */
+@media (max-width: 1024px) {
+  nav {
+    gap: 10px;
   }
-  
-  .about-content {
-  grid-template-columns: 1fr;
-  gap: 2rem;
+
+  .features-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
-  
-  main {
-  margin-top: 140px; /* ajustar para menu maior em mobile */
-  }
-  }
-  
-  /* Responsividade para telas pequenas */
-  @media (max-width: 480px) {
-  .hero {
-  padding: 60px 0;
-  }
-  
-  .hero h1 {
-  font-size: 2rem;
-  }
-  
-  .section-title h2 {
-  font-size: 2rem;
-  }
-  
-  .features-grid,
+
   .contact-grid {
-  grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
   }
+
+  .about-content {
+    flex-direction: column;
+    text-align: center;
   }
-  
+
+  .economia-container {
+    flex-direction: column;
+    text-align: center;
+    align-items: center;
+  }
+}
+
+/* ===== Smartphones (≤ 768px) ===== */
+@media (max-width: 768px) {
+  header {
+    flex-direction: column;
+    gap: 15px;
+    padding-bottom: 20px;
+  }
+
+  nav {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .hero {
+    padding: 120px 20px 40px;
+  }
+
+  .features-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .contact-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ===== Smartphones pequenos (≤ 480px) ===== */
+@media (max-width: 480px) {
+  .FotoLogo1 {
+    width: 160px;
+  }
+
+  .btn-cta {
+    display: block;
+    width: 100%;
+  }
+
+  .economia-image .img-base {
+    width: 250px;
+  }
+
+  .economia-image .img-overlay {
+    width: 160px;
+    right: -15px;
+    bottom: -15px;
+  }
+}
