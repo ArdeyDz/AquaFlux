@@ -18,10 +18,16 @@
     overflow-x: hidden;
   }
 
-  .form-side {
-    padding: 2rem 1.5rem;
+.form-side {
+  padding: 2rem 1.5rem;
+    align-items: flex-start; /* libera crescimento vertical */
+    overflow-y: auto;        /* permite rolagem dentro da área do formulário */
+    padding-bottom: 3rem;    /* garante espaço para o link aparecer */
   }
 
+  .container {
+    padding-bottom: 40px; /* extra segurança pro login-link não sumir */
+  }
 }
 
 
