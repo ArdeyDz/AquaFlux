@@ -98,7 +98,8 @@ body {
 }
 
 .logo h1 {
-  color: #26a7e1;
+ font-family: "Inter", sans-serif;
+  color: #2471A3;
   font-size: 2.8em;
   font-weight: bold;
   margin-bottom: 10px;
@@ -201,7 +202,16 @@ input:focus {
 .login-link a:hover {
   text-decoration: underline;
 }
+.login-link .cad{
+  color: #313131;
+  text-decoration: none;
+  font-weight: 400;
+}
+.login-link .cad:hover{
 
+  text-decoration: none;
+
+}
 /* Success and error message styles */
 .message {
   padding: 10px;

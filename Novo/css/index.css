@@ -496,11 +496,15 @@ nav {
   justify-content: space-between;
   cursor: pointer;
   z-index: 9999;
-    background: rgba(255,255,255,0.60) !important;
-  backdrop-filter: blur(14px);
+    background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  background: blue;
 }
-
-
+.mobile-menu-btn.white span {
+    background: white !important;
+}
 
 .mobile-menu-btn span {
   width: 100%;
@@ -509,6 +513,10 @@ nav {
   border-radius: 4px;
   transition: 0.3s ease;
 }
+.mobile-menu-btn {
+  transition: color 0.3s ease;
+}
+
 
 /* Animação quando abre */
 .mobile-menu-btn.active span:nth-child(1) {
@@ -579,6 +587,7 @@ pointer-events: auto; /* Certifique-se de que o botão pode ser clicado */
 
 /* Exibir o botão hamburguer */
 @media (max-width: 768px) {
+  
   .mobile-menu-btn {
     display: flex;
   }
@@ -955,6 +964,7 @@ pointer-events: auto; /* Certifique-se de que o botão pode ser clicado */
         flex: 1;
         width: 100%;
         height: auto;
+        margin-left: 245px;
     }
 
     .aquaflux-title-main {
@@ -1325,4 +1335,15 @@ pointer-events: auto; /* Certifique-se de que o botão pode ser clicado */
     text-decoration: none; /* Remove o sublinhado */
     border: none; /* Remove qualquer borda que possa estar aparecendo */
 }
+/* Header transparente no mobile */
+@media (max-width: 768px) {
+  header {
+    background: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+  }
+}
+
+
 
