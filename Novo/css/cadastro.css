@@ -199,6 +199,17 @@ body {
   transform: translateY(0px);
   pointer-events: auto;
 }
+/* ANIMAÇÃO DO TEXTO (labels, placeholders ou qualquer texto interno) */
+.text-transition {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity .35s ease, transform .35s ease;
+}
+
+.text-transition.active {
+  opacity: 1 !important;
+  transform: translateY(0px);
+}
 
 /* Inputs */
 input {

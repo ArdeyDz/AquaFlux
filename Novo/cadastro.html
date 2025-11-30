@@ -170,6 +170,47 @@ document.getElementById('documento').addEventListener('input', function(e) {
       d="M0,250 Q400,180 1000,250 T1440,220 V320 H0 Z"/>
   </svg>
 </div>
+<script>
+  const btnPessoal = document.querySelector("#btn-pessoal");
+  const btnProf = document.querySelector("#btn-profissional");
+
+  const formPessoal = document.querySelector("#form-pessoal");
+  const formProfissional = document.querySelector("#form-profissional");
+
+  function animateText(form) {
+    const items = form.querySelectorAll(".text-transition");
+    items.forEach((el, i) => {
+      // Delay elegante entre cada entrada
+      el.style.transitionDelay = `${i * 80}ms`;
+
+      // Remove e reaplica animação para reiniciar o efeito
+      el.classList.remove("active");
+      setTimeout(() => {
+        el.classList.add("active");
+      }, 20);
+    });
+  }
+
+  btnPessoal.addEventListener("click", () => {
+    btnPessoal.classList.add("active");
+    btnProf.classList.remove("active");
+
+    formPessoal.classList.add("active");
+    formProfissional.classList.remove("active");
+
+    animateText(formPessoal);
+  });
+
+  btnProf.addEventListener("click", () => {
+    btnProf.classList.add("active");
+    btnPessoal.classList.remove("active");
+
+    formProfissional.classList.add("active");
+    formPessoal.classList.remove("active");
+
+    animateText(formProfissional);
+  });
+</script>
 
 </body>
 </html>
