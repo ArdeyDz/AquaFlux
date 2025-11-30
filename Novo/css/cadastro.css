@@ -1,4 +1,30 @@
 /* General Reset and body setup */
+
+.cadastro-wrapper {
+  overflow: hidden;
+}
+
+@media (max-width: 768px) {
+
+  /* Permitir rolagem no mobile */
+  html, body {
+    height: auto;
+    overflow-y: auto;
+  }
+
+  .cadastro-wrapper {
+    height: auto;         /* deixa o conteúdo crescer */
+    overflow-y: auto;     /* ativa scroll vertical */
+    overflow-x: hidden;
+  }
+
+  .form-side {
+    padding: 2rem 1.5rem;
+  }
+
+}
+
+
 body {
   opacity: 0;
   transition: opacity 0.3s ease;
