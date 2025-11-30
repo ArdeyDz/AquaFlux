@@ -677,7 +677,7 @@ pointer-events: auto; /* Certifique-se de que o botão pode ser clicado */
     }
 
     .aquaflux-title-main {
-        font-family: Georgia, serif;
+           font-family: Georgia, serif;
         font-size: 4rem;
         font-weight: 400;
         color: var(--aquaflux-primary-blue);
@@ -706,15 +706,15 @@ pointer-events: auto; /* Certifique-se de que o botão pode ser clicado */
     .aquaflux-container {
         max-width: 1200px;
         margin: 0 auto;
-        padding: 60px 20px;
+        padding: 40px 20px;
         background: white;
     }
 
     /* Descrição */
     .aquaflux-description {
      margin-top: -100px;
-        padding: 40px;
-      gap: 12px;
+        padding: 0px;
+      gap: 10px;
     
  
     }
