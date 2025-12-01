@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+    <script type="module" src="javascript/dados.js"></script>
     <noscript>
      <style>
      body { display: none; }
@@ -22,6 +23,10 @@
                     <span>←</span> Voltar ao Dashboard
                 </button>
                 <h1>📈 Gráficos e Dados</h1>
+                <!-- Adicionei um local para exibir o nome do usuário -->
+                <div class="user-info">
+                    <span id="user-name"></span>
+                </div>
             </div>
             <div class="controls-section">
                 <select id="deviceFilter" class="filter-select">
@@ -130,59 +135,59 @@
         </section>
 
        <!-- Gráfico de Ativações -->
-<div class="chart-container">
-    <h3>📊 Ativações por Período</h3>
-    <div class="chart-controls">
-        <button class="chart-period-btn active" data-period="7d">7 Dias</button>
-        <button class="chart-period-btn" data-period="30d">30 Dias</button>
-        <button class="chart-period-btn" data-period="90d">90 Dias</button>
+    <div class="chart-container">
+        <h3>📊 Ativações por Período</h3>
+        <div class="chart-controls">
+            <button class="chart-period-btn active" data-period="7d">7 Dias</button>
+            <button class="chart-period-btn" data-period="30d">30 Dias</button>
+            <button class="chart-period-btn" data-period="90d">90 Dias</button>
+        </div>
+        <div class="simple-chart" style="position: relative; height: 300px;">
+            <canvas id="activationsChart"></canvas>
+        </div>
     </div>
-    <div class="simple-chart" style="position: relative; height: 300px;">
-        <canvas id="activationsChart"></canvas>
-    </div>
-</div>
 
-<!-- Gráfico de Tempo de Uso -->
-<div class="chart-container">
-    <h3>⏱️ Tempo de Irrigação Diário</h3>
-    <div class="time-chart" style="position: relative; height: 300px;">
-        <canvas id="timeChart"></canvas>
-    </div>
-    <div class="chart-legend">
-        <div class="legend-item">
-            <span class="legend-color auto"></span> Irrigação Automática
+    <!-- Gráfico de Tempo de Uso -->
+    <div class="chart-container">
+        <h3>⏱️ Tempo de Irrigação Diário</h3>
+        <div class="time-chart" style="position: relative; height: 300px;">
+            <canvas id="timeChart"></canvas>
         </div>
-        <div class="legend-item">
-            <span class="legend-color manual"></span> Irrigação Manual
+        <div class="chart-legend">
+            <div class="legend-item">
+                <span class="legend-color auto"></span> Irrigação Automática
+            </div>
+            <div class="legend-item">
+                <span class="legend-color manual"></span> Irrigação Manual
+            </div>
         </div>
     </div>
-</div>
 
-<!-- Gráfico de Distribuição por Horário -->
-<div class="chart-container">
-    <h3>🕐 Distribuição por Horário</h3>
-    <div class="hourly-distribution" style="position: relative; height: 300px;">
-        <canvas id="hourlyChart"></canvas>
+    <!-- Gráfico de Distribuição por Horário -->
+    <div class="chart-container">
+        <h3>🕐 Distribuição por Horário</h3>
+        <div class="hourly-distribution" style="position: relative; height: 300px;">
+            <canvas id="hourlyChart"></canvas>
+        </div>
     </div>
-</div>
 
-<!-- Gráfico de Eficiência Semanal -->
-<div class="chart-container">
-    <h3>📈 Eficiência Semanal</h3>
-    <div class="efficiency-chart" style="position: relative; height: 300px;">
-        <canvas id="efficiencyChart"></canvas>
-    </div>
-    <div class="efficiency-metrics">
-        <div class="metric">
-            <span class="metric-label">Taxa de Sucesso:</span>
-            <span class="metric-value" id="successRate">98%</span>
+    <!-- Gráfico de Eficiência Semanal -->
+    <div class="chart-container">
+        <h3>📈 Eficiência Semanal</h3>
+        <div class="efficiency-chart" style="position: relative; height: 300px;">
+            <canvas id="efficiencyChart"></canvas>
         </div>
-        <div class="metric">
-            <span class="metric-label">Uptime:</span>
-            <span class="metric-value" id="uptime">99.2%</span>
+        <div class="efficiency-metrics">
+            <div class="metric">
+                <span class="metric-label">Taxa de Sucesso:</span>
+                <span class="metric-value" id="successRate">98%</span>
+            </div>
+            <div class="metric">
+                <span class="metric-label">Uptime:</span>
+                <span class="metric-value" id="uptime">99.2%</span>
+            </div>
         </div>
     </div>
-</div>
 
 
         <!-- Seção de Histórico Detalhado -->
@@ -268,7 +273,7 @@
         </section>
     </main>
 
-    <!-- Modal para Período Personalizado -->
+    <!-- Modais (sem alteração importante) -->
     <div class="modal-overlay" id="customPeriodModal">
         <div class="modal-content">
             <div class="modal-header">
@@ -292,7 +297,6 @@
         </div>
     </div>
 
-    <!-- Modal para Configuração de Relatório Customizado -->
     <div class="modal-overlay" id="customReportModal">
         <div class="modal-content large">
             <div class="modal-header">
@@ -363,7 +367,6 @@
         </div>
     </div>
 
-    <!-- Modal de Visualização de Relatório -->
     <div class="modal-overlay" id="reportModal">
         <div class="modal-content extra-large">
             <div class="modal-header">
