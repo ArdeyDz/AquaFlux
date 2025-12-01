@@ -34,7 +34,7 @@ class TerraAIAssistant {
 
         // ⚠️ CONFIGURE SUA API KEY DO GEMINI AQUI
         // Obtenha em: https://aistudio.google.com/app/apikey
-        this.GEMINI_API_KEY = 'AIzaSyCWk53FmjtHA5MEbsAkUhfY43SF14byM-A';
+        this.GEMINI_API_KEY = 'AIzaSyDTDGb5kHolM0fqU6wWjQNX4Adf-ycfSw0';
         
         // ✅ INICIALIZAR CLIENTE GEMINI COM SDK OFICIAL
         this.ai = new GoogleGenAI({ apiKey: this.GEMINI_API_KEY });
