@@ -264,8 +264,6 @@ function renderDevicesList() {
         <p><strong>ID:</strong> ${device.arduinoId}</p>
         <p><strong>Local:</strong> ${device.location || 'Não informado'}</p>
         <p><strong>Fluxo:</strong> ${device.waterFlow || 5.0} L/min</p>
-        <p><strong>Umidade mínima:</strong> ${device.moistureThreshold || 30}%</p>
-        <p><strong>Modo Auto:</strong> ${device.autoMode ? '✅ Sim' : '❌ Não'}</p>
       </div>
       <div class="device-actions">
         <button class="device-btn primary" onclick="configureDevice('${device.id}')">
