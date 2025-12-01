@@ -1,5 +1,5 @@
 // ia.js - Sistema de Chat com IA usando Google Gemini SDK Oficial (@google/genai)
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { GoogleGenerativeAI } from "https://esm.run/@google/generative-ai";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
 import { getDatabase, ref, get, set, push, onValue, off } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
 import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check.js";
