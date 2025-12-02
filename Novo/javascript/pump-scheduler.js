@@ -232,51 +232,70 @@ async function loadUserDevices() {
 function renderDevicesList() {
   console.log('Renderizando lista de dispositivos...');
   const devicesGrid = document.getElementById('devicesGrid');
-  
   if (!devicesGrid) {
-    console.error('Grid de dispositivos não encontrado');
-    return;
+      console.error('Grid de dispositivos não encontrado');
+      return;
   }
-  
+
   devicesGrid.innerHTML = '';
   
   if (userDevices.length === 0) {
-    devicesGrid.innerHTML = `
-      <div class="no-devices" style="grid-column: 1/-1; text-align: center; padding: 40px; color: white;">
-        <p style="font-size: 1.2rem; margin-bottom: 10px;">📱 Nenhum dispositivo configurado</p>
-        <p>Clique em "Adicionar Novo Dispositivo" para começar</p>
-      </div>
-    `;
-    return;
+      devicesGrid.innerHTML = `
+          <div class="no-devices" style="grid-column: 1 / -1; text-align: center; padding: 40px; color: white;">
+              <p style="font-size: 1.2rem; margin-bottom: 10px;">Nenhum dispositivo configurado</p>
+              <p>Clique em "Adicionar Novo Dispositivo" para começar</p>
+          </div>
+      `;
+      return;
   }
-  
+
   userDevices.forEach(device => {
-    const deviceCard = document.createElement('div');
-    deviceCard.className = 'device-card';
-    deviceCard.innerHTML = `
-      <div class="device-header">
-        <div class="device-name">${device.name}</div>
-        <div class="device-status ${device.online ? 'online' : 'offline'}">
-          ${device.online ? '🟢 Online' : '🔴 Offline'}
-        </div>
-      </div>
-      <div class="device-info">
-        <p><strong>ID:</strong> ${device.arduinoId}</p>
-        <p><strong>Local:</strong> ${device.location || 'Não informado'}</p>
-        <p><strong>Fluxo:</strong> ${device.waterFlow || 5.0} L/min</p>
-      </div>
-      <div class="device-actions">
-        <button class="device-btn primary" onclick="configureDevice('${device.id}')">
-          ⚙️ Configurar
-        </button>
-        <button class="device-btn secondary" onclick="removeDevice('${device.id}')">
-          🗑️ Remover
-        </button>
-      </div>
-    `;
-    devicesGrid.appendChild(deviceCard);
+      const deviceCard = document.createElement('div');
+      deviceCard.className = 'device-card';
+      
+      // Verificação robusta do status online (funciona com true/false ou string)
+      const isOnline = device.online === true || 
+                      device.online === 'true' || 
+                      device.online === 1 || 
+                      (device.online && device.online.toLowerCase() === 'online');
+      
+      deviceCard.innerHTML = `
+          <div class="device-header">
+              <div class="device-name">${escapeHtml(device.name || 'Dispositivo')}</div>
+              <div class="device-status ${isOnline ? 'online' : 'offline'}">
+                  ${isOnline ? '🟢 Online' : '🔴 Offline'}
+              </div>
+          </div>
+          <div class="device-info">
+              <p><strong>ID:</strong> <span class="code">${escapeHtml(device.arduinoId || 'N/A')}</span></p>
+              <p><strong>Local:</strong> ${escapeHtml(device.location || 'Não informado')}</p>
+              <p><strong>Fluxo:</strong> ${(parseFloat(device.waterFlow) || 5.0).toFixed(1)} L/min</p>
+          </div>
+          <div class="device-actions">
+              <button class="device-btn primary" onclick="configureDevice('${device.id}')" title="Configurar dispositivo">
+                  ⚙️ Configurar
+              </button>
+              <button class="device-btn secondary" onclick="removeDevice('${device.id}')" title="Remover dispositivo">
+                  🗑️ Remover
+              </button>
+          </div>
+      `;
+      devicesGrid.appendChild(deviceCard);
   });
 }
+
+// Função auxiliar para escapar HTML (segurança)
+function escapeHtml(text = '') {
+  const map = {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#039;'
+  };
+  return text.toString().replace(/[&<>"']/g, m => map[m]);
+}
+
 
 function updateDeviceSelects() {
   // Atualizar select de configuração
@@ -310,6 +329,33 @@ function updateDeviceSelects() {
       scheduleDevice.appendChild(option);
     });
   }
+  
+  setupRealtimeStatus();
+
+}
+
+function setupRealtimeStatus() {
+  // Remove listeners antigos para evitar duplicatas
+  if (window.deviceListeners) {
+      Object.values(window.deviceListeners).forEach(unsub => unsub());
+  }
+  
+  window.deviceListeners = {};
+  
+  userDevices.forEach(device => {
+      const arduinoRef = ref(database, `arduinos/${device.arduinoId}`);
+      const listener = onValue(arduinoRef, (snapshot) => {
+          if (snapshot.exists()) {
+              const arduinoData = snapshot.val();
+              const deviceIndex = userDevices.findIndex(d => d.id === device.id);
+              if (deviceIndex !== -1) {
+                  userDevices[deviceIndex].online = arduinoData.online ?? false;
+                  renderDevicesList(); // Atualiza UI automaticamente
+              }
+          }
+      });
+      window.deviceListeners[device.id] = listener;
+  });
 }
 
 function loadDeviceConfig() {
