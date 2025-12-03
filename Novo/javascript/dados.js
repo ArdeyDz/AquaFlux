@@ -573,3 +573,305 @@ function showInfo(message, title = null, duration = 5000) { return showToast(mes
 
 // ========== FIM ==========
 console.log('✅ Script dados.js carregado e pronto.');
+
+// ========== OTIMIZAÇÕES PARA TELA DE DADOS ==========
+
+// Variáveis para paginação
+let currentPage = 1;
+let itemsPerPage = 10;
+let filteredHistory = [];
+
+// Inicializar funcionalidades da tela de dados
+function initializeDataScreen() {
+    // Tabs de Views (Gráficos/Insights)
+    document.querySelectorAll('.section-tab').forEach(tab => {
+        tab.addEventListener('click', function() {
+            const view = this.dataset.view;
+            
+            document.querySelectorAll('.section-tab').forEach(t => t.classList.remove('active'));
+            this.classList.add('active');
+            
+            document.querySelectorAll('.view-content').forEach(v => v.classList.remove('active'));
+            document.getElementById(view + 'View').classList.add('active');
+        });
+    });
+    
+    // Collapse do histórico
+    const historyHeader = document.getElementById('historyHeader');
+    const historySection = document.querySelector('.history-section-new');
+    const collapseBtn = document.getElementById('collapseHistoryBtn');
+    
+    if (historyHeader && collapseBtn) {
+        historyHeader.addEventListener('click', function() {
+            historySection.classList.toggle('collapsed');
+        });
+    }
+    
+    // Paginação
+    const prevBtn = document.getElementById('prevPageBtn');
+    const nextBtn = document.getElementById('nextPageBtn');
+    
+    if (prevBtn) {
+        prevBtn.addEventListener('click', () => {
+            if (currentPage > 1) {
+                currentPage--;
+                renderHistoryTable();
+                updatePagination();
+            }
+        });
+    }
+    
+    if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+            const totalPages = Math.ceil(filteredHistory.length / itemsPerPage);
+            if (currentPage < totalPages) {
+                currentPage++;
+                renderHistoryTable();
+                updatePagination();
+            }
+        });
+    }
+    
+    // Filtros
+    const searchInput = document.getElementById('searchHistory');
+    const actionFilter = document.getElementById('actionFilter');
+    const dateFilter = document.getElementById('dateFilter');
+    
+    if (searchInput) {
+        searchInput.addEventListener('input', () => {
+            currentPage = 1;
+            applyFilters();
+        });
+    }
+    
+    if (actionFilter) {
+        actionFilter.addEventListener('change', () => {
+            currentPage = 1;
+            applyFilters();
+        });
+    }
+    
+    if (dateFilter) {
+        dateFilter.addEventListener('change', () => {
+            currentPage = 1;
+            applyFilters();
+        });
+    }
+}
+
+// Aplicar filtros no histórico
+function applyFilters() {
+    const searchTerm = document.getElementById('searchHistory')?.value.toLowerCase() || '';
+    const actionType = document.getElementById('actionFilter')?.value || 'all';
+    const selectedDate = document.getElementById('dateFilter')?.value || '';
+    
+    filteredHistory = allHistory.filter(record => {
+        // Filtro de busca
+        const matchesSearch = !searchTerm || 
+            record.espName.toLowerCase().includes(searchTerm) ||
+            record.data.toLowerCase().includes(searchTerm);
+        
+        // Filtro de ação (implementar lógica se tiver tipos diferentes)
+        const matchesAction = actionType === 'all'; // || record.type === actionType
+        
+        // Filtro de data
+        const matchesDate = !selectedDate || record.data.startsWith(selectedDate.split('-').reverse().join('/'));
+        
+        return matchesSearch && matchesAction && matchesDate;
+    });
+    
+    renderHistoryTable();
+    updatePagination();
+    updateHistoryCount();
+}
+
+// Renderizar tabela de histórico com paginação
+function renderHistoryTable() {
+    const tableBody = document.getElementById('historyTableBody');
+    if (!tableBody) return;
+    
+    tableBody.innerHTML = '';
+    
+    const start = (currentPage - 1) * itemsPerPage;
+    const end = start + itemsPerPage;
+    const pageData = filteredHistory.slice(start, end);
+    
+    if (pageData.length === 0) {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td colspan="6" style="text-align: center; padding: 40px; color: var(--gray-500);">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 48px; height: 48px; margin: 0 auto 15px; opacity: 0.5;">
+                    ircle cx="12" cy="12" r="10"/>
+                    <path d="M16 16s-1.5-2-4-2-4 2-4 2"/>
+                    <line x1="9" y1="9" x2="9.01" y2="9"/>
+                    <line x1="15" y1="9" x2="15.01" y2="9"/>
+                </svg>
+                <div style="font-size: 16px; font-weight: 600;">Nenhum registro encontrado</div>
+                <div style="font-size: 13px; margin-top: 5px;">Tente ajustar os filtros</div>
+            </td>
+        `;
+        tableBody.appendChild(row);
+        return;
+    }
+    
+    pageData.forEach(record => {
+        const row = document.createElement('tr');
+        const timeParts = (record.tempoLigado || '00:00:00').split(':');
+        const timeMinutes = (parseInt(timeParts[0] || 0) || 0) * 60 + (parseInt(timeParts[1] || 0) || 0);
+        const consumption = Math.round((Number(record.lm) || 0) * timeMinutes);
+        
+        row.innerHTML = `
+            <td>${record.data} ${record.tempoLigado}</td>
+            <td><span class="device-badge">${record.espName}</span></td>
+            <td><span class="action-badge auto">Irrigação</span></td>
+            <td>${record.tempoLigado}</td>
+            <td>${consumption}L</td>
+            <td><span class="status-badge-new">Online</span></td>
+        `;
+        
+        tableBody.appendChild(row);
+    });
+}
+
+// Atualizar paginação
+function updatePagination() {
+    const totalPages = Math.ceil(filteredHistory.length / itemsPerPage);
+    const paginationNumbers = document.getElementById('paginationNumbers');
+    const prevBtn = document.getElementById('prevPageBtn');
+    const nextBtn = document.getElementById('nextPageBtn');
+    
+    if (!paginationNumbers) return;
+    
+    paginationNumbers.innerHTML = '';
+    
+    // Desabilitar botões conforme necessário
+    if (prevBtn) prevBtn.disabled = currentPage === 1;
+    if (nextBtn) nextBtn.disabled = currentPage === totalPages || totalPages === 0;
+    
+    // Lógica de exibição de números
+    let pages = [];
+    
+    if (totalPages <= 7) {
+        // Mostrar todas as páginas
+        pages = Array.from({length: totalPages}, (_, i) => i + 1);
+    } else {
+        // Lógica com reticências
+        if (currentPage <= 3) {
+            pages = [1, 2, 3, 4, '...', totalPages];
+        } else if (currentPage >= totalPages - 2) {
+            pages = [1, '...', totalPages - 3, totalPages - 2, totalPages - 1, totalPages];
+        } else {
+            pages = [1, '...', currentPage - 1, currentPage, currentPage + 1, '...', totalPages];
+        }
+    }
+    
+    pages.forEach(page => {
+        if (page === '...') {
+            const dots = document.createElement('span');
+            dots.className = 'page-dots';
+            dots.textContent = '...';
+            paginationNumbers.appendChild(dots);
+        } else {
+            const pageBtn = document.createElement('span');
+            pageBtn.className = 'page-num' + (page === currentPage ? ' active' : '');
+            pageBtn.textContent = page;
+            pageBtn.addEventListener('click', () => {
+                currentPage = page;
+                renderHistoryTable();
+                updatePagination();
+            });
+            paginationNumbers.appendChild(pageBtn);
+        }
+    });
+}
+
+// Atualizar contador de histórico
+function updateHistoryCount() {
+    const countElement = document.getElementById('historyCount');
+    if (countElement) {
+        countElement.textContent = filteredHistory.length;
+    }
+}
+
+// Atualizar estatísticas dos gráficos
+function updateChartStats(stats) {
+    const totalEl = document.getElementById('chartTotalActivations');
+    const avgEl = document.getElementById('chartAvgPerDay');
+    const trendEl = document.getElementById('chartTrend');
+    
+    if (totalEl) totalEl.textContent = stats.activationsMonth || 0;
+    if (avgEl) avgEl.textContent = Math.round((stats.activationsMonth || 0) / 30);
+    if (trendEl) trendEl.textContent = '+18%';
+    
+    // Detectar horário de pico
+    const peakHour = stats.activationsByHour.indexOf(Math.max(...stats.activationsByHour));
+    const peakEl = document.getElementById('peakHour');
+    if (peakEl && peakHour >= 0) {
+        peakEl.textContent = `${peakHour}:00 - ${peakHour + 1}:00`;
+    }
+}
+
+// Atualizar círculos de progresso de água
+function updateWaterCircles(stats) {
+    const dailyPercent = Math.min((stats.consumptionDaily / 50) * 100, 100);
+    const weeklyPercent = Math.min((stats.consumptionWeekly / 350) * 100, 100);
+    const monthlyPercent = Math.min((stats.consumptionMonthly / 1500) * 100, 100);
+    
+    const dailyCircle = document.querySelector('.circle-progress.daily');
+    const weeklyCircle = document.querySelector('.circle-progress.weekly');
+    const monthlyCircle = document.querySelector('.circle-progress.monthly');
+    
+    if (dailyCircle) dailyCircle.setAttribute('stroke-dasharray', `${dailyPercent}, 100`);
+    if (weeklyCircle) weeklyCircle.setAttribute('stroke-dasharray', `${weeklyPercent}, 100`);
+    if (monthlyCircle) monthlyCircle.setAttribute('stroke-dasharray', `${monthlyPercent}, 100`);
+}
+
+// Sobrescrever função processAndDisplayData
+const originalProcessAndDisplayData = window.processAndDisplayData || processAndDisplayData;
+window.processAndDisplayData = function() {
+    if (typeof originalProcessAndDisplayData === 'function') {
+        originalProcessAndDisplayData();
+    }
+    
+    const stats = calculateStatistics();
+    updateChartStats(stats);
+    updateWaterCircles(stats);
+    
+    // Inicializar histórico filtrado
+    filteredHistory = [...allHistory];
+    currentPage = 1;
+    renderHistoryTable();
+    updatePagination();
+    updateHistoryCount();
+};
+
+// Inicializar quando carregar a seção de dados
+document.addEventListener('DOMContentLoaded', () => {
+    initializeDataScreen();
+});
+
+// Também inicializar quando navegar para a seção
+const dadosMenuItem = document.querySelector('.menu-item[data-section="dados"]');
+if (dadosMenuItem) {
+    dadosMenuItem.addEventListener('click', () => {
+        setTimeout(() => {
+            if (!chartsInitialized) {
+                initializeCharts();
+                chartsInitialized = true;
+            }
+            
+            // Atualizar dados ao abrir
+            if (allHistory.length > 0) {
+                const stats = calculateStatistics();
+                updateChartStats(stats);
+                updateWaterCircles(stats);
+                filteredHistory = [...allHistory];
+                renderHistoryTable();
+                updatePagination();
+                updateHistoryCount();
+            }
+        }, 100);
+    });
+}
+
+console.log('✅ Tela de dados otimizada carregada!');
