@@ -4377,8 +4377,7 @@ body.dark-mode .page-num:hover {
             </div>
         </div>
 
-        <!-- ========== DADOS ========== -->
-  <!-- ========== SEÇÃO DADOS - VERSÃO OTIMIZADA ========== -->
+   <!-- ========== SEÇÃO DADOS - VERSÃO CORRIGIDA ========== -->
 <div id="dados" class="content-section">
     <!-- Header com controles -->
     <div class="header data-header">
@@ -4399,10 +4398,7 @@ body.dark-mode .page-num:hover {
             <div class="control-group">
                 <label>Dispositivo</label>
                 <select id="deviceFilter" class="filter-select">
-                    <option value="all">
-                        <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2"/></svg>
-                        Todos os Dispositivos
-                    </option>
+                    <option value="all">Todos os Dispositivos</option>
                 </select>
             </div>
             <div class="control-group">
@@ -4664,7 +4660,7 @@ body.dark-mode .page-num:hover {
                         </div>
                     </div>
                     <div class="chart-card-body">
-                        nvass id="activationsChart"></canvas>
+                        anvas id="activationsChart"></canvas>
                     </div>
                     <div class="chart-card-footer">
                         <div class="chart-stat">
@@ -4696,7 +4692,7 @@ body.dark-mode .page-num:hover {
                         </div>
                     </div>
                     <div class="chart-card-body">
-                        nvas id="timeeChart"></canvas>
+                        anvas id="timeChart"></canvas>
                     </div>
                     <div class="chart-legend-inline">
                         <span class="legend-item">
@@ -4722,7 +4718,7 @@ body.dark-mode .page-num:hover {
                         </div>
                     </div>
                     <div class="chart-card-body">
-                        nvas id="hourrlyChart"></canvas>
+                        anvas id="hourlyChart"></canvas>
                     </div>
                     <div class="chart-insight">
                         <span class="insight-icon">
@@ -4751,7 +4747,7 @@ body.dark-mode .page-num:hover {
                     </div>
                     <div class="chart-card-body efficiency-body">
                         <div class="efficiency-chart-wrapper">
-                            nvas id=""efficiencyChart"></canvas>
+                            anvas id="efficiencyChart"></canvas>
                             <div class="efficiency-center">
                                 <span class="efficiency-value" id="efficiencyMainValue">98%</span>
                                 <span class="efficiency-label">Sucesso</span>
@@ -4876,7 +4872,7 @@ body.dark-mode .page-num:hover {
     </div>
 
     <!-- Histórico Colapsável -->
-    <div class="history-section-new">
+    <div class="history-section-new collapsed">
         <div class="section-header collapsible" id="historyHeader">
             <h3>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -4891,6 +4887,13 @@ body.dark-mode .page-num:hover {
                     <polyline points="6 9 12 15 18 9"/>
                 </svg>
             </button>
+        </div>
+
+        <!-- Preview com últimos 3 registros -->
+        <div class="history-preview" id="historyPreview">
+            <div class="preview-items">
+                <!-- Será preenchido dinamicamente -->
+            </div>
         </div>
 
         <div class="history-collapsible-content" id="historyContent">
