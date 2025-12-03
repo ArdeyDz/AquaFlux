@@ -5,153 +5,221 @@
 #include <NTPClient.h>
 #include <WiFiUdp.h>
 
-// Configurações do Firebase
+// ============================================================
 #define FIREBASE_HOST "aqua-flux-default-rtdb.firebaseio.com"
 #define FIREBASE_AUTH "AIzaSyBycnpeGWw-ecRDXLxdOr_NAMhfQzLWwp4"
 
-// ID único do Arduino
 const String ARDUINO_ID = "ESP_001";
+const int RELAY_PIN = 2;
+const int LED_PIN = 16;
 
-// Pinos
-const int RELAY_PIN = 2; // D4 no NodeMCU
-const int LED_PIN = 16; // LED interno
-
-// Objetos Firebase
+// ============================================================
 FirebaseData firebaseData;
 FirebaseConfig config;
 FirebaseAuth auth;
 
-// NTP para obter data/hora
 WiFiUDP ntpUDP;
-NTPClient timeClient(ntpUDP, "pool.ntp.org", -3 * 3600, 60000); // UTC-3 (Brasília)
+NTPClient timeClient(ntpUDP, "pool.ntp.org", -3 * 3600, 60000);
 
-// Variáveis de controle
 bool relayState = false;
 bool lastRelayState = false;
 bool firebaseReady = false;
 
-// Variáveis para histórico
 unsigned long relayOnTime = 0;
 String currentUserId = "";
+String deviceFirebaseId = "";
 
-// Timers
+String lastChangeType = "manual";
+bool hasActiveSchedule = false;
+bool scheduleRelayState = false;
+
 unsigned long lastUpdate = 0;
 unsigned long lastHeartbeat = 0;
+unsigned long lastScheduleCheck = 0;
 
-// ⚡ OTIMIZADO: Intervalos reduzidos para máxima velocidade
-const unsigned long UPDATE_INTERVAL = 500;    // 2000ms → 500ms (4X mais rápido!)
-const unsigned long HEARTBEAT_INTERVAL = 5000; // 10000ms → 5000ms (2X mais rápido!)
+const unsigned long UPDATE_INTERVAL = 500;
+const unsigned long HEARTBEAT_INTERVAL = 5000;
+const unsigned long SCHEDULE_CHECK_INTERVAL = 10000;
 
-void setup() {
-  Serial.begin(115200);
-  
-  // ⚡ OTIMIZAÇÃO: Aumentar velocidade do CPU para 160MHz
-  system_update_cpu_freq(160); // 80MHz → 160MHz (2X mais rápido!)
-  
-  Serial.println();
-  Serial.println("===== AQUAFLUX ESP8266 OTIMIZADO =====");
-  Serial.println("ID: " + ARDUINO_ID);
-  Serial.println("CPU: 160MHz | Update: 500ms");
-  Serial.println("======================================");
+// ============================================================
+String formatDuration(unsigned long ms) {
+  unsigned long totalSeconds = ms / 1000;
+  unsigned int milliseconds = ms % 1000;
+  unsigned int seconds = totalSeconds % 60;
+  unsigned long totalMinutes = totalSeconds / 60;
+  unsigned int minutes = totalMinutes % 60;
+  unsigned long hours = totalMinutes / 60;
 
-  // Configurar pinos
-  pinMode(RELAY_PIN, OUTPUT);
-  pinMode(LED_PIN, OUTPUT);
-
-  // Estado inicial
-  digitalWrite(RELAY_PIN, LOW);
-  digitalWrite(LED_PIN, HIGH); // LED aceso = inicializando
-
-  // Conectar ao Wi-Fi
-  connectToWiFi();
-
-  // Iniciar NTP
-  timeClient.begin();
-  timeClient.update();
-
-  // Configurar Firebase
-  setupFirebase();
-
-  // Registrar dispositivo
-  registerDevice();
-
-  Serial.println("Sistema iniciado e pronto!");
-  digitalWrite(LED_PIN, LOW); // LED apagado = funcionando
+  char buffer[16];
+  snprintf(buffer, sizeof(buffer), "%02lu:%02u:%02u.%03u",
+           hours, minutes, seconds, milliseconds);
+  return String(buffer);
 }
 
+String getFormattedDate() {
+  time_t epochTime = timeClient.getEpochTime();
+  struct tm *ptm = gmtime((time_t *)&epochTime);
+  return String(ptm->tm_mday) + "/" + String(ptm->tm_mon + 1) + "/" + String(ptm->tm_year + 1900);
+}
+
+String getFormattedTime() {
+  return timeClient.getFormattedTime();
+}
+
+// ============================================================
+void findDeviceFirebaseId() {
+  if (currentUserId == "" || !firebaseReady) {
+    Serial.println("⚠️  Não pode buscar deviceId: userId ou Firebase não pronto");
+    return;
+  }
+  
+  Serial.println("🔍 Buscando Device Firebase ID...");
+  String devicesPath = "users/" + currentUserId + "/devices";
+  
+  if (!Firebase.getJSON(firebaseData, devicesPath)) {
+    Serial.println("❌ Erro ao ler devices");
+    return;
+  }
+
+  String payload = firebaseData.payload();
+  if (payload == "null") {
+    Serial.println("❌ Devices vazio");
+    return;
+  }
+
+  int pos = 0;
+  while (true) {
+    pos = payload.indexOf("\"-", pos);
+    if (pos == -1) break;
+    
+    int endPos = payload.indexOf("\"", pos + 1);
+    if (endPos == -1) break;
+    
+    String deviceId = payload.substring(pos + 1, endPos);
+    pos = endPos;
+
+    String arduinoidPath = devicesPath + "/" + deviceId + "/arduinoid";
+    if (Firebase.getString(firebaseData, arduinoidPath)) {
+      String arduinoid = firebaseData.stringData();
+      Serial.println("  Device " + deviceId + " -> arduinoid: " + arduinoid);
+      
+      if (arduinoid == ARDUINO_ID) {
+        deviceFirebaseId = deviceId;
+        Serial.println("✅ Device Firebase ID encontrado: " + deviceFirebaseId);
+        return;
+      }
+    }
+  }
+  
+  Serial.println("❌ Device com arduinoid=" + ARDUINO_ID + " não encontrado");
+}
+
+// ============================================================
+void setup() {
+  Serial.begin(115200);
+  system_update_cpu_freq(160);
+  
+  Serial.println("\n\n===== AQUAFLUX v3.8 FINAL =====");
+
+  pinMode(RELAY_PIN, OUTPUT);
+  pinMode(LED_PIN, OUTPUT);
+  digitalWrite(RELAY_PIN, LOW);
+  digitalWrite(LED_PIN, HIGH);
+
+  connectToWiFi();
+  timeClient.begin();
+  timeClient.update();
+  setupFirebase();
+  registerDevice();
+
+  // BUSCA USERID E DEVICEID LOGO NO INÍCIO
+  Serial.println("\n🔄 Buscando configuração inicial...");
+  delay(2000);
+  
+  if (firebaseReady) {
+    // Busca controlledBy
+    String controlledByPath = "arduinos/" + ARDUINO_ID + "/controlledBy";
+    if (Firebase.getString(firebaseData, controlledByPath)) {
+      String tempUserId = firebaseData.stringData();
+      if (tempUserId != "" && tempUserId != "null") {
+        currentUserId = tempUserId;
+        Serial.println("✅ UserId inicial: " + currentUserId);
+        
+        // Busca deviceFirebaseId
+        findDeviceFirebaseId();
+      } else {
+        Serial.println("⚠️  ESP não está vinculado a nenhum usuário");
+        Serial.println("⚠️  Configure no site primeiro!");
+      }
+    }
+  }
+
+  Serial.println("\n✅ Sistema pronto!\n");
+  digitalWrite(LED_PIN, LOW);
+}
+
+// ============================================================
 void loop() {
-  // Verificar Wi-Fi
   if (WiFi.status() != WL_CONNECTED) {
-    Serial.println("Wi-Fi perdido! Reconectando...");
     digitalWrite(LED_PIN, HIGH);
     connectToWiFi();
     return;
   }
 
   unsigned long now = millis();
-
-  // Atualizar NTP
   timeClient.update();
 
-  // Verificar comandos do Firebase
   if (now - lastUpdate >= UPDATE_INTERVAL) {
     checkCommands();
     lastUpdate = now;
   }
 
-  // Enviar heartbeat
+  if (now - lastScheduleCheck >= SCHEDULE_CHECK_INTERVAL) {
+    updateScheduleState();
+    lastScheduleCheck = now;
+  }
+
   if (now - lastHeartbeat >= HEARTBEAT_INTERVAL) {
     sendHeartbeat();
     lastHeartbeat = now;
   }
 
-  // Controlar relé
   controlRelay();
-  
-  // ⚡ OTIMIZAÇÃO CRÍTICA: Substituir delay(100) por yield()
-  yield(); // ✅ Permite Wi-Fi funcionar sem bloquear
+  yield();
 }
 
+// ============================================================
 void connectToWiFi() {
   WiFiManager wifiManager;
   if (!wifiManager.autoConnect("AquaFlux_ESP001")) {
-    Serial.println("Falha na conexão. Reiniciando...");
     delay(3000);
     ESP.restart();
   }
-
-  Serial.println("✓ Conectado!");
-  Serial.println("IP: " + WiFi.localIP().toString());
-  Serial.println("RSSI: " + String(WiFi.RSSI()) + " dBm");
+  Serial.println("✅ Wi-Fi: " + WiFi.localIP().toString());
 }
 
+// ============================================================
 void setupFirebase() {
-  Serial.println("Configurando Firebase...");
+  Serial.println("🔥 Firebase...");
+  
   config.host = FIREBASE_HOST;
   config.signer.tokens.legacy_token = FIREBASE_AUTH;
   config.database_url = "https://" + String(FIREBASE_HOST) + "/";
   
   Firebase.begin(&config, &auth);
   Firebase.reconnectWiFi(true);
-  
-  delay(2000); // Aguardar conexão estabilizar
+  delay(2000);
 
-  // Teste de conexão
   if (Firebase.setString(firebaseData, "test", "ok")) {
     firebaseReady = true;
-    Serial.println("Firebase conectado!");
+    Serial.println("✅ Firebase OK");
     Firebase.deleteNode(firebaseData, "test");
-  } else {
-    Serial.println("Erro Firebase: " + firebaseData.errorReason());
-    firebaseReady = false;
   }
 }
 
+// ============================================================
 void registerDevice() {
   if (!firebaseReady) return;
-
-  Serial.println("Registrando dispositivo...");
-  String path = "arduinos/" + ARDUINO_ID;
 
   FirebaseJson json;
   json.set("id", ARDUINO_ID);
@@ -160,63 +228,194 @@ void registerDevice() {
   json.set("lastSeen", String(millis()));
   json.set("ip", WiFi.localIP().toString());
   json.set("rssi", WiFi.RSSI());
-  json.set("firmware", "2.0.0-FAST"); // ⚡ Versão otimizada
-  json.set("userId", "");
-  json.set("deviceName", "");
-  json.set("lastLinked", "");
+  json.set("firmware", "3.8.0");
+  json.set("uptime", millis());
 
-  if (Firebase.setJSON(firebaseData, path, json)) {
-    Serial.println("Dispositivo registrado: " + ARDUINO_ID);
-  } else {
-    Serial.println("Erro no registro: " + firebaseData.errorReason());
-  }
+  Firebase.updateNode(firebaseData, "arduinos/" + ARDUINO_ID, json);
 }
 
+// ============================================================
 void checkCommands() {
   if (!firebaseReady) return;
 
-  String path = "arduinos/" + ARDUINO_ID + "/state";
-
-  if (Firebase.getBool(firebaseData, path)) {
+  if (Firebase.getBool(firebaseData, "arduinos/" + ARDUINO_ID + "/state")) {
     bool newState = firebaseData.boolData();
-    if (newState != relayState) {
+    if (!hasActiveSchedule && newState != relayState) {
       relayState = newState;
-      Serial.println("⚡ Comando recebido: " + String(relayState ? "LIGAR" : "DESLIGAR"));
+      lastChangeType = "manual";
     }
   }
   
-  // ✅ CORRIGIDO: Buscar userId do campo controlledBy
-  String controlledByPath = "arduinos/" + ARDUINO_ID + "/controlledBy";
-  if (Firebase.getString(firebaseData, controlledByPath)) {
+  if (Firebase.getString(firebaseData, "arduinos/" + ARDUINO_ID + "/controlledBy")) {
     String tempUserId = firebaseData.stringData();
-    if (tempUserId != "" && tempUserId != "null") {
+    if (tempUserId != "" && tempUserId != "null" && tempUserId != currentUserId) {
       currentUserId = tempUserId;
-      Serial.println("✓ UserId detectado: " + currentUserId);
+      Serial.println("👤 UserId atualizado: " + currentUserId);
+      findDeviceFirebaseId();
     }
   }
 }
 
+// ============================================================
+void updateScheduleState() {
+  Serial.println("\n========== AGENDAMENTOS ==========");
+  
+  hasActiveSchedule = false;
+  scheduleRelayState = false;
+
+  if (currentUserId == "") {
+    Serial.println("❌ UserId vazio");
+    Serial.println("==================================\n");
+    return;
+  }
+
+  String nowTime = getFormattedTime();
+  int nowHour = nowTime.substring(0, 2).toInt();
+  int nowMin = nowTime.substring(3, 5).toInt();
+  int nowTotal = nowHour * 60 + nowMin;
+
+  time_t epochTime = timeClient.getEpochTime();
+  struct tm *ptm = localtime(&epochTime);
+  int weekDay = ptm->tm_wday;
+
+  Serial.println("⏰ " + nowTime + " (" + String(nowTotal) + " min)");
+  Serial.println("📅 Dia " + String(weekDay));
+  Serial.println("👤 User: " + currentUserId);
+  Serial.println("📱 DeviceId: " + (deviceFirebaseId == "" ? "VAZIO!" : deviceFirebaseId));
+
+  String schedulesPath = "users/" + currentUserId + "/schedules";
+
+  if (!Firebase.getJSON(firebaseData, schedulesPath)) return;
+
+  String payload = firebaseData.payload();
+  if (payload == "null" || payload.length() < 5) {
+    Serial.println("❌ Sem schedules");
+    return;
+  }
+
+  int pos = 0;
+  int num = 0;
+  
+  while (true) {
+    pos = payload.indexOf("\"-", pos);
+    if (pos == -1) break;
+    
+    int endPos = payload.indexOf("\"", pos + 1);
+    if (endPos == -1) break;
+    
+    String scheduleId = payload.substring(pos + 1, endPos);
+    pos = endPos;
+    num++;
+
+    Serial.println("\n#" + String(num) + " " + scheduleId);
+    String basePath = schedulesPath + "/" + scheduleId;
+
+    bool active = false;
+    if (Firebase.getBool(firebaseData, basePath + "/active")) {
+      active = firebaseData.boolData();
+    }
+    if (!active) {
+      Serial.println("  ⏭️  Inativo");
+      continue;
+    }
+
+    String scheduleDeviceId = "";
+    if (Firebase.getString(firebaseData, basePath + "/deviceId")) {
+      scheduleDeviceId = firebaseData.stringData();
+      scheduleDeviceId.trim();
+    }
+    
+    Serial.println("  deviceId: '" + scheduleDeviceId + "'");
+    
+    // ACEITA ESP_001 OU O ID DO FIREBASE
+    bool deviceMatch = false;
+    if (scheduleDeviceId == ARDUINO_ID) {
+      deviceMatch = true;
+      Serial.println("  ✓ Match direto com ESP_001");
+    } else if (deviceFirebaseId != "" && scheduleDeviceId == deviceFirebaseId) {
+      deviceMatch = true;
+      Serial.println("  ✓ Match com deviceFirebaseId");
+    } else {
+      Serial.println("  ❌ Não corresponde");
+    }
+    
+    if (!deviceMatch) continue;
+
+    String daysPath = basePath + "/days";
+    bool dayValid = false;
+    
+    if (Firebase.getJSON(firebaseData, daysPath)) {
+      String daysPayload = firebaseData.payload();
+      
+      if (daysPayload.startsWith("[")) {
+        dayValid = (daysPayload.indexOf("\"" + String(weekDay) + "\"") != -1);
+      } else if (daysPayload.startsWith("{")) {
+        if (Firebase.getString(firebaseData, daysPath + "/" + String(weekDay))) {
+          String dayValue = firebaseData.stringData();
+          dayValid = (dayValue != "" && dayValue != "null");
+        }
+      }
+    }
+    
+    if (!dayValid) {
+      Serial.println("  ⏭️  Dia não configurado");
+      continue;
+    }
+
+    String startStr = "", endStr = "";
+    if (Firebase.getString(firebaseData, basePath + "/start")) startStr = firebaseData.stringData();
+    if (Firebase.getString(firebaseData, basePath + "/end")) endStr = firebaseData.stringData();
+
+    if (startStr.length() < 5 || endStr.length() < 5) continue;
+
+    int startTotal = startStr.substring(0, 2).toInt() * 60 + startStr.substring(3, 5).toInt();
+    int endTotal = endStr.substring(0, 2).toInt() * 60 + endStr.substring(3, 5).toInt();
+
+    Serial.println("  " + startStr + "-" + endStr);
+
+    if (nowTotal >= startTotal && nowTotal <= endTotal) {
+      Serial.println("  ✅ DENTRO DO HORÁRIO!");
+      hasActiveSchedule = true;
+      scheduleRelayState = true;
+      Serial.println("==================================\n");
+      return;
+    }
+  }
+  
+  Serial.println("\n❌ Nenhum ativo agora");
+  Serial.println("==================================\n");
+}
+
+// ============================================================
 void controlRelay() {
-  if (relayState != lastRelayState) {
-    digitalWrite(RELAY_PIN, relayState ? HIGH : LOW);
-    Serial.println("⚡ Relé: " + String(relayState ? "LIGADO" : "DESLIGADO"));
+  bool desiredState = relayState;
 
-    // Se o relé LIGOU, salvar histórico
-    if (relayState == true) {
-      relayOnTime = millis(); // Marca o tempo que ligou
-      saveHistory(); // Salva o histórico
+  if (hasActiveSchedule) {
+    desiredState = scheduleRelayState;
+    lastChangeType = "auto";
+  }
+
+  if (desiredState != lastRelayState) {
+    digitalWrite(RELAY_PIN, desiredState ? HIGH : LOW);
+
+    if (desiredState) {
+      relayOnTime = millis();
+      Serial.println("\n🔴 LIGANDO (" + lastChangeType + ")\n");
+    } else {
+      unsigned long durationMs = millis() - relayOnTime;
+      Serial.println("\n⚫ DESLIGANDO (" + formatDuration(durationMs) + ")\n");
+      saveHistory(durationMs);
     }
 
-    // Atualizar status no Firebase
+    relayState = desiredState;
+    lastRelayState = desiredState;
     updateStatus();
-    lastRelayState = relayState;
   }
 }
 
+// ============================================================
 void updateStatus() {
   if (!firebaseReady) return;
-
-  String path = "arduinos/" + ARDUINO_ID;
 
   FirebaseJson json;
   json.set("online", true);
@@ -225,15 +424,12 @@ void updateStatus() {
   json.set("rssi", WiFi.RSSI());
   json.set("uptime", millis());
 
-  if (Firebase.updateNode(firebaseData, path, json)) {
-    Serial.println("Status atualizado");
-  }
+  Firebase.updateNode(firebaseData, "arduinos/" + ARDUINO_ID, json);
 }
 
+// ============================================================
 void sendHeartbeat() {
   if (!firebaseReady) return;
-
-  String path = "arduinos/" + ARDUINO_ID;
 
   FirebaseJson json;
   json.set("online", true);
@@ -242,72 +438,31 @@ void sendHeartbeat() {
   json.set("uptime", millis());
   json.set("freeHeap", ESP.getFreeHeap());
 
-  if (Firebase.updateNode(firebaseData, path, json)) {
-    Serial.println("⚡ Heartbeat (RSSI: " + String(WiFi.RSSI()) + " dBm)");
-  }
+  Firebase.updateNode(firebaseData, "arduinos/" + ARDUINO_ID, json);
 }
 
-// ========== FUNÇÃO CORRIGIDA: SALVAR HISTÓRICO NA RAIZ ==========
-void saveHistory() {
-  if (!firebaseReady) {
-    Serial.println("❌ Firebase não está pronto");
-    return;
-  }
+// ============================================================
+void saveHistory(unsigned long onDurationMs) {
+  if (!firebaseReady) return;
 
-  // Obter data e hora atual
   String currentDate = getFormattedDate();
-  String currentTime = getFormattedTime();
+  String durationStr = formatDuration(onDurationMs);
   
-  // Buscar l/m do dispositivo vinculado ao usuário (se existir)
-  float waterFlow = 10.0; // Valor padrão
-  
-  if (currentUserId != "" && currentUserId != "null") {
-    String lmPath = "users/" + currentUserId + "/devices/-ObmInC4-1Bf3ZzhhrqS/waterFlow";
-    if (Firebase.getFloat(firebaseData, lmPath)) {
+  float waterFlow = 10.0;
+  if (deviceFirebaseId != "" && currentUserId != "") {
+    if (Firebase.getFloat(firebaseData, "users/" + currentUserId + "/devices/" + deviceFirebaseId + "/waterFlow")) {
       waterFlow = firebaseData.floatData();
-      Serial.println("✓ L/M obtido: " + String(waterFlow));
     }
-  } else {
-    Serial.println("⚠ UserId vazio, usando L/M padrão");
   }
-  
-  // ✅ CORRIGIDO: Salvar histórico na RAIZ com ID do ESP
-  String historyPath = "history/" + ARDUINO_ID;
   
   FirebaseJson historyJson;
   historyJson.set("data", currentDate);
-  historyJson.set("tempoLigado", currentTime);
+  historyJson.set("tempoLigado", durationStr);
   historyJson.set("lm", waterFlow);
-  historyJson.set("espId", ARDUINO_ID); // ✅ Adiciona ID do ESP
-  historyJson.set("userId", currentUserId == "" ? "N/A" : currentUserId); // ✅ Salva userId se existir
+  historyJson.set("espId", ARDUINO_ID);
+  historyJson.set("userId", currentUserId);
+  historyJson.set("tipo", lastChangeType);
   
-  // Push cria um novo ID único automaticamente
-  if (Firebase.pushJSON(firebaseData, historyPath, historyJson)) {
-    Serial.println("✅ Histórico salvo na raiz!");
-    Serial.println("ESP ID: " + ARDUINO_ID);
-    Serial.println("Data: " + currentDate);
-    Serial.println("Tempo: " + currentTime);
-    Serial.println("L/M: " + String(waterFlow));
-    Serial.println("UserId: " + (currentUserId == "" ? "N/A" : currentUserId));
-  } else {
-    Serial.println("❌ Erro ao salvar histórico: " + firebaseData.errorReason());
-  }
-}
-
-// Função auxiliar para obter data formatada
-String getFormattedDate() {
-  time_t epochTime = timeClient.getEpochTime();
-  struct tm *ptm = gmtime((time_t *)&epochTime);
-  
-  int day = ptm->tm_mday;
-  int month = ptm->tm_mon + 1;
-  int year = ptm->tm_year + 1900;
-  
-  String dateStr = String(day) + "/" + String(month) + "/" + String(year);
-  return dateStr;
-}
-
-// Função auxiliar para obter hora formatada
-String getFormattedTime() {
-  return timeClient.getFormattedTime();
+  Firebase.pushJSON(firebaseData, "history/" + ARDUINO_ID, historyJson);
+  Serial.println("💾 Histórico salvo!");
 }

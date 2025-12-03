@@ -5,6 +5,16 @@
     box-sizing: border-box;
 }
 
+.terra{
+    color: #353994;
+}
+
+span{
+    background-color: #353994;
+    border-radius: 3px;
+    width: 75px;
+}
+
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     background: #f8f9fa;
@@ -16,12 +26,17 @@ body {
 
 /* Header com o mesmo gradiente do index */
 .main-header {
+    align-items: center;
     background: linear-gradient(135deg, #209cb4 0%, #353994 100%);
     color: white;
     padding: 15px 0;
+    height: 84px;
     box-shadow: 0 4px 15px rgba(0,0,0,0.1);
     position: relative;
     z-index: 100;
+    background: rgba(255, 255, 255, 0.103);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
 }
 
 .header-content {
@@ -132,7 +147,7 @@ body {
 .logo-text {
     font-size: 1.5rem;
     font-weight: bold;
-    color: #333;
+    color: #353994;
 }
 
 .conversations-section {
@@ -279,6 +294,7 @@ body {
 }
 
 .welcome-content {
+    margin-top: 60px;
     width: 100%;
 }
 
@@ -694,7 +710,7 @@ body {
     }
 }
 .ia{
-
+    
     max-height: 50px;
 
 }
