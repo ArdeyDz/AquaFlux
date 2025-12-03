@@ -133,7 +133,13 @@ document.getElementById('documento').addEventListener('input', function(e) {
           <div class="form-group">
             <input type="password" id="senha" placeholder="Crie uma senha" required />
           </div>
-
+          <div class="terms-container">
+            <label class="terms-label">
+              <input type="checkbox" id="acceptTerms">
+              Li e aceito os 
+              <a href="termos.html" target="_blank" class="terms-link">Termos de Uso</a>
+            </label>
+          </div>
           <!-- Botão para enviar o formulário e cadastrar -->
           <button type="submit" class="btn-primary" id="submitBtn">Cadastrar</button>
         </form>
@@ -211,6 +217,22 @@ document.getElementById('documento').addEventListener('input', function(e) {
     animateText(formProfissional);
   });
 </script>
+<div id="emailVerifyOverlay" class="email-verify-overlay" style="display:none;">
+  <div class="email-verify-backdrop"></div>
+  <div class="email-verify-modal">
+    <div class="spinner"></div>
+    <h2>Verifique seu e-mail</h2>
+    <p>Enviamos um link de confirmação para o endereço cadastrado.</p>
+    <ol>
+      <li>Abra a sua caixa de e-mail.</li>
+      <li>Procure pelo e-mail de verificação do AquaFlux.</li>
+      <li>Clique no link de confirmação para ativar sua conta.</li>
+      <li>Depois, volte para a tela de login e acesse com seu CPF/CNPJ e senha.</li>
+    </ol>
+    <button id="goToLoginBtn" class="btn-go-login">Ir para tela de login</button>
+  </div>
+</div>
+
 
 </body>
 </html>
