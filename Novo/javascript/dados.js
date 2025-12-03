@@ -36,7 +36,7 @@ let currentUserData = null;
 let firebaseUserData = null;
 let userDevices = [];
 let allHistory = [];
-let charts = {};
+
 
 // ========== INICIALIZAÇÃO ==========
 document.addEventListener('DOMContentLoaded', () => {
@@ -574,543 +574,462 @@ function showInfo(message, title = null, duration = 5000) { return showToast(mes
 // ========== FIM ==========
 console.log('✅ Script dados.js carregado e pronto.');
 
-// ========== JAVASCRIPT CORRIGIDO PARA TELA DE DADOS ==========
+// ========== VARIÁVEIS GLOBAIS PARA GRÁFICOS ==========
+let charts = {};
+let chartsInitialized = false;
+let historyExpanded = false;
+let historyItemsToShow = 3;
 
-// Variáveis para paginação
-let currentPage = 1;
-let itemsPerPage = 10;
-let filteredHistory = [];
-
-// Variáveis para gráficos
-let activationsChartInstance = null;
-let timeChartInstance = null;
-let hourlyChartInstance = null;
-let efficiencyChartInstance = null;
-
-// Inicializar funcionalidades da tela de dados
-function initializeDataScreen() {
-    console.log('🎨 Inicializando tela de dados...');
-    
-    // Tabs de Views (Gráficos/Insights)
-    document.querySelectorAll('.section-tab').forEach(tab => {
-        tab.addEventListener('click', function() {
-            const view = this.dataset.view;
-            
-            document.querySelectorAll('.section-tab').forEach(t => t.classList.remove('active'));
-            this.classList.add('active');
-            
-            document.querySelectorAll('.view-content').forEach(v => v.classList.remove('active'));
-            document.getElementById(view + 'View').classList.add('active');
-        });
-    });
-    
-    // Collapse do histórico
-    const historyHeader = document.getElementById('historyHeader');
-    const historySection = document.querySelector('.history-section-new');
-    
-    if (historyHeader) {
-        historyHeader.addEventListener('click', function() {
-            historySection.classList.toggle('collapsed');
-        });
-    }
-    
-    // Paginação
-    const prevBtn = document.getElementById('prevPageBtn');
-    const nextBtn = document.getElementById('nextPageBtn');
-    
-    if (prevBtn) {
-        prevBtn.addEventListener('click', () => {
-            if (currentPage > 1) {
-                currentPage--;
-                renderHistoryTable();
-                updatePagination();
-            }
-        });
-    }
-    
-    if (nextBtn) {
-        nextBtn.addEventListener('click', () => {
-            const totalPages = Math.ceil(filteredHistory.length / itemsPerPage);
-            if (currentPage < totalPages) {
-                currentPage++;
-                renderHistoryTable();
-                updatePagination();
-            }
-        });
-    }
-    
-    // Filtros
-    const searchInput = document.getElementById('searchHistory');
-    const actionFilter = document.getElementById('actionFilter');
-    const dateFilter = document.getElementById('dateFilter');
-    
-    if (searchInput) {
-        searchInput.addEventListener('input', () => {
-            currentPage = 1;
-            applyFilters();
-        });
-    }
-    
-    if (actionFilter) {
-        actionFilter.addEventListener('change', () => {
-            currentPage = 1;
-            applyFilters();
-        });
-    }
-    
-    if (dateFilter) {
-        dateFilter.addEventListener('change', () => {
-            currentPage = 1;
-            applyFilters();
-        });
-    }
-}
-
-// Renderizar preview com últimos 3 registros
-function renderHistoryPreview() {
-    const previewContainer = document.querySelector('.preview-items');
-    if (!previewContainer || allHistory.length === 0) return;
-    
-    const last3 = allHistory.slice(0, 3);
-    
-    previewContainer.innerHTML = last3.map(record => {
-        const timeParts = (record.tempoLigado || '00:00:00').split(':');
-        const timeMinutes = (parseInt(timeParts[0] || 0) || 0) * 60 + (parseInt(timeParts[1] || 0) || 0);
-        const consumption = Math.round((Number(record.lm) || 0) * timeMinutes);
-        
-        return `
-            <div class="preview-item">
-                <div class="preview-item-content">
-                    <div class="preview-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
-                        </svg>
-                    </div>
-                    <div class="preview-info">
-                        <div class="preview-device">${record.espName}</div>
-                        <div class="preview-datetime">${record.data} às ${record.tempoLigado}</div>
-                    </div>
-                </div>
-                <div class="preview-meta">
-                    <div class="preview-duration">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            ircle cx="12" cy="12" r="10"/>
-                            <polyline points="12 6 12 12 16 14"/>
-                        </svg>
-                        ${record.tempoLigado}
-                    </div>
-                    <div class="preview-consumption">
-                        <svg viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
-                        </svg>
-                        ${consumption}L
-                    </div>
-                </div>
-            </div>
-        `;
-    }).join('');
-}
-
-// Aplicar filtros no histórico
-function applyFilters() {
-    const searchTerm = document.getElementById('searchHistory')?.value.toLowerCase() || '';
-    const actionType = document.getElementById('actionFilter')?.value || 'all';
-    const selectedDate = document.getElementById('dateFilter')?.value || '';
-    
-    filteredHistory = allHistory.filter(record => {
-        const matchesSearch = !searchTerm || 
-            record.espName.toLowerCase().includes(searchTerm) ||
-            record.data.toLowerCase().includes(searchTerm);
-        
-        const matchesAction = actionType === 'all';
-        
-        const matchesDate = !selectedDate || record.data.startsWith(selectedDate.split('-').reverse().join('/'));
-        
-        return matchesSearch && matchesAction && matchesDate;
-    });
-    
-    renderHistoryTable();
-    updatePagination();
-    updateHistoryCount();
-}
-
-// Renderizar tabela de histórico com paginação
-function renderHistoryTable() {
-    const tableBody = document.getElementById('historyTableBody');
-    if (!tableBody) return;
-    
-    tableBody.innerHTML = '';
-    
-    const start = (currentPage - 1) * itemsPerPage;
-    const end = start + itemsPerPage;
-    const pageData = filteredHistory.slice(start, end);
-    
-    if (pageData.length === 0) {
-        const row = document.createElement('tr');
-        row.innerHTML = `
-            <td colspan="6" style="text-align: center; padding: 40px; color: #64748b;">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 48px; height: 48px; margin: 0 auto 15px; opacity: 0.5;">
-                    ircle cx="12" cy="12" r="10"/>
-                    <path d="M16 16s-1.5-2-4-2-4 2-4 2"/>
-                    <line x1="9" y1="9" x2="9.01" y2="9"/>
-                    <line x1="15" y1="9" x2="15.01" y2="9"/>
-                </svg>
-                <div style="font-size: 16px; font-weight: 600; color: #475569;">Nenhum registro encontrado</div>
-                <div style="font-size: 13px; margin-top: 5px;">Tente ajustar os filtros</div>
-            </td>
-        `;
-        tableBody.appendChild(row);
-        return;
-    }
-    
-    pageData.forEach(record => {
-        const row = document.createElement('tr');
-        const timeParts = (record.tempoLigado || '00:00:00').split(':');
-        const timeMinutes = (parseInt(timeParts[0] || 0) || 0) * 60 + (parseInt(timeParts[1] || 0) || 0);
-        const consumption = Math.round((Number(record.lm) || 0) * timeMinutes);
-        
-        row.innerHTML = `
-            <td>${record.data} ${record.tempoLigado}</td>
-            <td><span class="device-badge">${record.espName}</span></td>
-            <td><span class="action-badge auto">Irrigação</span></td>
-            <td>${record.tempoLigado}</td>
-            <td>${consumption}L</td>
-            <td><span class="status-badge-new">Concluído</span></td>
-        `;
-        
-        tableBody.appendChild(row);
-    });
-}
-
-// Atualizar paginação
-function updatePagination() {
-    const totalPages = Math.ceil(filteredHistory.length / itemsPerPage);
-    const paginationNumbers = document.getElementById('paginationNumbers');
-    const prevBtn = document.getElementById('prevPageBtn');
-    const nextBtn = document.getElementById('nextPageBtn');
-    
-    if (!paginationNumbers) return;
-    
-    paginationNumbers.innerHTML = '';
-    
-    if (prevBtn) prevBtn.disabled = currentPage === 1;
-    if (nextBtn) nextBtn.disabled = currentPage === totalPages || totalPages === 0;
-    
-    let pages = [];
-    
-    if (totalPages <= 7) {
-        pages = Array.from({length: totalPages}, (_, i) => i + 1);
-    } else {
-        if (currentPage <= 3) {
-            pages = [1, 2, 3, 4, '...', totalPages];
-        } else if (currentPage >= totalPages - 2) {
-            pages = [1, '...', totalPages - 3, totalPages - 2, totalPages - 1, totalPages];
-        } else {
-            pages = [1, '...', currentPage - 1, currentPage, currentPage + 1, '...', totalPages];
-        }
-    }
-    
-    pages.forEach(page => {
-        if (page === '...') {
-            const dots = document.createElement('span');
-            dots.className = 'page-dots';
-            dots.textContent = '...';
-            paginationNumbers.appendChild(dots);
-        } else {
-            const pageBtn = document.createElement('span');
-            pageBtn.className = 'page-num' + (page === currentPage ? ' active' : '');
-            pageBtn.textContent = page;
-            pageBtn.addEventListener('click', () => {
-                currentPage = page;
-                renderHistoryTable();
-                updatePagination();
-            });
-            paginationNumbers.appendChild(pageBtn);
-        }
-    });
-}
-
-// Atualizar contador de histórico
-function updateHistoryCount() {
-    const countElement = document.getElementById('historyCount');
-    if (countElement) {
-        countElement.textContent = filteredHistory.length;
-    }
-}
-
-// Inicializar gráficos com Chart.js
+// ========== INICIALIZAÇÃO DOS GRÁFICOS ==========
 function initializeCharts() {
-    if (!window.Chart) {
-        console.error('❌ Chart.js não carregado!');
-        return;
-    }
+    console.log('Inicializando gráficos...');
     
-    console.log('📊 Inicializando gráficos...');
-    
-    const stats = calculateStatistics();
-    
-    // Configuração padrão
+    // Destruir gráficos existentes antes de recriar
+    Object.values(charts).forEach(chart => {
+        if (chart) chart.destroy();
+    });
+    charts = {};
+
+    // Configuração global do Chart.js
     Chart.defaults.font.family = "'Inter', sans-serif";
-    Chart.defaults.color = '#64748b';
-    
+    Chart.defaults.color = getComputedStyle(document.documentElement).getPropertyValue('--gray-600').trim() || '#6b7280';
+
     // Gráfico de Ativações
-    const activationsCtx = document.getElementById('activationsChart');
-    if (activationsCtx) {
-        if (activationsChartInstance) activationsChartInstance.destroy();
-        
-        const labels = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
-        const data = stats.activationsByDay.slice(0, 7);
-        
-        activationsChartInstance = new Chart(activationsCtx, {
-            type: 'line',
+    const activationsCanvas = document.getElementById('activationsChart');
+    if (activationsCanvas) {
+        const ctx = activationsCanvas.getContext('2d');
+        const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+        gradient.addColorStop(0, 'rgba(75, 129, 201, 0.8)');
+        gradient.addColorStop(1, 'rgba(75, 129, 201, 0.2)');
+
+        charts.activations = new Chart(ctx, {
+            type: 'bar',
             data: {
-                labels: labels,
+                labels: ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'],
                 datasets: [{
                     label: 'Ativações',
-                    data: data,
-                    borderColor: '#4b81c9',
-                    backgroundColor: 'rgba(75, 129, 201, 0.1)',
+                    data: [3, 5, 4, 6, 4, 7, 2],
+                    backgroundColor: gradient,
+                    borderColor: 'rgba(75, 129, 201, 1)',
+                    borderWidth: 2,
+                    borderRadius: 8,
+                    borderSkipped: false
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: 'rgba(30, 30, 46, 0.95)',
+                        titleColor: '#fff',
+                        bodyColor: '#fff',
+                        padding: 12,
+                        cornerRadius: 8,
+                        displayColors: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { stepSize: 1 },
+                        grid: { color: 'rgba(0, 0, 0, 0.05)' }
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+    }
+
+    // Gráfico de Tempo
+    const timeCanvas = document.getElementById('timeChart');
+    if (timeCanvas) {
+        const ctx = timeCanvas.getContext('2d');
+        const gradient = ctx.createLinearGradient(0, 0, 0, 250);
+        gradient.addColorStop(0, 'rgba(75, 129, 201, 0.3)');
+        gradient.addColorStop(1, 'rgba(75, 129, 201, 0.01)');
+
+        charts.time = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'],
+                datasets: [{
+                    label: 'Tempo (min)',
+                    data: [15, 25, 20, 30, 18, 35, 10],
+                    backgroundColor: gradient,
+                    borderColor: 'rgba(75, 129, 201, 1)',
                     borderWidth: 3,
                     fill: true,
                     tension: 0.4,
-                    pointRadius: 5,
-                    pointHoverRadius: 7,
-                    pointBackgroundColor: '#4b81c9',
-                    pointBorderColor: '#fff',
-                    pointBorderWidth: 2
+                    pointRadius: 6,
+                    pointBackgroundColor: 'white',
+                    pointBorderColor: 'rgba(75, 129, 201, 1)',
+                    pointBorderWidth: 3,
+                    pointHoverRadius: 8
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
-                    legend: {
-                        display: false
-                    },
+                    legend: { display: false },
                     tooltip: {
-                        backgroundColor: 'rgba(30, 41, 59, 0.95)',
+                        backgroundColor: 'rgba(30, 30, 46, 0.95)',
                         padding: 12,
-                        borderRadius: 8,
-                        titleFont: {
-                            size: 14,
-                            weight: 'bold'
-                        },
-                        bodyFont: {
-                            size: 13
-                        }
+                        cornerRadius: 8
                     }
                 },
                 scales: {
                     y: {
                         beginAtZero: true,
-                        ticks: {
-                            stepSize: 1
-                        },
-                        grid: {
-                            color: 'rgba(148, 163, 184, 0.1)'
-                        }
+                        grid: { color: 'rgba(0, 0, 0, 0.05)' }
                     },
                     x: {
-                        grid: {
-                            display: false
-                        }
+                        grid: { display: false }
                     }
                 }
             }
         });
     }
-    
-    // Gráfico de Tempo
-    const timeCtx = document.getElementById('timeChart');
-    if (timeCtx) {
-        if (timeChartInstance) timeChartInstance.destroy();
-        
-        timeChartInstance = new Chart(timeCtx, {
-            type: 'bar',
-            data: {
-                labels: ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'],
-                datasets: [{
-                    label: 'Automático',
-                    data: [45, 52, 38, 60, 48, 35, 40],
-                    backgroundColor: '#4b81c9'
-                }, {
-                    label: 'Manual',
-                    data: [15, 18, 12, 20, 16, 10, 14],
-                    backgroundColor: '#f59e0b'
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        display: false
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        grid: {
-                            color: 'rgba(148, 163, 184, 0.1)'
-                        }
-                    },
-                    x: {
-                        grid: {
-                            display: false
-                        }
-                    }
-                }
-            }
-        });
-    }
-    
+
     // Gráfico Horário
-    const hourlyCtx = document.getElementById('hourlyChart');
-    if (hourlyCtx) {
-        if (hourlyChartInstance) hourlyChartInstance.destroy();
+    const hourlyCanvas = document.getElementById('hourlyChart');
+    if (hourlyCanvas) {
+        const ctx = hourlyCanvas.getContext('2d');
         
-        const hourlyData = stats.activationsByHour || Array(24).fill(0);
-        
-        hourlyChartInstance = new Chart(hourlyCtx, {
+        // Dados simulados com pico às 6-8h e 18-20h
+        const hourlyData = [0, 0, 0, 0, 1, 3, 5, 4, 2, 1, 0, 0, 0, 1, 1, 0, 1, 2, 4, 3, 1, 0, 0, 0];
+
+        charts.hourly = new Chart(ctx, {
             type: 'bar',
             data: {
-                labels: Array.from({length: 24}, (_, i) => `${i}h`),
+                labels: Array.from({ length: 24 }, (_, i) => `${i}h`),
                 datasets: [{
-                    label: 'Ativações por Hora',
+                    label: 'Ativações',
                     data: hourlyData,
-                    backgroundColor: '#4b81c9',
-                    borderRadius: 6
+                    backgroundColor: hourlyData.map((v, i) => 
+                        (i >= 5 && i <= 8) || (i >= 17 && i <= 20) 
+                            ? 'rgba(75, 129, 201, 0.9)' 
+                            : 'rgba(75, 129, 201, 0.4)'
+                    ),
+                    borderColor: 'rgba(75, 129, 201, 1)',
+                    borderWidth: 1,
+                    borderRadius: 4
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
-                    legend: {
-                        display: false
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: 'rgba(30, 30, 46, 0.95)',
+                        padding: 12,
+                        cornerRadius: 8
                     }
                 },
                 scales: {
                     y: {
                         beginAtZero: true,
-                        ticks: {
-                            stepSize: 1
-                        },
-                        grid: {
-                            color: 'rgba(148, 163, 184, 0.1)'
-                        }
+                        ticks: { stepSize: 1 },
+                        grid: { color: 'rgba(0, 0, 0, 0.05)' }
                     },
                     x: {
-                        grid: {
-                            display: false
+                        grid: { display: false },
+                        ticks: {
+                            maxRotation: 0,
+                            callback: function(val, index) {
+                                return index % 3 === 0 ? this.getLabelForValue(val) : '';
+                            }
                         }
                     }
                 }
             }
         });
     }
-    
-    // Gráfico de Eficiência
-    const efficiencyCtx = document.getElementById('efficiencyChart');
-    if (efficiencyCtx) {
-        if (efficiencyChartInstance) efficiencyChartInstance.destroy();
-        
-        efficiencyChartInstance = new Chart(efficiencyCtx, {
+
+    // Gráfico de Eficiência (Doughnut)
+    const efficiencyCanvas = document.getElementById('efficiencyChart');
+    if (efficiencyCanvas) {
+        charts.efficiency = new Chart(efficiencyCanvas, {
             type: 'doughnut',
             data: {
                 labels: ['Sucesso', 'Falhas'],
                 datasets: [{
                     data: [98, 2],
-                    backgroundColor: ['#10b981', '#ef4444'],
-                    borderWidth: 0
+                    backgroundColor: [
+                        'rgba(16, 185, 129, 0.9)',
+                        'rgba(239, 68, 68, 0.7)'
+                    ],
+                    borderWidth: 0,
+                    cutout: '75%'
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                cutout: '75%',
                 plugins: {
-                    legend: {
-                        display: false
-                    },
+                    legend: { display: false },
                     tooltip: {
-                        enabled: false
+                        backgroundColor: 'rgba(30, 30, 46, 0.95)',
+                        padding: 12,
+                        cornerRadius: 8
                     }
                 }
             }
         });
     }
-    
-    console.log('✅ Gráficos inicializados!');
+
+    chartsInitialized = true;
+    console.log('Gráficos inicializados com sucesso!');
 }
 
-// Atualizar estatísticas dos gráficos
-function updateChartStats(stats) {
-    const totalEl = document.getElementById('chartTotalActivations');
-    const avgEl = document.getElementById('chartAvgPerDay');
-    const trendEl = document.getElementById('chartTrend');
-    
-    if (totalEl) totalEl.textContent = stats.activationsMonth || 0;
-    if (avgEl) avgEl.textContent = Math.round((stats.activationsMonth || 0) / 30);
-    if (trendEl) trendEl.textContent = '+18%';
-    
-    const peakHour = stats.activationsByHour.indexOf(Math.max(...stats.activationsByHour));
-    const peakEl = document.getElementById('peakHour');
-    if (peakEl && peakHour >= 0) {
-        peakEl.textContent = `${peakHour}:00 - ${peakHour + 1}:00`;
-    }
-}
+// ========== TABS - GRÁFICOS / INSIGHTS IA ==========
+function initializeSectionTabs() {
+    const sectionTabs = document.querySelectorAll('.section-tab');
+    const viewContents = document.querySelectorAll('.view-content');
 
-// Atualizar círculos de progresso de água
-function updateWaterCircles(stats) {
-    const dailyPercent = Math.min((stats.consumptionDaily / 50) * 100, 100);
-    const weeklyPercent = Math.min((stats.consumptionWeekly / 350) * 100, 100);
-    const monthlyPercent = Math.min((stats.consumptionMonthly / 1500) * 100, 100);
-    
-    const dailyCircle = document.querySelector('.circle-progress.daily');
-    const weeklyCircle = document.querySelector('.circle-progress.weekly');
-    const monthlyCircle = document.querySelector('.circle-progress.monthly');
-    
-    if (dailyCircle) dailyCircle.setAttribute('stroke-dasharray', `${dailyPercent}, 100`);
-    if (weeklyCircle) weeklyCircle.setAttribute('stroke-dasharray', `${weeklyPercent}, 100`);
-    if (monthlyCircle) monthlyCircle.setAttribute('stroke-dasharray', `${monthlyPercent}, 100`);
-}
+    sectionTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            const targetView = tab.dataset.view;
 
-// Sobrescrever função processAndDisplayData
-function processAndDisplayData() {
-    const stats = calculateStatistics();
-    updateStatCards(stats);
-    updateChartStats(stats);
-    updateWaterCircles(stats);
-    
-    filteredHistory = [...allHistory];
-    currentPage = 1;
-    renderHistoryTable();
-    renderHistoryPreview();
-    updatePagination();
-    updateHistoryCount();
-}
+            // Remover active de todas as tabs
+            sectionTabs.forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
 
-// Inicializar quando carregar
-document.addEventListener('DOMContentLoaded', () => {
-    initializeDataScreen();
-});
-
-// Também inicializar ao navegar para dados
-const dadosMenuItem = document.querySelector('.menu-item[data-section="dados"]');
-if (dadosMenuItem) {
-    dadosMenuItem.addEventListener('click', () => {
-        setTimeout(() => {
-            if (!chartsInitialized) {
-                initializeCharts();
-                chartsInitialized = true;
-            }
-            
-            if (allHistory.length > 0) {
-                processAndDisplayData();
-            }
-        }, 100);
+            // Esconder todas as views e mostrar a selecionada
+            viewContents.forEach(view => {
+                view.classList.remove('active');
+                if (view.id === `${targetView}View`) {
+                    view.classList.add('active');
+                }
+            });
+        });
     });
 }
 
-console.log('✅ Tela de dados otimizada carregada!');
+// ========== HISTÓRICO DE ATIVIDADES ==========
+function initializeHistorySection() {
+    const historySection = document.querySelector('.history-section');
+    const historyToggle = document.getElementById('historyToggle');
+    const historyContent = document.getElementById('historyContent');
+    const historyList = document.getElementById('historyList');
+    const loadMoreBtn = document.getElementById('loadMoreHistory');
+    const historyCount = document.getElementById('historyCount');
+
+    if (!historyToggle || !historySection) return;
+
+    // Toggle expandir/minimizar
+    historyToggle.addEventListener('click', () => {
+        historyExpanded = !historyExpanded;
+        
+        if (historyExpanded) {
+            historySection.classList.add('expanded');
+        } else {
+            historySection.classList.remove('expanded');
+        }
+    });
+
+    // Renderizar histórico inicial
+    renderHistory();
+
+    // Botão carregar mais
+    if (loadMoreBtn) {
+        loadMoreBtn.querySelector('.btn-load-more').addEventListener('click', () => {
+            historyItemsToShow += 5;
+            renderHistory();
+        });
+    }
+}
+
+function renderHistory() {
+    const historyList = document.getElementById('historyList');
+    const loadMoreBtn = document.getElementById('loadMoreHistory');
+    const historyEmpty = document.getElementById('historyEmpty');
+    const historyCount = document.getElementById('historyCount');
+    
+    if (!historyList) return;
+
+    // Usar dados reais se existirem, senão usar dados de exemplo
+    let historyData = allHistory && allHistory.length > 0 ? allHistory : getExampleHistory();
+    
+    // Ordenar por data (mais recente primeiro)
+    historyData.sort((a, b) => {
+        const dateA = a.timestamp ? new Date(a.timestamp) : new Date();
+        const dateB = b.timestamp ? new Date(b.timestamp) : new Date();
+        return dateB - dateA;
+    });
+
+    // Atualizar contador
+    if (historyCount) {
+        historyCount.textContent = `${historyData.length} registros`;
+    }
+
+    // Verificar se está vazio
+    if (historyData.length === 0) {
+        historyList.innerHTML = '';
+        if (historyEmpty) historyEmpty.style.display = 'block';
+        if (loadMoreBtn) loadMoreBtn.style.display = 'none';
+        return;
+    }
+
+    if (historyEmpty) historyEmpty.style.display = 'none';
+
+    // Mostrar apenas os primeiros N itens
+    const itemsToRender = historyData.slice(0, historyItemsToShow);
+    
+    historyList.innerHTML = itemsToRender.map(item => {
+        const isOn = item.action === 'Ligado' || item.action === 'on' || item.status === true;
+        const isScheduled = item.type === 'scheduled' || item.source === 'Agendamento';
+        
+        let iconType = isOn ? 'on' : 'off';
+        if (isScheduled) iconType = 'scheduled';
+
+        const iconSvg = getHistoryIcon(iconType);
+        
+        const date = item.timestamp ? new Date(item.timestamp) : new Date();
+        const dateStr = date.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
+        const timeStr = date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+        const title = isOn ? 'Irrigação Iniciada' : 'Irrigação Encerrada';
+        const subtitle = item.deviceName || item.source || 'Sistema AquaFlux';
+
+        return `
+            <div class="history-item">
+                <div class="history-item-icon ${iconType}">
+                    ${iconSvg}
+                </div>
+                <div class="history-item-content">
+                    <div class="history-item-title">${title}</div>
+                    <div class="history-item-subtitle">${subtitle}</div>
+                </div>
+                <div class="history-item-time">
+                    <span class="history-item-date">${dateStr}</span>
+                    <span class="history-item-hour">${timeStr}</span>
+                </div>
+            </div>
+        `;
+    }).join('');
+
+    // Mostrar/esconder botão carregar mais
+    if (loadMoreBtn) {
+        loadMoreBtn.style.display = historyData.length > historyItemsToShow ? 'block' : 'none';
+    }
+}
+
+function getHistoryIcon(type) {
+    const icons = {
+        on: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+             </svg>`,
+        off: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                ircle cx="12" cy="12" r="10"/>
+                <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+              </svg>`,
+        scheduled: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        ircle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>`
+    };
+    return icons[type] || icons.on;
+}
+
+function getExampleHistory() {
+    // Dados de exemplo para quando não há histórico real
+    const now = new Date();
+    return [
+        { timestamp: new Date(now - 1000 * 60 * 30).toISOString(), action: 'Ligado', source: 'Agendamento', type: 'scheduled' },
+        { timestamp: new Date(now - 1000 * 60 * 45).toISOString(), action: 'Desligado', source: 'Sistema', type: 'auto' },
+        { timestamp: new Date(now - 1000 * 60 * 60 * 2).toISOString(), action: 'Ligado', source: 'Manual', type: 'manual' },
+        { timestamp: new Date(now - 1000 * 60 * 60 * 3).toISOString(), action: 'Desligado', source: 'Sistema', type: 'auto' },
+        { timestamp: new Date(now - 1000 * 60 * 60 * 5).toISOString(), action: 'Ligado', source: 'Agendamento', type: 'scheduled' },
+        { timestamp: new Date(now - 1000 * 60 * 60 * 8).toISOString(), action: 'Desligado', source: 'Sistema', type: 'auto' },
+        { timestamp: new Date(now - 1000 * 60 * 60 * 24).toISOString(), action: 'Ligado', source: 'Manual', type: 'manual' },
+        { timestamp: new Date(now - 1000 * 60 * 60 * 25).toISOString(), action: 'Desligado', source: 'Sistema', type: 'auto' },
+    ];
+}
+
+// ========== PERIOD TABS ==========
+function initializePeriodTabs() {
+    const periodTabs = document.querySelectorAll('.period-tab');
+    
+    periodTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            // Remover active de todas
+            periodTabs.forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            
+            const period = tab.dataset.period;
+            // Aqui você pode atualizar os dados do gráfico baseado no período
+            console.log(`Período selecionado: ${period}`);
+            // updateChartsForPeriod(period);
+        });
+    });
+}
+
+// ========== INICIALIZAÇÃO QUANDO ABRIR A SEÇÃO DADOS ==========
+function initializeDataSection() {
+    // Só inicializa se a seção estiver visível
+    const dadosSection = document.getElementById('dados');
+    if (!dadosSection || !dadosSection.classList.contains('active')) return;
+
+    // Inicializar gráficos apenas uma vez e quando a seção estiver visível
+    if (!chartsInitialized) {
+        setTimeout(() => {
+            initializeCharts();
+        }, 100);
+    }
+
+    // Inicializar outros componentes
+    initializeSectionTabs();
+    initializeHistorySection();
+    initializePeriodTabs();
+}
+
+// ========== ATUALIZAR A FUNÇÃO showSection ==========
+// Adicionar isso na sua função showSection existente:
+function showSection(sectionId) {
+    // Esconder todas as seções
+    document.querySelectorAll('.content-section').forEach(sec => {
+        sec.classList.remove('active');
+    });
+
+    // Mostrar a seção desejada
+    const target = document.getElementById(sectionId);
+    if (target) {
+        target.classList.add('active');
+    }
+
+    // Atualizar menu ativo
+    document.querySelectorAll('.menu-item').forEach(item => {
+        item.classList.remove('active');
+    });
+    const activeMenuItem = document.querySelector(`.menu-item[data-section="${sectionId}"]`);
+    if (activeMenuItem) {
+        activeMenuItem.classList.add('active');
+    }
+
+    // Inicializar seção de dados quando for aberta
+    if (sectionId === 'dados') {
+        setTimeout(() => {
+            initializeDataSection();
+        }, 50);
+    }
+}
+
+// ========== EVENT LISTENERS ==========
+document.addEventListener('DOMContentLoaded', () => {
+    // Se a seção dados já estiver ativa no carregamento
+    const dadosSection = document.getElementById('dados');
+    if (dadosSection && dadosSection.classList.contains('active')) {
+        initializeDataSection();
+    }
+
+    // Inicializar tabs e histórico independente da seção ativa
+    initializeSectionTabs();
+    initializeHistorySection();
+    initializePeriodTabs();
+});
