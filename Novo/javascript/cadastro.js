@@ -24,6 +24,7 @@ const database = getDatabase(app);
 const auth = getAuth(app);
 
 window.addEventListener('DOMContentLoaded', () => {
+  // ✅ DECLARAR TODAS AS VARIÁVEIS PRIMEIRO (antes de usar)
   const form = document.getElementById('cadastroForm');
   const msg = document.getElementById('msg');
   const submitBtn = document.getElementById('submitBtn');
@@ -32,6 +33,7 @@ window.addEventListener('DOMContentLoaded', () => {
   const tipoProfissional = document.getElementById('tipoProfissional');
   const documentoInput = document.getElementById('documento');
 
+  // ✅ AGORA SIM podemos usar submitBtn
   // Controle de termos - inicia desabilitado e habilita ao aceitar
   if (submitBtn) {
     submitBtn.disabled = true;
@@ -44,45 +46,54 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 
   // Alternar tipo de cadastro
-  tipoPessoal.addEventListener('click', () => {
-    tipoPessoal.classList.add('active');
-    tipoProfissional.classList.remove('active');
-    documentoInput.placeholder = 'Digite seu CPF';
-  });
+  if (tipoPessoal) {
+    tipoPessoal.addEventListener('click', () => {
+      tipoPessoal.classList.add('active');
+      tipoProfissional.classList.remove('active');
+      documentoInput.placeholder = 'Digite seu CPF';
+    });
+  }
 
-  tipoProfissional.addEventListener('click', () => {
-    tipoProfissional.classList.add('active');
-    tipoPessoal.classList.remove('active');
-    documentoInput.placeholder = 'Digite seu CNPJ';
-  });
+  if (tipoProfissional) {
+    tipoProfissional.addEventListener('click', () => {
+      tipoProfissional.classList.add('active');
+      tipoPessoal.classList.remove('active');
+      documentoInput.placeholder = 'Digite seu CNPJ';
+    });
+  }
 
   // Máscara para CPF/CNPJ
-  documentoInput.addEventListener('input', (e) => {
-    let value = e.target.value.replace(/\D/g, '');
-    if (tipoPessoal.classList.contains('active')) {
-      if (value.length <= 11) {
-        value = value.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
-        value = value.replace(/(\d{3})(\d{3})(\d{3})/, '$1.$2.$3');
-        value = value.replace(/(\d{3})(\d{3})/, '$1.$2');
+  if (documentoInput) {
+    documentoInput.addEventListener('input', (e) => {
+      let value = e.target.value.replace(/\D/g, '');
+      if (tipoPessoal.classList.contains('active')) {
+        if (value.length <= 11) {
+          value = value.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+          value = value.replace(/(\d{3})(\d{3})(\d{3})/, '$1.$2.$3');
+          value = value.replace(/(\d{3})(\d{3})/, '$1.$2');
+        }
+      } else {
+        if (value.length <= 14) {
+          value = value.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, '$1.$2.$3/$4-$5');
+          value = value.replace(/(\d{2})(\d{3})(\d{3})(\d{4})/, '$1.$2.$3/$4');
+          value = value.replace(/(\d{2})(\d{3})(\d{3})/, '$1.$2.$3');
+          value = value.replace(/(\d{2})(\d{3})/, '$1.$2');
+        }
       }
-    } else {
-      if (value.length <= 14) {
-        value = value.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, '$1.$2.$3/$4-$5');
-        value = value.replace(/(\d{2})(\d{3})(\d{3})(\d{4})/, '$1.$2.$3/$4');
-        value = value.replace(/(\d{2})(\d{3})(\d{3})/, '$1.$2.$3');
-        value = value.replace(/(\d{2})(\d{3})/, '$1.$2');
-      }
-    }
-    e.target.value = value;
-  });
+      e.target.value = value;
+    });
+  }
 
   // Máscara para telefone
-  document.getElementById('telefone').addEventListener('input', (e) => {
-    let value = e.target.value.replace(/\D/g, '');
-    value = value.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
-    value = value.replace(/(\d{2})(\d{4})(\d{4})/, '($1) $2-$3');
-    e.target.value = value;
-  });
+  const telefoneInput = document.getElementById('telefone');
+  if (telefoneInput) {
+    telefoneInput.addEventListener('input', (e) => {
+      let value = e.target.value.replace(/\D/g, '');
+      value = value.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+      value = value.replace(/(\d{2})(\d{4})(\d{4})/, '($1) $2-$3');
+      e.target.value = value;
+    });
+  }
 
   // Funções de validação
   function validarCPF(cpf) {
@@ -136,162 +147,166 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 
   // Evento de envio do formulário
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
+  if (form) {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
 
-    // Verificar se os termos foram aceitos
-    if (!acceptTerms || !acceptTerms.checked) {
-      showMessage('Você precisa aceitar os Termos de Uso para continuar.', 'error');
-      return;
-    }
-
-    const nome = document.getElementById('nome').value.trim();
-    const documento = document.getElementById('documento').value.trim();
-    const email = document.getElementById('email').value.trim();
-    const telefone = document.getElementById('telefone').value.trim();
-    const senha = document.getElementById('senha').value.trim();
-    const tipoCadastro = tipoPessoal.classList.contains('active') ? 'pessoal' : 'profissional';
-
-    // Validações básicas
-    if (!nome || !documento || !email || !telefone || !senha) {
-      showMessage('Preencha todos os campos!', 'error');
-      return;
-    }
-
-    if (!validarEmail(email)) {
-      showMessage('Formato de e-mail inválido!', 'error');
-      return;
-    }
-
-    if (senha.length < 6) {
-      showMessage('A senha deve ter pelo menos 6 caracteres!', 'error');
-      return;
-    }
-
-    if (!senhaForte(senha)) {
-      showMessage('A senha deve conter pelo menos 1 letra maiúscula, 1 número e 1 caractere especial!', 'error');
-      return;
-    }
-
-    const docNumbers = documento.replace(/\D/g, '');
-    const phoneNumbers = telefone.replace(/\D/g, '');
-
-    // Validar CPF/CNPJ
-    if (tipoCadastro === 'pessoal') {
-      if (docNumbers.length !== 11) {
-        showMessage('CPF deve conter 11 dígitos!', 'error');
+      // Verificar se os termos foram aceitos
+      if (!acceptTerms || !acceptTerms.checked) {
+        showMessage('Você precisa aceitar os Termos de Uso para continuar.', 'error');
         return;
       }
-      if (!validarCPF(docNumbers)) {
-        showMessage('CPF inválido!', 'error');
+
+      const nome = document.getElementById('nome').value.trim();
+      const documento = document.getElementById('documento').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const telefone = document.getElementById('telefone').value.trim();
+      const senha = document.getElementById('senha').value.trim();
+      const tipoCadastro = tipoPessoal.classList.contains('active') ? 'pessoal' : 'profissional';
+
+      // Validações básicas
+      if (!nome || !documento || !email || !telefone || !senha) {
+        showMessage('Preencha todos os campos!', 'error');
         return;
       }
-    } else {
-      if (docNumbers.length !== 14) {
-        showMessage('CNPJ deve conter 14 dígitos!', 'error');
+
+      if (!validarEmail(email)) {
+        showMessage('Formato de e-mail inválido!', 'error');
         return;
       }
-      if (!validarCNPJ(docNumbers)) {
-        showMessage('CNPJ inválido!', 'error');
+
+      if (senha.length < 6) {
+        showMessage('A senha deve ter pelo menos 6 caracteres!', 'error');
         return;
       }
-    }
 
-    if (!validarTelefone(phoneNumbers)) {
-      showMessage('Telefone inválido!', 'error');
-      return;
-    }
+      if (!senhaForte(senha)) {
+        showMessage('A senha deve conter pelo menos 1 letra maiúscula, 1 número e 1 caractere especial!', 'error');
+        return;
+      }
 
-    submitBtn.disabled = true;
-    submitBtn.innerHTML = 'Cadastrando...';
+      const docNumbers = documento.replace(/\D/g, '');
+      const phoneNumbers = telefone.replace(/\D/g, '');
 
-    try {
-      // PASSO 1: Verificar CPF/CNPJ duplicado ANTES de criar usuário no Auth
-      const allUsersRef = ref(database, 'users');
-      const allUsersSnapshot = await get(allUsersRef);
-
-      if (allUsersSnapshot.exists()) {
-        const users = allUsersSnapshot.val();
-        for (const key in users) {
-          if (users[key].documento === docNumbers) {
-            showMessage('CPF/CNPJ já cadastrado!', 'error');
-            submitBtn.disabled = !acceptTerms.checked;
-            submitBtn.innerHTML = 'Cadastrar';
-            return;
-          }
+      // Validar CPF/CNPJ
+      if (tipoCadastro === 'pessoal') {
+        if (docNumbers.length !== 11) {
+          showMessage('CPF deve conter 11 dígitos!', 'error');
+          return;
+        }
+        if (!validarCPF(docNumbers)) {
+          showMessage('CPF inválido!', 'error');
+          return;
+        }
+      } else {
+        if (docNumbers.length !== 14) {
+          showMessage('CNPJ deve conter 14 dígitos!', 'error');
+          return;
+        }
+        if (!validarCNPJ(docNumbers)) {
+          showMessage('CNPJ inválido!', 'error');
+          return;
         }
       }
 
-      // PASSO 2: Criar usuário no Firebase Auth
-      const userCredential = await createUserWithEmailAndPassword(auth, email, senha);
-      const userUid = userCredential.user.uid;
+      if (!validarTelefone(phoneNumbers)) {
+        showMessage('Telefone inválido!', 'error');
+        return;
+      }
 
-      // PASSO 3: Enviar e-mail de verificação
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = 'Cadastrando...';
+
       try {
-        await sendEmailVerification(userCredential.user);
-        console.log('E-mail de verificação enviado com sucesso');
-      } catch (emailError) {
-        console.error('Erro ao enviar e-mail de verificação:', emailError);
-        showMessage('Conta criada, mas houve um problema ao enviar o e-mail de verificação. Tente reenviá-lo mais tarde.', 'warning');
+        // PASSO 1: Verificar CPF/CNPJ duplicado ANTES de criar usuário no Auth
+        const allUsersRef = ref(database, 'users');
+        const allUsersSnapshot = await get(allUsersRef);
+
+        if (allUsersSnapshot.exists()) {
+          const users = allUsersSnapshot.val();
+          for (const key in users) {
+            if (users[key].documento === docNumbers) {
+              showMessage('CPF/CNPJ já cadastrado!', 'error');
+              submitBtn.disabled = !acceptTerms.checked;
+              submitBtn.innerHTML = 'Cadastrar';
+              return;
+            }
+          }
+        }
+
+        // PASSO 2: Criar usuário no Firebase Auth
+        const userCredential = await createUserWithEmailAndPassword(auth, email, senha);
+        const userUid = userCredential.user.uid;
+
+        // PASSO 3: Enviar e-mail de verificação
+        try {
+          await sendEmailVerification(userCredential.user);
+          console.log('E-mail de verificação enviado com sucesso');
+        } catch (emailError) {
+          console.error('Erro ao enviar e-mail de verificação:', emailError);
+          showMessage('Conta criada, mas houve um problema ao enviar o e-mail de verificação. Tente reenviá-lo mais tarde.', 'warning');
+        }
+
+        // PASSO 4: Salvar dados extras no Realtime Database
+        await set(ref(database, 'users/' + userUid), {
+          nome,
+          documento: docNumbers,
+          email,
+          telefone: phoneNumbers,
+          tipoCadastro,
+          dataCadastro: new Date().toISOString(),
+          ativo: true
+        });
+
+        showMessage('Cadastro realizado com sucesso! Enviamos um e-mail de verificação.', 'success');
+
+        // Mostrar overlay com instruções
+        const overlay = document.getElementById('emailVerifyOverlay');
+        const goToLoginBtn = document.getElementById('goToLoginBtn');
+
+        if (overlay) {
+          overlay.style.display = 'flex';
+        }
+
+        if (goToLoginBtn) {
+          goToLoginBtn.onclick = () => {
+            window.location.href = 'login.html';
+          };
+        }
+
+      } catch (error) {
+        console.error('Erro ao cadastrar:', error);
+
+        // Mensagens de erro mais específicas
+        let errorMessage = 'Erro ao cadastrar: ';
+        if (error.code === 'auth/email-already-in-use') {
+          errorMessage = 'Este e-mail já está cadastrado!';
+        } else if (error.code === 'auth/invalid-email') {
+          errorMessage = 'E-mail inválido!';
+        } else if (error.code === 'auth/weak-password') {
+          errorMessage = 'Senha muito fraca!';
+        } else if (error.code === 'auth/network-request-failed') {
+          errorMessage = 'Erro de conexão. Verifique sua internet.';
+        } else {
+          errorMessage += error.message;
+        }
+
+        showMessage(errorMessage, 'error');
+      } finally {
+        submitBtn.disabled = !acceptTerms.checked;
+        submitBtn.innerHTML = 'Cadastrar';
       }
-
-      // PASSO 4: Salvar dados extras no Realtime Database
-      await set(ref(database, 'users/' + userUid), {
-        nome,
-        documento: docNumbers,
-        email,
-        telefone: phoneNumbers,
-        tipoCadastro,
-        dataCadastro: new Date().toISOString(),
-        ativo: true
-      });
-
-      showMessage('Cadastro realizado com sucesso! Enviamos um e-mail de verificação.', 'success');
-
-      // Mostrar overlay com instruções
-      const overlay = document.getElementById('emailVerifyOverlay');
-      const goToLoginBtn = document.getElementById('goToLoginBtn');
-
-      if (overlay) {
-        overlay.style.display = 'flex';
-      }
-
-      if (goToLoginBtn) {
-        goToLoginBtn.onclick = () => {
-          window.location.href = 'login.html';
-        };
-      }
-
-    } catch (error) {
-      console.error('Erro ao cadastrar:', error);
-
-      // Mensagens de erro mais específicas
-      let errorMessage = 'Erro ao cadastrar: ';
-      if (error.code === 'auth/email-already-in-use') {
-        errorMessage = 'Este e-mail já está cadastrado!';
-      } else if (error.code === 'auth/invalid-email') {
-        errorMessage = 'E-mail inválido!';
-      } else if (error.code === 'auth/weak-password') {
-        errorMessage = 'Senha muito fraca!';
-      } else if (error.code === 'auth/network-request-failed') {
-        errorMessage = 'Erro de conexão. Verifique sua internet.';
-      } else {
-        errorMessage += error.message;
-      }
-
-      showMessage(errorMessage, 'error');
-    } finally {
-      submitBtn.disabled = !acceptTerms.checked;
-      submitBtn.innerHTML = 'Cadastrar';
-    }
-  });
+    });
+  }
 
   function showMessage(text, type) {
-    msg.innerHTML = `<div class="alert ${type}">${text}</div>`;
-    if (type === 'error' || type === 'warning') {
-      setTimeout(() => {
-        msg.innerHTML = '';
-      }, 5000);
+    if (msg) {
+      msg.innerHTML = `<div class="alert ${type}">${text}</div>`;
+      if (type === 'error' || type === 'warning') {
+        setTimeout(() => {
+          msg.innerHTML = '';
+        }, 5000);
+      }
     }
   }
 });

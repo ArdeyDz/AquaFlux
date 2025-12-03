@@ -52,6 +52,27 @@ document.querySelectorAll('a').forEach(link => {
 
 window.addEventListener('DOMContentLoaded', () => {
   document.body.classList.add('visible');
+
+  // Máscara para documento (movido para dentro do DOMContentLoaded)
+  const docInput = document.getElementById('documento');
+  if (docInput) {
+    docInput.addEventListener('input', function(e) {
+      let v = e.target.value.replace(/\D/g, '');
+      if (v.length > 11) {
+        v = v.slice(0, 11);
+      }
+
+      if (v.length > 9) {
+        v = v.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, '$1.$2.$3-$4');
+      } else if (v.length > 6) {
+        v = v.replace(/(\d{3})(\d{3})(\d{1,3})/, '$1.$2.$3');
+      } else if (v.length > 3) {
+        v = v.replace(/(\d{3})(\d{1,3})/, '$1.$2');
+      }
+
+      e.target.value = v;
+    });
+  }
 });
 
 
@@ -141,7 +162,7 @@ document.getElementById('documento').addEventListener('input', function(e) {
             </label>
           </div>
           <!-- Botão para enviar o formulário e cadastrar -->
-          <button type="submit" class="btn-primary" id="submitBtn" disabled>Cadastrar</button>
+          <button type="submit" class="btn-primary" id="submitBtn">Cadastrar</button>
         </form>
 
         <!-- Área para mensagens dinâmicas, como erros ou confirmações -->
@@ -176,47 +197,7 @@ document.getElementById('documento').addEventListener('input', function(e) {
       d="M0,250 Q400,180 1000,250 T1440,220 V320 H0 Z"/>
   </svg>
 </div>
-<script>
-  const btnPessoal = document.querySelector("#btn-pessoal");
-  const btnProf = document.querySelector("#btn-profissional");
-
-  const formPessoal = document.querySelector("#form-pessoal");
-  const formProfissional = document.querySelector("#form-profissional");
-
-  function animateText(form) {
-    const items = form.querySelectorAll(".text-transition");
-    items.forEach((el, i) => {
-      // Delay elegante entre cada entrada
-      el.style.transitionDelay = `${i * 80}ms`;
-
-      // Remove e reaplica animação para reiniciar o efeito
-      el.classList.remove("active");
-      setTimeout(() => {
-        el.classList.add("active");
-      }, 20);
-    });
-  }
-
-  btnPessoal.addEventListener("click", () => {
-    btnPessoal.classList.add("active");
-    btnProf.classList.remove("active");
-
-    formPessoal.classList.add("active");
-    formProfissional.classList.remove("active");
-
-    animateText(formPessoal);
-  });
-
-  btnProf.addEventListener("click", () => {
-    btnProf.classList.add("active");
-    btnPessoal.classList.remove("active");
-
-    formProfissional.classList.add("active");
-    formPessoal.classList.remove("active");
-
-    animateText(formProfissional);
-  });
-</script>
+<!-- Script removido - funcionalidade já existe no cadastro.js -->
 <div id="emailVerifyOverlay" class="email-verify-overlay" style="display:none;">
   <div class="email-verify-backdrop"></div>
   <div class="email-verify-modal">
