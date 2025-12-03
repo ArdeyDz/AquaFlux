@@ -15,7 +15,6 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
-
 const appCheck = initializeAppCheck(app, {
   provider: new ReCaptchaV3Provider('6LdmsvsrAAAAAKsOGim9zoPQxWCs6GxdEupSHelo'),
   isTokenAutoRefreshEnabled: true
@@ -26,24 +25,23 @@ const auth = getAuth(app);
 
 window.addEventListener('DOMContentLoaded', () => {
   const form = document.getElementById('cadastroForm');
-  //aceitar termo ou não deixa continuar
-  const acceptTerms = document.getElementById('acceptTerms');
-
-// inicia desabilitado
-submitBtn.disabled = true;
-
-// habilita/desabilita conforme o checkbox
-if (acceptTerms) {
-  acceptTerms.addEventListener('change', () => {
-    submitBtn.disabled = !acceptTerms.checked;
-  });
-}
-
   const msg = document.getElementById('msg');
   const submitBtn = document.getElementById('submitBtn');
+  const acceptTerms = document.getElementById('acceptTerms');
   const tipoPessoal = document.getElementById('tipoPessoal');
   const tipoProfissional = document.getElementById('tipoProfissional');
   const documentoInput = document.getElementById('documento');
+
+  // Controle de termos - inicia desabilitado e habilita ao aceitar
+  if (submitBtn) {
+    submitBtn.disabled = true;
+  }
+
+  if (acceptTerms) {
+    acceptTerms.addEventListener('change', () => {
+      submitBtn.disabled = !acceptTerms.checked;
+    });
+  }
 
   // Alternar tipo de cadastro
   tipoPessoal.addEventListener('click', () => {
@@ -140,12 +138,13 @@ if (acceptTerms) {
   // Evento de envio do formulário
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const acceptTerms = document.getElementById('acceptTerms');
+
+    // Verificar se os termos foram aceitos
     if (!acceptTerms || !acceptTerms.checked) {
       showMessage('Você precisa aceitar os Termos de Uso para continuar.', 'error');
       return;
     }
-    
+
     const nome = document.getElementById('nome').value.trim();
     const documento = document.getElementById('documento').value.trim();
     const email = document.getElementById('email').value.trim();
@@ -153,18 +152,22 @@ if (acceptTerms) {
     const senha = document.getElementById('senha').value.trim();
     const tipoCadastro = tipoPessoal.classList.contains('active') ? 'pessoal' : 'profissional';
 
+    // Validações básicas
     if (!nome || !documento || !email || !telefone || !senha) {
       showMessage('Preencha todos os campos!', 'error');
       return;
     }
+
     if (!validarEmail(email)) {
       showMessage('Formato de e-mail inválido!', 'error');
       return;
     }
+
     if (senha.length < 6) {
       showMessage('A senha deve ter pelo menos 6 caracteres!', 'error');
       return;
     }
+
     if (!senhaForte(senha)) {
       showMessage('A senha deve conter pelo menos 1 letra maiúscula, 1 número e 1 caractere especial!', 'error');
       return;
@@ -173,6 +176,7 @@ if (acceptTerms) {
     const docNumbers = documento.replace(/\D/g, '');
     const phoneNumbers = telefone.replace(/\D/g, '');
 
+    // Validar CPF/CNPJ
     if (tipoCadastro === 'pessoal') {
       if (docNumbers.length !== 11) {
         showMessage('CPF deve conter 11 dígitos!', 'error');
@@ -202,25 +206,36 @@ if (acceptTerms) {
     submitBtn.innerHTML = 'Cadastrando...';
 
     try {
-      // 1) Criar usuário no Auth
-      const userCredential = await createUserWithEmailAndPassword(auth, email, senha);
-      await sendEmailVerification(userCredential.user);
-      const userUid = userCredential.user.uid;
-
-      // 2) Verificar CPF/CNPJ duplicado
+      // PASSO 1: Verificar CPF/CNPJ duplicado ANTES de criar usuário no Auth
       const allUsersRef = ref(database, 'users');
       const allUsersSnapshot = await get(allUsersRef);
+
       if (allUsersSnapshot.exists()) {
         const users = allUsersSnapshot.val();
         for (const key in users) {
           if (users[key].documento === docNumbers) {
             showMessage('CPF/CNPJ já cadastrado!', 'error');
+            submitBtn.disabled = !acceptTerms.checked;
+            submitBtn.innerHTML = 'Cadastrar';
             return;
           }
         }
       }
 
-      // 3) Salvar dados extras em /users/<uid> (sem senha em texto)
+      // PASSO 2: Criar usuário no Firebase Auth
+      const userCredential = await createUserWithEmailAndPassword(auth, email, senha);
+      const userUid = userCredential.user.uid;
+
+      // PASSO 3: Enviar e-mail de verificação
+      try {
+        await sendEmailVerification(userCredential.user);
+        console.log('E-mail de verificação enviado com sucesso');
+      } catch (emailError) {
+        console.error('Erro ao enviar e-mail de verificação:', emailError);
+        showMessage('Conta criada, mas houve um problema ao enviar o e-mail de verificação. Tente reenviá-lo mais tarde.', 'warning');
+      }
+
+      // PASSO 4: Salvar dados extras no Realtime Database
       await set(ref(database, 'users/' + userUid), {
         nome,
         documento: docNumbers,
@@ -236,29 +251,47 @@ if (acceptTerms) {
       // Mostrar overlay com instruções
       const overlay = document.getElementById('emailVerifyOverlay');
       const goToLoginBtn = document.getElementById('goToLoginBtn');
+
       if (overlay) {
         overlay.style.display = 'flex';
       }
+
       if (goToLoginBtn) {
         goToLoginBtn.onclick = () => {
           window.location.href = 'login.html';
         };
       }
-      
+
     } catch (error) {
-      showMessage('Erro ao cadastrar: ' + error.message, 'error');
+      console.error('Erro ao cadastrar:', error);
+
+      // Mensagens de erro mais específicas
+      let errorMessage = 'Erro ao cadastrar: ';
+      if (error.code === 'auth/email-already-in-use') {
+        errorMessage = 'Este e-mail já está cadastrado!';
+      } else if (error.code === 'auth/invalid-email') {
+        errorMessage = 'E-mail inválido!';
+      } else if (error.code === 'auth/weak-password') {
+        errorMessage = 'Senha muito fraca!';
+      } else if (error.code === 'auth/network-request-failed') {
+        errorMessage = 'Erro de conexão. Verifique sua internet.';
+      } else {
+        errorMessage += error.message;
+      }
+
+      showMessage(errorMessage, 'error');
     } finally {
-      submitBtn.disabled = false;
+      submitBtn.disabled = !acceptTerms.checked;
       submitBtn.innerHTML = 'Cadastrar';
     }
   });
 
   function showMessage(text, type) {
     msg.innerHTML = `<div class="alert ${type}">${text}</div>`;
-    setTimeout(() => {
-      if (type === 'error') {
+    if (type === 'error' || type === 'warning') {
+      setTimeout(() => {
         msg.innerHTML = '';
-      }
-    }, 5000);
+      }, 5000);
+    }
   }
 });

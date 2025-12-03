@@ -15,7 +15,6 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
-
 const appCheck = initializeAppCheck(app, {
   provider: new ReCaptchaV3Provider('6LdmsvsrAAAAAKsOGim9zoPQxWCs6GxdEupSHelo'),
   isTokenAutoRefreshEnabled: true
@@ -75,6 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     try {
       console.log('Iniciando processo de login (busca por CPF/CNPJ)...');
+
       const allUsersRef = ref(database, 'users');
       const snapshot = await get(allUsersRef);
 
@@ -97,7 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (cleanDocumento === cleanInputDocumento && cleanInputDocumento.length > 0) {
           userFound = user;
-          userId = key;           // aqui é o UID salvo no cadastro
+          userId = key; // aqui é o UID salvo no cadastro
           emailFound = user.email;
           console.log('Usuário encontrado:', user.nome, 'UID:', userId);
           break;
@@ -115,13 +115,25 @@ document.addEventListener('DOMContentLoaded', () => {
         userCredential = await signInWithEmailAndPassword(auth, emailFound, senha);
       } catch (authError) {
         console.error('Erro de autenticação do Firebase Auth:', authError);
-        showMessage('E-mail ou senha incorretos.', 'error');
+
+        let errorMsg = 'Senha incorreta.';
+        if (authError.code === 'auth/wrong-password') {
+          errorMsg = 'Senha incorreta.';
+        } else if (authError.code === 'auth/too-many-requests') {
+          errorMsg = 'Muitas tentativas. Aguarde alguns minutos.';
+        } else if (authError.code === 'auth/network-request-failed') {
+          errorMsg = 'Erro de conexão. Verifique sua internet.';
+        }
+
+        showMessage(errorMsg, 'error');
         return;
       }
 
-      // Opcional: exigir e-mail verificado
+      // BLOQUEAR LOGIN SE E-MAIL NÃO VERIFICADO
       if (!userCredential.user.emailVerified) {
-        showMessage('Confirme/verifique seu e-mail antes de acessar!', 'error');
+        showMessage('Você precisa verificar seu e-mail antes de fazer login! Verifique sua caixa de entrada e spam.', 'error');
+        // Deslogar o usuário
+        await auth.signOut();
         return;
       }
 
