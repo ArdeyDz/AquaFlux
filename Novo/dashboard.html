@@ -2678,11 +2678,9 @@
         }
         /* ========================================
    DADOS - REDESIGN COMPLETO
-/* ========================================
-   SEÇÃO DADOS - ESTILOS COMPLETOS
    ======================================== */
 
-/* Header da seção de dados */
+/* Header de Dados */
 .data-header {
     flex-wrap: wrap;
     gap: 20px;
@@ -2695,13 +2693,13 @@
     flex-wrap: wrap;
 }
 
-.data-header .control-group {
+.control-group {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 6px;
 }
 
-.data-header .control-group label {
+.control-group label {
     font-size: 11px;
     font-weight: 600;
     color: var(--gray-500);
@@ -2709,11 +2707,38 @@
     letter-spacing: 0.5px;
 }
 
+.filter-select {
+    padding: 10px 15px;
+    border: 2px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    background: white;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--gray-700);
+    cursor: pointer;
+    transition: all var(--transition-base);
+    font-family: 'Inter', sans-serif;
+    min-width: 180px;
+}
+
+body.dark-mode .filter-select {
+    background: var(--gray-100);
+    border-color: var(--gray-300);
+    color: var(--gray-700);
+}
+
+.filter-select:hover,
+.filter-select:focus {
+    border-color: var(--primary-500);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(75, 129, 201, 0.1);
+}
+
 .btn-export {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 10px 20px;
+    padding: 12px 20px;
     background: var(--gradient-primary);
     color: white;
     border: none;
@@ -2726,55 +2751,47 @@
     box-shadow: var(--shadow-colored);
 }
 
+.btn-export svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+}
+
 .btn-export:hover {
     transform: translateY(-2px);
     box-shadow: var(--shadow-colored-hover);
 }
 
-.btn-export svg {
-    width: 18px;
-    height: 18px;
-}
+/* ========================================
+   QUICK STATS GRID
+   ======================================== */
 
-/* Quick Stats Grid */
 .quick-stats-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 20px;
-    margin-bottom: 25px;
+    margin-bottom: 30px;
 }
 
 .quick-stat-card {
     background: rgba(255, 255, 255, 0.95);
     backdrop-filter: blur(10px);
-    padding: 25px;
     border-radius: var(--radius-xl);
-    box-shadow: var(--shadow-md);
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    transition: all var(--transition-base);
+    padding: 24px;
     position: relative;
     overflow: hidden;
+    transition: all var(--transition-base);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
 }
-
-.quick-stat-card::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 4px;
-    height: 100%;
-    background: var(--gradient-primary);
-}
-
-.quick-stat-card.stat-activations::before { background: var(--gradient-primary); }
-.quick-stat-card.stat-today::before { background: var(--gradient-success); }
-.quick-stat-card.stat-time::before { background: var(--gradient-warning); }
-.quick-stat-card.stat-week::before { background: linear-gradient(180deg, #6366f1 0%, #4f46e5 100%); }
 
 body.dark-mode .quick-stat-card {
     background: rgba(30, 30, 46, 0.95);
+    border-color: rgba(255, 255, 255, 0.1);
 }
 
 .quick-stat-card:hover {
@@ -2782,48 +2799,73 @@ body.dark-mode .quick-stat-card {
     box-shadow: var(--shadow-lg);
 }
 
+.quick-stat-card:hover .stat-glow {
+    opacity: 1;
+}
+
+.stat-glow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    opacity: 0.7;
+    transition: opacity var(--transition-base);
+}
+
+.stat-activations .stat-glow { background: var(--gradient-primary); }
+.stat-today .stat-glow { background: linear-gradient(90deg, #10b981, #34d399); }
+.stat-time .stat-glow { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+.stat-week .stat-glow { background: linear-gradient(90deg, #8b5cf6, #a78bfa); }
+
 .stat-icon-wrapper {
-    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 }
 
 .stat-icon {
-    width: 50px;
-    height: 50px;
+    width: 48px;
+    height: 48px;
     border-radius: var(--radius-md);
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--primary-50);
+    transition: all var(--transition-base);
 }
 
 .stat-activations .stat-icon { background: var(--primary-50); }
-.stat-activations .stat-icon svg { stroke: var(--primary-600); }
-
 .stat-today .stat-icon { background: var(--success-light); }
-.stat-today .stat-icon svg { stroke: var(--success); }
-
 .stat-time .stat-icon { background: var(--warning-light); }
-.stat-time .stat-icon svg { stroke: var(--warning); }
-
-.stat-week .stat-icon { background: #eef2ff; }
-.stat-week .stat-icon svg { stroke: #6366f1; }
+.stat-week .stat-icon { background: rgba(139, 92, 246, 0.1); }
 
 .stat-icon svg {
     width: 24px;
     height: 24px;
+    stroke-width: 2;
+    fill: none;
+}
+
+.stat-activations .stat-icon svg { stroke: var(--primary-600); }
+.stat-today .stat-icon svg { stroke: var(--success); }
+.stat-time .stat-icon svg { stroke: var(--warning); }
+.stat-week .stat-icon svg { stroke: #8b5cf6; }
+
+.quick-stat-card:hover .stat-icon {
+    transform: scale(1.1) rotate(5deg);
 }
 
 .stat-data {
-    flex: 1;
-    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
 }
 
 .stat-value {
-    display: block;
-    font-size: 28px;
+    font-size: 32px;
     font-weight: 700;
     color: var(--gray-800);
-    line-height: 1.2;
+    line-height: 1;
 }
 
 body.dark-mode .stat-value {
@@ -2831,28 +2873,34 @@ body.dark-mode .stat-value {
 }
 
 .stat-value small {
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--gray-500);
-    margin-left: 2px;
+    font-size: 18px;
+    font-weight: 600;
+    opacity: 0.7;
 }
 
 .stat-label {
-    display: block;
     font-size: 13px;
     color: var(--gray-500);
     font-weight: 500;
-    margin-top: 2px;
 }
 
 .stat-trend {
     display: flex;
     align-items: center;
-    gap: 4px;
-    padding: 5px 10px;
-    border-radius: var(--radius-full);
-    font-size: 12px;
+    gap: 6px;
+    font-size: 13px;
     font-weight: 600;
+    padding: 6px 12px;
+    border-radius: var(--radius-full);
+    width: fit-content;
+}
+
+.stat-trend svg {
+    width: 16px;
+    height: 16px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
 }
 
 .stat-trend.up {
@@ -2870,83 +2918,116 @@ body.dark-mode .stat-value {
     color: var(--gray-600);
 }
 
-.stat-trend svg {
-    width: 14px;
-    height: 14px;
+/* ========================================
+   WATER HERO SECTION
+   ======================================== */
+
+.water-hero-section {
+    margin-bottom: 30px;
 }
 
-/* Water Consumption Section */
-.water-consumption-section {
-    margin-bottom: 25px;
-}
-
-.water-consumption-card {
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(239, 246, 255, 0.95) 100%);
-    backdrop-filter: blur(10px);
-    padding: 30px;
+.water-hero-card {
+    background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 50%, #0369a1 100%);
     border-radius: var(--radius-xl);
-    box-shadow: var(--shadow-lg);
-    border: 1px solid rgba(75, 129, 201, 0.1);
+    padding: 35px;
+    position: relative;
+    overflow: hidden;
+    color: white;
 }
 
-body.dark-mode .water-consumption-card {
-    background: linear-gradient(135deg, rgba(30, 30, 46, 0.98) 0%, rgba(39, 39, 60, 0.95) 100%);
-    border-color: rgba(122, 164, 214, 0.1);
+.water-hero-bg {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 100px;
+    overflow: hidden;
 }
 
-.water-header {
+.water-wave {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 200%;
+    height: 100%;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120'%3E%3Cpath fill='rgba(255,255,255,0.1)' d='M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V0Z'/%3E%3C/svg%3E") repeat-x;
+    background-size: 600px 100%;
+    animation: wave 15s linear infinite;
+}
+
+.wave-2 {
+    opacity: 0.5;
+    animation-delay: -5s;
+    animation-duration: 20s;
+}
+
+.wave-3 {
+    opacity: 0.3;
+    animation-delay: -2s;
+    animation-duration: 25s;
+}
+
+@keyframes wave {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+
+.water-hero-content {
+    position: relative;
+    z-index: 1;
+}
+
+.water-hero-header {
     display: flex;
     align-items: center;
     gap: 15px;
-    margin-bottom: 25px;
+    margin-bottom: 30px;
 }
 
-.water-icon {
-    width: 50px;
-    height: 50px;
-    background: var(--gradient-primary);
-    border-radius: var(--radius-md);
+.water-hero-icon {
+    width: 56px;
+    height: 56px;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    border-radius: var(--radius-lg);
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: var(--shadow-colored);
 }
 
-.water-icon svg {
-    width: 26px;
-    height: 26px;
-    stroke: white;
+.water-hero-icon svg {
+    width: 28px;
+    height: 28px;
+    fill: white;
+    stroke: none;
 }
 
-.water-title h3 {
-    font-size: 20px;
+.water-hero-title h3 {
+    font-size: 24px;
     font-weight: 700;
-    color: var(--gray-800);
-    margin-bottom: 2px;
+    margin-bottom: 4px;
 }
 
-body.dark-mode .water-title h3 {
-    color: var(--gray-800);
-}
-
-.water-title p {
-    font-size: 13px;
-    color: var(--gray-500);
+.water-hero-title p {
+    font-size: 14px;
+    opacity: 0.8;
 }
 
 /* Water Stats Row */
 .water-stats-row {
     display: flex;
     justify-content: center;
+    align-items: flex-end;
     gap: 50px;
     margin-bottom: 30px;
 }
 
 .water-stat-item {
+    text-align: center;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
 }
 
 .water-stat-circle {
@@ -2956,12 +3037,8 @@ body.dark-mode .water-title h3 {
 }
 
 .water-stat-circle.large {
-    width: 130px;
-    height: 130px;
-}
-
-.water-stat-item.featured .water-stat-circle {
-    filter: drop-shadow(0 4px 15px rgba(75, 129, 201, 0.3));
+    width: 140px;
+    height: 140px;
 }
 
 .circular-chart {
@@ -2972,83 +3049,72 @@ body.dark-mode .water-title h3 {
 
 .circle-bg {
     fill: none;
-    stroke: var(--gray-200);
+    stroke: rgba(255, 255, 255, 0.2);
     stroke-width: 3;
-}
-
-body.dark-mode .circle-bg {
-    stroke: var(--gray-300);
 }
 
 .circle-progress {
     fill: none;
+    stroke: white;
     stroke-width: 3;
     stroke-linecap: round;
-    transition: stroke-dasharray 0.6s ease;
+    transition: stroke-dasharray 1s ease;
 }
 
-.circle-progress.daily { stroke: var(--primary-500); }
-.circle-progress.weekly { stroke: var(--success); }
-.circle-progress.monthly { stroke: #6366f1; }
-
-.water-stat-value {
+.water-stat-circle .water-stat-value {
     position: absolute;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    font-size: 18px;
+    font-size: 20px;
     font-weight: 700;
-    color: var(--gray-800);
 }
 
 .water-stat-circle.large .water-stat-value {
-    font-size: 24px;
-}
-
-body.dark-mode .water-stat-value {
-    color: var(--gray-800);
+    font-size: 28px;
 }
 
 .water-stat-label {
     font-size: 14px;
     font-weight: 600;
-    color: var(--gray-700);
-}
-
-body.dark-mode .water-stat-label {
-    color: var(--gray-600);
 }
 
 .water-stat-sublabel {
     font-size: 12px;
-    color: var(--gray-500);
+    opacity: 0.7;
+}
+
+.water-stat-item.featured .water-stat-label {
+    font-size: 16px;
 }
 
 /* Water Breakdown */
 .water-breakdown {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 20px;
-    margin-bottom: 20px;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
 }
 
-.breakdown-item {
+.breakdown-card {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    border-radius: var(--radius-lg);
+    padding: 18px;
     display: flex;
     align-items: center;
     gap: 15px;
-    padding: 15px;
-    background: rgba(255, 255, 255, 0.7);
-    border-radius: var(--radius-md);
+    transition: all var(--transition-base);
 }
 
-body.dark-mode .breakdown-item {
-    background: rgba(50, 50, 70, 0.5);
+.breakdown-card:hover {
+    background: rgba(255, 255, 255, 0.25);
+    transform: translateX(5px);
 }
 
 .breakdown-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: var(--radius-sm);
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-md);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -3056,265 +3122,187 @@ body.dark-mode .breakdown-item {
 }
 
 .breakdown-icon.auto {
-    background: var(--primary-50);
-}
-
-.breakdown-icon.auto svg {
-    stroke: var(--primary-600);
+    background: rgba(16, 185, 129, 0.3);
 }
 
 .breakdown-icon.manual {
-    background: var(--terra-50);
-}
-
-.breakdown-icon.manual svg {
-    stroke: var(--terra-600);
+    background: rgba(245, 158, 11, 0.3);
 }
 
 .breakdown-icon svg {
-    width: 20px;
-    height: 20px;
+    width: 22px;
+    height: 22px;
+    stroke: white;
+    fill: none;
+    stroke-width: 2;
 }
 
 .breakdown-info {
     flex: 1;
-    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
 }
 
 .breakdown-value {
-    display: block;
-    font-size: 18px;
+    font-size: 20px;
     font-weight: 700;
-    color: var(--gray-800);
-}
-
-body.dark-mode .breakdown-value {
-    color: var(--gray-800);
 }
 
 .breakdown-label {
     font-size: 12px;
-    color: var(--gray-500);
+    opacity: 0.8;
 }
 
 .breakdown-bar {
     width: 80px;
     height: 6px;
-    background: var(--gray-200);
+    background: rgba(255, 255, 255, 0.2);
     border-radius: var(--radius-full);
     overflow: hidden;
-}
-
-body.dark-mode .breakdown-bar {
-    background: var(--gray-300);
 }
 
 .breakdown-fill {
     height: 100%;
     border-radius: var(--radius-full);
-    transition: width 0.6s ease;
+    transition: width 1s ease;
 }
 
 .breakdown-fill.auto {
-    background: var(--gradient-primary);
+    background: #10b981;
 }
 
 .breakdown-fill.manual {
-    background: var(--gradient-terra);
+    background: #f59e0b;
 }
 
-/* Water Cost */
-.water-cost {
+/* Water Cost Badge */
+.water-cost-badge {
+    position: absolute;
+    top: 25px;
+    right: 25px;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    border-radius: var(--radius-lg);
+    padding: 15px 20px;
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 15px 20px;
-    background: var(--gradient-primary);
-    border-radius: var(--radius-md);
-    color: white;
 }
 
 .cost-icon {
-    width: 40px;
-    height: 40px;
-    background: rgba(255, 255, 255, 0.2);
-    border-radius: var(--radius-sm);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.cost-icon svg {
-    width: 22px;
-    height: 22px;
-    stroke: white;
+    font-size: 24px;
 }
 
 .cost-info {
-    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
 }
 
 .cost-label {
-    display: block;
-    font-size: 12px;
-    opacity: 0.9;
+    font-size: 11px;
+    opacity: 0.8;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
 }
 
 .cost-value {
-    font-size: 22px;
+    font-size: 20px;
     font-weight: 700;
 }
 
-/* Charts Section */
-.charts-section {
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(10px);
-    border-radius: var(--radius-xl);
-    box-shadow: var(--shadow-md);
-    padding: 25px;
-    margin-bottom: 25px;
-}
+/* ========================================
+   CHARTS SECTION
+   ======================================== */
 
-body.dark-mode .charts-section {
-    background: rgba(30, 30, 46, 0.95);
+.charts-section {
+    margin-bottom: 30px;
 }
 
 .section-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 25px;
-    padding-bottom: 15px;
-    border-bottom: 2px solid var(--gray-100);
-}
-
-body.dark-mode .section-header {
-    border-bottom-color: var(--gray-200);
+    margin-bottom: 20px;
 }
 
 .section-header h3 {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 18px;
+    font-size: 20px;
     font-weight: 700;
-    color: var(--gray-800);
-}
-
-body.dark-mode .section-header h3 {
-    color: var(--gray-800);
-}
-
-.section-header h3 svg {
-    width: 22px;
-    height: 22px;
-    stroke: var(--primary-600);
-}
-
-body.dark-mode .section-header h3 svg {
-    stroke: var(--primary-500);
+    color: white;
 }
 
 .section-tabs {
     display: flex;
-    gap: 8px;
+    gap: 5px;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 5px;
+    border-radius: var(--radius-md);
 }
 
 .section-tab {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 18px;
-    background: var(--gray-100);
+    padding: 8px 16px;
+    background: transparent;
     border: none;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
+    color: rgba(255, 255, 255, 0.7);
     font-size: 13px;
     font-weight: 600;
-    color: var(--gray-600);
     cursor: pointer;
     transition: all var(--transition-base);
     font-family: 'Inter', sans-serif;
 }
 
-body.dark-mode .section-tab {
-    background: var(--gray-200);
-    color: var(--gray-500);
-}
-
-.section-tab svg {
-    width: 16px;
-    height: 16px;
-}
-
 .section-tab:hover {
-    background: var(--gray-200);
-    color: var(--gray-700);
-}
-
-body.dark-mode .section-tab:hover {
-    background: var(--gray-300);
-}
-
-.section-tab.active {
-    background: var(--gradient-primary);
     color: white;
 }
 
-.section-tab.active svg {
-    stroke: white;
+.section-tab.active {
+    background: white;
+    color: var(--primary-600);
 }
 
-/* View Content */
-.view-content {
-    display: none;
-}
-
-.view-content.active {
-    display: block;
-    animation: fadeIn 0.3s ease;
-}
-
-@keyframes fadeIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-/* Charts Grid */
-.charts-grid {
+.charts-grid-new {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: 1.5fr 1fr;
+    grid-template-rows: auto auto;
     gap: 20px;
 }
 
 .chart-card {
-    background: var(--gray-50);
-    border-radius: var(--radius-lg);
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: var(--radius-xl);
     overflow: hidden;
     transition: all var(--transition-base);
+    border: 1px solid rgba(255, 255, 255, 0.8);
 }
 
 body.dark-mode .chart-card {
-    background: rgba(50, 50, 70, 0.5);
+    background: rgba(30, 30, 46, 0.95);
+    border-color: rgba(255, 255, 255, 0.1);
 }
 
 .chart-card:hover {
-    box-shadow: var(--shadow-md);
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-lg);
 }
 
 .chart-card.chart-main {
-    grid-column: span 2;
+    grid-row: span 2;
 }
 
 .chart-card-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--gray-100);
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 18px 20px;
-    border-bottom: 1px solid var(--gray-200);
 }
 
 body.dark-mode .chart-card-header {
-    border-bottom-color: var(--gray-300);
+    border-bottom-color: var(--gray-200);
 }
 
 .chart-title {
@@ -3324,31 +3312,11 @@ body.dark-mode .chart-card-header {
 }
 
 .chart-icon {
-    width: 36px;
-    height: 36px;
-    background: var(--primary-50);
-    border-radius: var(--radius-sm);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-body.dark-mode .chart-icon {
-    background: rgba(75, 129, 201, 0.2);
-}
-
-.chart-icon svg {
-    width: 18px;
-    height: 18px;
-    stroke: var(--primary-600);
-}
-
-body.dark-mode .chart-icon svg {
-    stroke: var(--primary-500);
+    font-size: 20px;
 }
 
 .chart-title h4 {
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 600;
     color: var(--gray-800);
 }
@@ -3360,63 +3328,57 @@ body.dark-mode .chart-title h4 {
 .chart-period-tabs {
     display: flex;
     gap: 5px;
+    background: var(--gray-100);
+    padding: 4px;
+    border-radius: var(--radius-sm);
+}
+
+body.dark-mode .chart-period-tabs {
+    background: var(--gray-200);
 }
 
 .period-tab {
     padding: 6px 12px;
     background: transparent;
-    border: 1px solid var(--gray-300);
+    border: none;
     border-radius: var(--radius-sm);
+    color: var(--gray-600);
     font-size: 12px;
     font-weight: 600;
-    color: var(--gray-600);
     cursor: pointer;
-    transition: all var(--transition-fast);
+    transition: all var(--transition-base);
     font-family: 'Inter', sans-serif;
 }
 
-body.dark-mode .period-tab {
-    border-color: var(--gray-400);
-    color: var(--gray-500);
-}
-
 .period-tab:hover {
-    border-color: var(--primary-500);
-    color: var(--primary-600);
+    color: var(--gray-800);
 }
 
 .period-tab.active {
-    background: var(--primary-500);
-    border-color: var(--primary-500);
+    background: var(--gradient-primary);
     color: white;
 }
 
 .chart-card-body {
-    padding: 20px;
-    height: 280px;
+    padding: 20px 24px;
+    height: 250px;
     position: relative;
 }
 
 .chart-main .chart-card-body {
-    height: 320px;
-}
-
-.chart-card-body canvas {
-    width: 100% !important;
-    height: 100% !important;
+    height: 350px;
 }
 
 .chart-card-footer {
+    padding: 15px 24px;
+    background: var(--gray-50);
     display: flex;
-    justify-content: center;
-    gap: 40px;
-    padding: 15px 20px;
-    background: var(--gray-100);
-    border-top: 1px solid var(--gray-200);
+    justify-content: space-around;
+    border-top: 1px solid var(--gray-100);
 }
 
 body.dark-mode .chart-card-footer {
-    background: rgba(40, 40, 60, 0.5);
+    background: var(--gray-200);
     border-top-color: var(--gray-300);
 }
 
@@ -3436,8 +3398,10 @@ body.dark-mode .chart-stat-value {
 }
 
 .chart-stat-label {
-    font-size: 12px;
+    font-size: 11px;
     color: var(--gray-500);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
 }
 
 .chart-stat.highlight .chart-stat-value {
@@ -3445,33 +3409,26 @@ body.dark-mode .chart-stat-value {
 }
 
 .chart-legend-inline {
+    padding: 15px 24px;
     display: flex;
     justify-content: center;
-    gap: 25px;
-    padding: 12px 20px;
-    background: var(--gray-100);
+    gap: 20px;
+    font-size: 13px;
+    color: var(--gray-600);
+    border-top: 1px solid var(--gray-100);
 }
 
 body.dark-mode .chart-legend-inline {
-    background: rgba(40, 40, 60, 0.5);
-}
-
-.legend-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 13px;
-    color: var(--gray-600);
-}
-
-body.dark-mode .legend-item {
     color: var(--gray-500);
+    border-top-color: var(--gray-200);
 }
 
 .legend-dot {
+    display: inline-block;
     width: 10px;
     height: 10px;
     border-radius: 50%;
+    margin-right: 6px;
 }
 
 .legend-dot.auto {
@@ -3479,44 +3436,34 @@ body.dark-mode .legend-item {
 }
 
 .legend-dot.manual {
-    background: var(--terra-500);
+    background: var(--warning);
 }
 
 .chart-insight {
+    padding: 12px 24px;
+    background: var(--primary-50);
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 12px 20px;
-    background: var(--primary-50);
+    gap: 10px;
     font-size: 13px;
-    color: var(--gray-700);
+    color: var(--primary-700);
 }
 
 body.dark-mode .chart-insight {
     background: rgba(75, 129, 201, 0.15);
-    color: var(--gray-600);
+    color: var(--primary-500);
 }
 
-.chart-insight .insight-icon {
-    width: 20px;
-    height: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+.insight-icon {
+    font-size: 16px;
 }
 
-.chart-insight .insight-icon svg {
-    width: 16px;
-    height: 16px;
-    stroke: var(--primary-600);
+/* Efficiency Chart */
+.chart-efficiency .chart-card-body {
+    height: auto;
+    padding: 24px;
 }
 
-body.dark-mode .chart-insight .insight-icon svg {
-    stroke: var(--primary-500);
-}
-
-/* Efficiency Body */
 .efficiency-body {
     display: flex;
     gap: 30px;
@@ -3525,8 +3472,8 @@ body.dark-mode .chart-insight .insight-icon svg {
 
 .efficiency-chart-wrapper {
     position: relative;
-    width: 180px;
-    height: 180px;
+    width: 150px;
+    height: 150px;
     flex-shrink: 0;
 }
 
@@ -3540,7 +3487,7 @@ body.dark-mode .chart-insight .insight-icon svg {
 
 .efficiency-value {
     display: block;
-    font-size: 32px;
+    font-size: 28px;
     font-weight: 700;
     color: var(--success);
 }
@@ -3562,12 +3509,12 @@ body.dark-mode .chart-insight .insight-icon svg {
     justify-content: space-between;
     align-items: center;
     padding: 12px 15px;
-    background: var(--gray-100);
+    background: var(--gray-50);
     border-radius: var(--radius-md);
 }
 
 body.dark-mode .efficiency-stat {
-    background: rgba(40, 40, 60, 0.5);
+    background: var(--gray-200);
 }
 
 .efficiency-stat-header {
@@ -3588,9 +3535,17 @@ body.dark-mode .efficiency-stat-header {
     border-radius: 50%;
 }
 
-.efficiency-dot.success { background: var(--success); }
-.efficiency-dot.uptime { background: var(--primary-500); }
-.efficiency-dot.response { background: var(--warning); }
+.efficiency-dot.success {
+    background: var(--success);
+}
+
+.efficiency-dot.uptime {
+    background: var(--primary-500);
+}
+
+.efficiency-dot.response {
+    background: var(--warning);
+}
 
 .efficiency-stat-value {
     font-size: 16px;
@@ -3602,443 +3557,372 @@ body.dark-mode .efficiency-stat-value {
     color: var(--gray-800);
 }
 
-/* Insights Grid */
-.insights-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 20px;
-}
+/* ========================================
+   HISTORY SECTION NEW
+   ======================================== */
 
-.insight-card {
-    display: flex;
-    gap: 15px;
-    padding: 20px;
-    background: var(--gray-50);
-    border-radius: var(--radius-lg);
-    border-left: 4px solid var(--primary-500);
-    transition: all var(--transition-base);
-    position: relative;
-}
-
-body.dark-mode .insight-card {
-    background: rgba(50, 50, 70, 0.5);
-}
-
-.insight-card:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--shadow-md);
-}
-
-.insight-card.primary { border-left-color: var(--primary-500); }
-.insight-card.success { border-left-color: var(--success); }
-.insight-card.warning { border-left-color: var(--warning); }
-.insight-card.info { border-left-color: var(--info); }
-
-.insight-card .insight-icon {
-    width: 45px;
-    height: 45px;
-    border-radius: var(--radius-md);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-
-.insight-card.primary .insight-icon { background: var(--primary-50); }
-.insight-card.primary .insight-icon svg { stroke: var(--primary-600); }
-
-.insight-card.success .insight-icon { background: var(--success-light); }
-.insight-card.success .insight-icon svg { stroke: var(--success); }
-
-.insight-card.warning .insight-icon { background: var(--warning-light); }
-.insight-card.warning .insight-icon svg { stroke: var(--warning); }
-
-.insight-card.info .insight-icon { background: var(--info-light); }
-.insight-card.info .insight-icon svg { stroke: var(--info); }
-
-.insight-card .insight-icon svg {
-    width: 22px;
-    height: 22px;
-}
-
-.insight-content {
-    flex: 1;
-    min-width: 0;
-}
-
-.insight-content h4 {
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--gray-800);
-    margin-bottom: 8px;
-}
-
-body.dark-mode .insight-content h4 {
-    color: var(--gray-800);
-}
-
-.insight-content p {
-    font-size: 13px;
-    color: var(--gray-600);
-    line-height: 1.5;
-}
-
-body.dark-mode .insight-content p {
-    color: var(--gray-500);
-}
-
-.insight-content p strong {
-    color: var(--gray-800);
-    font-weight: 600;
-}
-
-body.dark-mode .insight-content p strong {
-    color: var(--gray-700);
-}
-
-.insight-badge {
-    position: absolute;
-    top: 15px;
-    right: 15px;
-    padding: 4px 10px;
-    background: var(--primary-50);
-    color: var(--primary-700);
-    font-size: 10px;
-    font-weight: 700;
-    border-radius: var(--radius-full);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-.insight-badge.success {
-    background: var(--success-light);
-    color: var(--success-dark);
-}
-
-.insight-badge.warning {
-    background: var(--warning-light);
-    color: var(--warning-dark);
-}
-
-.insight-badge.info {
-    background: var(--info-light);
-    color: var(--info-dark);
-}
-
-/* History Section */
-.history-section {
+.history-section-new {
     background: rgba(255, 255, 255, 0.95);
     backdrop-filter: blur(10px);
     border-radius: var(--radius-xl);
-    box-shadow: var(--shadow-md);
     overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.8);
 }
 
-body.dark-mode .history-section {
+body.dark-mode .history-section-new {
     background: rgba(30, 30, 46, 0.95);
+    border-color: rgba(255, 255, 255, 0.1);
 }
 
-.history-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 20px 25px;
-    cursor: pointer;
-    transition: all var(--transition-base);
-    border-bottom: 2px solid transparent;
+.history-section-new .section-header {
+    padding: 24px;
+    border-bottom: 1px solid var(--gray-100);
+    margin-bottom: 0;
 }
 
-.history-header:hover {
-    background: var(--gray-50);
-}
-
-body.dark-mode .history-header:hover {
-    background: rgba(50, 50, 70, 0.5);
-}
-
-.history-section.expanded .history-header {
+body.dark-mode .history-section-new .section-header {
     border-bottom-color: var(--gray-200);
 }
 
-body.dark-mode .history-section.expanded .history-header {
+.history-section-new .section-header h3 {
+    color: var(--gray-800);
+}
+
+body.dark-mode .history-section-new .section-header h3 {
+    color: var(--gray-800);
+}
+
+.history-actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.search-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.search-wrapper svg {
+    position: absolute;
+    left: 12px;
+    width: 18px;
+    height: 18px;
+    stroke: var(--gray-400);
+    fill: none;
+    stroke-width: 2;
+}
+
+.search-wrapper input {
+    padding: 10px 15px 10px 40px;
+    border: 2px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    font-family: 'Inter', sans-serif;
+    width: 220px;
+    transition: all var(--transition-base);
+    background: white;
+    color: var(--gray-800);
+}
+
+body.dark-mode .search-wrapper input {
+    background: var(--gray-100);
+    border-color: var(--gray-300);
+    color: var(--gray-800);
+}
+
+.search-wrapper input:focus {
+    outline: none;
+    border-color: var(--primary-500);
+    box-shadow: 0 0 0 3px rgba(75, 129, 201, 0.1);
+}
+
+.filter-small {
+    padding: 10px 12px;
+    border: 2px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    font-family: 'Inter', sans-serif;
+    background: white;
+    color: var(--gray-700);
+    cursor: pointer;
+    transition: all var(--transition-base);
+}
+
+body.dark-mode .filter-small {
+    background: var(--gray-100);
+    border-color: var(--gray-300);
+    color: var(--gray-700);
+}
+
+.filter-small:hover,
+.filter-small:focus {
+    border-color: var(--primary-500);
+    outline: none;
+}
+
+.history-table-wrapper {
+    overflow-x: auto;
+}
+
+.history-table-new {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.history-table-new thead {
+    background: var(--gray-50);
+}
+
+body.dark-mode .history-table-new thead {
+    background: var(--gray-200);
+}
+
+.history-table-new th {
+    padding: 16px 20px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gray-500);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid var(--gray-200);
+}
+
+body.dark-mode .history-table-new th {
+    color: var(--gray-500);
     border-bottom-color: var(--gray-300);
 }
 
-.history-title {
+.th-content {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 8px;
 }
 
-.history-title svg {
-    width: 22px;
-    height: 22px;
-    stroke: var(--primary-600);
+.th-content svg {
+    width: 16px;
+    height: 16px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    opacity: 0.7;
 }
 
-body.dark-mode .history-title svg {
-    stroke: var(--primary-500);
+.history-table-new tbody tr {
+    border-bottom: 1px solid var(--gray-100);
+    transition: all var(--transition-base);
 }
 
-.history-title h3 {
-    font-size: 18px;
-    font-weight: 700;
-    color: var(--gray-800);
+body.dark-mode .history-table-new tbody tr {
+    border-bottom-color: var(--gray-200);
 }
 
-body.dark-mode .history-title h3 {
-    color: var(--gray-800);
+.history-table-new tbody tr:hover {
+    background: var(--gray-50);
 }
 
-.history-count {
-    padding: 4px 12px;
-    background: var(--primary-50);
-    color: var(--primary-700);
+body.dark-mode .history-table-new tbody tr:hover {
+    background: var(--gray-200);
+}
+
+.history-table-new td {
+    padding: 16px 20px;
+    font-size: 14px;
+    color: var(--gray-700);
+}
+
+body.dark-mode .history-table-new td {
+    color: var(--gray-600);
+}
+
+/* Badges */
+.device-badge,
+.action-badge,
+.status-badge-new {
+    padding: 6px 12px;
+    border-radius: var(--radius-full);
     font-size: 12px;
     font-weight: 600;
-    border-radius: var(--radius-full);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
 }
 
-body.dark-mode .history-count {
+.device-badge {
+    background: var(--primary-50);
+    color: var(--primary-600);
+}
+
+body.dark-mode .device-badge {
     background: rgba(75, 129, 201, 0.2);
     color: var(--primary-500);
 }
 
-.history-toggle-btn {
-    width: 36px;
-    height: 36px;
-    background: var(--gray-100);
-    border: none;
-    border-radius: var(--radius-sm);
+.action-badge.auto {
+    background: var(--success-light);
+    color: var(--success-dark);
+}
+
+.action-badge.manual {
+    background: var(--warning-light);
+    color: var(--warning-dark);
+}
+
+.status-badge-new {
+    background: var(--success-light);
+    color: var(--success);
+}
+
+.status-badge-new::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    background: currentColor;
+    border-radius: 50%;
+}
+
+/* Pagination */
+.history-pagination {
+    padding: 20px 24px;
     display: flex;
-    align-items: center;
     justify-content: center;
-    cursor: pointer;
-    transition: all var(--transition-base);
-}
-
-body.dark-mode .history-toggle-btn {
-    background: var(--gray-200);
-}
-
-.history-toggle-btn:hover {
-    background: var(--gray-200);
-}
-
-body.dark-mode .history-toggle-btn:hover {
-    background: var(--gray-300);
-}
-
-.history-toggle-btn svg {
-    width: 20px;
-    height: 20px;
-    stroke: var(--gray-600);
-    transition: transform var(--transition-base);
-}
-
-body.dark-mode .history-toggle-btn svg {
-    stroke: var(--gray-500);
-}
-
-.history-section.expanded .history-toggle-btn svg {
-    transform: rotate(180deg);
-}
-
-.history-content {
-    max-height: 0;
-    overflow: hidden;
-    transition: max-height 0.4s ease;
-}
-
-.history-section.expanded .history-content {
-    max-height: 600px;
-    overflow-y: auto;
-}
-
-.history-list {
-    padding: 15px 25px;
-}
-
-.history-item {
-    display: flex;
     align-items: center;
     gap: 15px;
-    padding: 15px;
-    background: var(--gray-50);
-    border-radius: var(--radius-md);
-    margin-bottom: 10px;
-    transition: all var(--transition-base);
+    border-top: 1px solid var(--gray-100);
 }
 
-body.dark-mode .history-item {
-    background: rgba(50, 50, 70, 0.5);
+body.dark-mode .history-pagination {
+    border-top-color: var(--gray-200);
 }
 
-.history-item:hover {
-    background: var(--gray-100);
-    transform: translateX(5px);
-}
-
-body.dark-mode .history-item:hover {
-    background: rgba(60, 60, 80, 0.5);
-}
-
-.history-item:last-child {
-    margin-bottom: 0;
-}
-
-.history-item-icon {
-    width: 42px;
-    height: 42px;
+.pagination-btn {
+    width: 40px;
+    height: 40px;
+    border: 2px solid var(--gray-200);
+    background: white;
     border-radius: var(--radius-md);
     display: flex;
     align-items: center;
     justify-content: center;
-    flex-shrink: 0;
-}
-
-.history-item-icon.on {
-    background: var(--success-light);
-}
-
-.history-item-icon.on svg {
-    stroke: var(--success);
-}
-
-.history-item-icon.off {
-    background: var(--error-light);
-}
-
-.history-item-icon.off svg {
-    stroke: var(--error);
-}
-
-.history-item-icon.scheduled {
-    background: var(--primary-50);
-}
-
-.history-item-icon.scheduled svg {
-    stroke: var(--primary-600);
-}
-
-.history-item-icon svg {
-    width: 20px;
-    height: 20px;
-}
-
-.history-item-content {
-    flex: 1;
-    min-width: 0;
-}
-
-.history-item-title {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--gray-800);
-    margin-bottom: 3px;
-}
-
-body.dark-mode .history-item-title {
-    color: var(--gray-800);
-}
-
-.history-item-subtitle {
-    font-size: 12px;
-    color: var(--gray-500);
-}
-
-.history-item-time {
-    text-align: right;
-    flex-shrink: 0;
-}
-
-.history-item-date {
-    display: block;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--gray-700);
-}
-
-body.dark-mode .history-item-date {
-    color: var(--gray-600);
-}
-
-.history-item-hour {
-    font-size: 12px;
-    color: var(--gray-500);
-}
-
-.history-load-more {
-    padding: 15px 25px 20px;
-    text-align: center;
-}
-
-.btn-load-more {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 25px;
-    background: var(--gray-100);
-    border: 1px solid var(--gray-300);
-    border-radius: var(--radius-md);
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--gray-600);
     cursor: pointer;
     transition: all var(--transition-base);
-    font-family: 'Inter', sans-serif;
 }
 
-body.dark-mode .btn-load-more {
-    background: var(--gray-200);
-    border-color: var(--gray-400);
-    color: var(--gray-500);
+body.dark-mode .pagination-btn {
+    background: var(--gray-100);
+    border-color: var(--gray-300);
 }
 
-.btn-load-more:hover {
-    background: var(--gray-200);
+.pagination-btn:hover:not(:disabled) {
     border-color: var(--primary-500);
     color: var(--primary-600);
 }
 
-.btn-load-more svg {
-    width: 16px;
-    height: 16px;
+.pagination-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
-.history-empty {
-    padding: 50px 25px;
-    text-align: center;
+.pagination-btn svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
 }
 
-.history-empty svg {
-    width: 50px;
-    height: 50px;
-    stroke: var(--gray-400);
-    margin-bottom: 15px;
+.pagination-numbers {
+    display: flex;
+    gap: 8px;
 }
 
-.history-empty p {
+.page-num {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-sm);
     font-size: 14px;
+    font-weight: 500;
+    color: var(--gray-600);
+    cursor: pointer;
+    transition: all var(--transition-base);
+}
+
+body.dark-mode .page-num {
     color: var(--gray-500);
 }
 
-/* Responsive */
-@media (max-width: 1200px) {
+.page-num:hover {
+    background: var(--gray-100);
+}
+
+body.dark-mode .page-num:hover {
+    background: var(--gray-200);
+}
+
+.page-num.active {
+    background: var(--gradient-primary);
+    color: white;
+}
+
+.page-dots {
+    display: flex;
+    align-items: center;
+    color: var(--gray-400);
+}
+
+/* ========================================
+   RESPONSIVIDADE
+   ======================================== */
+
+@media (max-width: 1400px) {
     .quick-stats-grid {
         grid-template-columns: repeat(2, 1fr);
     }
     
-    .charts-grid {
+    .charts-grid-new {
         grid-template-columns: 1fr;
     }
     
     .chart-card.chart-main {
-        grid-column: span 1;
+        grid-row: span 1;
+    }
+}
+
+@media (max-width: 1200px) {
+    .water-stats-row {
+        gap: 30px;
     }
     
-    .insights-grid {
+    .efficiency-body {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 992px) {
+    .data-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .data-header .header-controls {
+        width: 100%;
+    }
+    
+    .water-breakdown {
         grid-template-columns: 1fr;
+    }
+    
+    .water-cost-badge {
+        position: relative;
+        top: 0;
+        right: 0;
+        margin-top: 20px;
+        width: fit-content;
     }
 }
 
@@ -4052,17 +3936,16 @@ body.dark-mode .btn-load-more {
         gap: 25px;
     }
     
-    .water-breakdown {
-        grid-template-columns: 1fr;
+    .water-stat-item.featured {
+        order: -1;
     }
     
-    .efficiency-body {
-        flex-direction: column;
+    .history-actions {
+        flex-wrap: wrap;
     }
     
-    .data-header .header-controls {
+    .search-wrapper input {
         width: 100%;
-        justify-content: flex-start;
     }
 }
 
@@ -4224,19 +4107,14 @@ body.dark-mode .btn-load-more {
             </div>
         </div>
 
-   <!-- ========== SEÇÃO DADOS - VERSÃO CORRIGIDA ========== -->
-<!-- ========== SEÇÃO DADOS - VERSÃO CORRIGIDA E COMPLETA ========== -->
+        <!-- ========== DADOS ========== -->
+       <!-- ========== SEÇÃO DADOS - REDESIGN COMPLETO ========== -->
 <div id="dados" class="content-section">
     <!-- Header com controles -->
     <div class="header data-header">
         <div class="header-content">
             <div class="header-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M3 3v18h18"/>
-                    <path d="M18 17V9"/>
-                    <path d="M13 17V5"/>
-                    <path d="M8 17v-3"/>
-                </svg>
+                <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
             </div>
             <div class="header-text">
                 <h2>Central de Dados</h2>
@@ -4247,24 +4125,20 @@ body.dark-mode .btn-load-more {
             <div class="control-group">
                 <label>Dispositivo</label>
                 <select id="deviceFilter" class="filter-select">
-                    <option value="all">Todos os Dispositivos</option>
+                    <option value="all">🔌 Todos os Dispositivos</option>
                 </select>
             </div>
             <div class="control-group">
                 <label>Período</label>
                 <select id="periodFilter" class="filter-select">
-                    <option value="today">Hoje</option>
-                    <option value="week" selected>Esta Semana</option>
-                    <option value="month">Este Mês</option>
-                    <option value="custom">Personalizado</option>
+                    <option value="today">📅 Hoje</option>
+                    <option value="week">📆 Esta Semana</option>
+                    <option value="month">🗓️ Este Mês</option>
+                    <option value="custom">⚙️ Personalizado</option>
                 </select>
             </div>
             <button class="btn-export" id="exportBtn">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                    <polyline points="7 10 12 15 17 10"/>
-                    <line x1="12" y1="15" x2="12" y2="3"/>
-                </svg>
+                <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 Exportar
             </button>
         </div>
@@ -4273,12 +4147,10 @@ body.dark-mode .btn-load-more {
     <!-- Quick Stats - Cards Principais -->
     <div class="quick-stats-grid">
         <div class="quick-stat-card stat-activations">
+            <div class="stat-glow"></div>
             <div class="stat-icon-wrapper">
                 <div class="stat-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        ircle cx="12" cy="12" r="10"/>
-                        <polyline points="12 6 12 12 16 14"/>
-                    </svg>
+                    <svg viewBox="0 0 24 24"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/></svg>
                 </div>
             </div>
             <div class="stat-data">
@@ -4286,23 +4158,16 @@ body.dark-mode .btn-load-more {
                 <span class="stat-label">Ativações do Mês</span>
             </div>
             <div class="stat-trend up">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
-                    <polyline points="17 6 23 6 23 12"/>
-                </svg>
+                <svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
                 <span id="monthChange">+12%</span>
             </div>
         </div>
 
         <div class="quick-stat-card stat-today">
+            <div class="stat-glow"></div>
             <div class="stat-icon-wrapper">
                 <div class="stat-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
-                        <line x1="16" y1="2" x2="16" y2="6"/>
-                        <line x1="8" y1="2" x2="8" y2="6"/>
-                        <line x1="3" y1="10" x2="21" y2="10"/>
-                    </svg>
+                    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
                 </div>
             </div>
             <div class="stat-data">
@@ -4310,489 +4175,345 @@ body.dark-mode .btn-load-more {
                 <span class="stat-label">Ativações Hoje</span>
             </div>
             <div class="stat-trend up">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
-                    <polyline points="17 6 23 6 23 12"/>
-                </svg>
+                <svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
                 <span id="todayChange">+3</span>
             </div>
         </div>
 
         <div class="quick-stat-card stat-time">
+            <div class="stat-glow"></div>
             <div class="stat-icon-wrapper">
                 <div class="stat-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 2v4"/>
-                        <path d="M12 18v4"/>
-                        <path d="M4.93 4.93l2.83 2.83"/>
-                        <path d="M16.24 16.24l2.83 2.83"/>
-                        <path d="M2 12h4"/>
-                        <path d="M18 12h4"/>
-                        <path d="M4.93 19.07l2.83-2.83"/>
-                        <path d="M16.24 7.76l2.83-2.83"/>
-                    </svg>
+                    <svg viewBox="0 0 24 24">ircle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                 </div>
             </div>
             <div class="stat-data">
-                <span class="stat-value"><span id="timeTodayMinutes">0</span><small>min</small></span>
+                <span class="stat-value" id="timeTodayMinutes">0<small>min</small></span>
                 <span class="stat-label">Tempo Hoje</span>
             </div>
             <div class="stat-trend neutral">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="5" y1="12" x2="19" y2="12"/>
-                </svg>
+                <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 <span id="timeChange">+0min</span>
             </div>
         </div>
 
         <div class="quick-stat-card stat-week">
+            <div class="stat-glow"></div>
             <div class="stat-icon-wrapper">
                 <div class="stat-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
-                    </svg>
+                    <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
                 </div>
             </div>
             <div class="stat-data">
-                <span class="stat-value"><span id="timeWeekHours">0</span><small>h</small></span>
+                <span class="stat-value" id="timeWeekHours">0<small>h</small></span>
                 <span class="stat-label">Tempo Semanal</span>
             </div>
             <div class="stat-trend up">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
-                    <polyline points="17 6 23 6 23 12"/>
-                </svg>
+                <svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
                 <span id="weekTimeChange">+2.5h</span>
             </div>
         </div>
     </div>
 
-    <!-- Seção de Consumo de Água -->
-    <div class="water-consumption-section">
-        <div class="water-consumption-card">
-            <div class="water-header">
-                <div class="water-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
-                    </svg>
+    <!-- Seção de Consumo de Água - Hero Card -->
+    <div class="water-hero-section">
+        <div class="water-hero-card">
+            <div class="water-hero-bg">
+                <div class="water-wave wave-1"></div>
+                <div class="water-wave wave-2"></div>
+                <div class="water-wave wave-3"></div>
+            </div>
+            <div class="water-hero-content">
+                <div class="water-hero-header">
+                    <div class="water-hero-icon">
+                        <svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                    </div>
+                    <div class="water-hero-title">
+                        <h3>Consumo de Água</h3>
+                        <p>Monitoramento em tempo real</p>
+                    </div>
                 </div>
-                <div class="water-title">
-                    <h3>Consumo de Água</h3>
-                    <p>Monitoramento em tempo real</p>
+                
+                <div class="water-stats-row">
+                    <div class="water-stat-item">
+                        <div class="water-stat-circle">
+                            <svg viewBox="0 0 36 36" class="circular-chart">
+                                <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                                <path class="circle-progress daily" stroke-dasharray="30, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                            </svg>
+                            <span class="water-stat-value" id="dailyWaterConsumption">0L</span>
+                        </div>
+                        <span class="water-stat-label">Diário</span>
+                        <span class="water-stat-sublabel">Meta: 50L</span>
+                    </div>
+                    
+                    <div class="water-stat-item featured">
+                        <div class="water-stat-circle large">
+                            <svg viewBox="0 0 36 36" class="circular-chart">
+                                <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                                <path class="circle-progress weekly" stroke-dasharray="65, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                            </svg>
+                            <span class="water-stat-value" id="weeklyWaterConsumption">0L</span>
+                        </div>
+                        <span class="water-stat-label">Semanal</span>
+                        <span class="water-stat-sublabel">Meta: 350L</span>
+                    </div>
+                    
+                    <div class="water-stat-item">
+                        <div class="water-stat-circle">
+                            <svg viewBox="0 0 36 36" class="circular-chart">
+                                <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                                <path class="circle-progress monthly" stroke-dasharray="45, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                            </svg>
+                            <span class="water-stat-value" id="monthlyWaterConsumption">0L</span>
+                        </div>
+                        <span class="water-stat-label">Mensal</span>
+                        <span class="water-stat-sublabel">Meta: 1500L</span>
+                    </div>
+                </div>
+
+                <div class="water-breakdown">
+                    <div class="breakdown-card">
+                        <div class="breakdown-icon auto">
+                            <svg viewBox="0 0 24 24"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83"/></svg>
+                        </div>
+                        <div class="breakdown-info">
+                            <span class="breakdown-value" id="autoConsumption">0L</span>
+                            <span class="breakdown-label">Automático</span>
+                        </div>
+                        <div class="breakdown-bar">
+                            <div class="breakdown-fill auto" style="width: 70%;"></div>
+                        </div>
+                    </div>
+                    <div class="breakdown-card">
+                        <div class="breakdown-icon manual">
+                            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        </div>
+                        <div class="breakdown-info">
+                            <span class="breakdown-value" id="manualConsumption">0L</span>
+                            <span class="breakdown-label">Manual</span>
+                        </div>
+                        <div class="breakdown-bar">
+                            <div class="breakdown-fill manual" style="width: 30%;"></div>
+                        </div>
+                    </div>
                 </div>
             </div>
             
-            <div class="water-stats-row">
-                <div class="water-stat-item">
-                    <div class="water-stat-circle">
-                        <svg viewBox="0 0 36 36" class="circular-chart">
-                            <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
-                            <path class="circle-progress daily" id="dailyProgress" stroke-dasharray="30, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
-                        </svg>
-                        <span class="water-stat-value" id="dailyWaterConsumption">15L</span>
-                    </div>
-                    <span class="water-stat-label">Diário</span>
-                    <span class="water-stat-sublabel">Meta: 50L</span>
-                </div>
-                
-                <div class="water-stat-item featured">
-                    <div class="water-stat-circle large">
-                        <svg viewBox="0 0 36 36" class="circular-chart">
-                            <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
-                            <path class="circle-progress weekly" id="weeklyProgress" stroke-dasharray="65, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
-                        </svg>
-                        <span class="water-stat-value" id="weeklyWaterConsumption">228L</span>
-                    </div>
-                    <span class="water-stat-label">Semanal</span>
-                    <span class="water-stat-sublabel">Meta: 350L</span>
-                </div>
-                
-                <div class="water-stat-item">
-                    <div class="water-stat-circle">
-                        <svg viewBox="0 0 36 36" class="circular-chart">
-                            <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
-                            <path class="circle-progress monthly" id="monthlyProgress" stroke-dasharray="45, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
-                        </svg>
-                        <span class="water-stat-value" id="monthlyWaterConsumption">675L</span>
-                    </div>
-                    <span class="water-stat-label">Mensal</span>
-                    <span class="water-stat-sublabel">Meta: 1500L</span>
-                </div>
-            </div>
-
-            <div class="water-breakdown">
-                <div class="breakdown-item">
-                    <div class="breakdown-icon auto">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 2v4"/>
-                            <path d="M12 18v4"/>
-                            <path d="M4.93 4.93l2.83 2.83"/>
-                            <path d="M16.24 16.24l2.83 2.83"/>
-                            <path d="M2 12h4"/>
-                            <path d="M18 12h4"/>
-                        </svg>
-                    </div>
-                    <div class="breakdown-info">
-                        <span class="breakdown-value" id="autoConsumption">160L</span>
-                        <span class="breakdown-label">Automático</span>
-                    </div>
-                    <div class="breakdown-bar">
-                        <div class="breakdown-fill auto" id="autoFill" style="width: 70%;"></div>
-                    </div>
-                </div>
-                <div class="breakdown-item">
-                    <div class="breakdown-icon manual">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/>
-                            <path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/>
-                            <path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/>
-                            <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>
-                        </svg>
-                    </div>
-                    <div class="breakdown-info">
-                        <span class="breakdown-value" id="manualConsumption">68L</span>
-                        <span class="breakdown-label">Manual</span>
-                    </div>
-                    <div class="breakdown-bar">
-                        <div class="breakdown-fill manual" id="manualFill" style="width: 30%;"></div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="water-cost">
-                <div class="cost-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="12" y1="1" x2="12" y2="23"/>
-                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
-                    </svg>
-                </div>
+            <div class="water-cost-badge">
+                <div class="cost-icon">💰</div>
                 <div class="cost-info">
-                    <span class="cost-label">Custo Estimado Mensal</span>
-                    <span class="cost-value" id="estimatedCost">R$ 12,50</span>
+                    <span class="cost-label">Custo Estimado</span>
+                    <span class="cost-value" id="estimatedCost">R$ 0,00</span>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Gráficos Section -->
+    <!-- Gráficos Grid -->
     <div class="charts-section">
         <div class="section-header">
-            <h3>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="18" y1="20" x2="18" y2="10"/>
-                    <line x1="12" y1="20" x2="12" y2="4"/>
-                    <line x1="6" y1="20" x2="6" y2="14"/>
-                </svg>
-                Análise Visual
-            </h3>
+            <h3>📊 Análise Visual</h3>
             <div class="section-tabs">
-                <button class="section-tab active" data-view="charts">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M3 3v18h18"/>
-                        <path d="M18 17V9"/>
-                        <path d="M13 17V5"/>
-                        <path d="M8 17v-3"/>
-                    </svg>
-                    Gráficos
-                </button>
-                <button class="section-tab" data-view="insights">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        ircle cx="12" cy="12" r="10"/>
-                        <path d="M12 16v-4"/>
-                        <path d="M12 8h.01"/>
-                    </svg>
-                    Insights IA
-                </button>
+                <button class="section-tab active" data-view="charts">Gráficos</button>
+                <button class="section-tab" data-view="insights">Insights</button>
             </div>
         </div>
 
-        <!-- View de Gráficos -->
-        <div class="view-content active" id="chartsView">
-            <div class="charts-grid">
-                <!-- Gráfico Principal - Ativações -->
-                <div class="chart-card chart-main">
-                    <div class="chart-card-header">
-                        <div class="chart-title">
-                            <span class="chart-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M3 3v18h18"/>
-                                    <path d="M18 17V9"/>
-                                    <path d="M13 17V5"/>
-                                    <path d="M8 17v-3"/>
-                                </svg>
-                            </span>
-                            <h4>Ativações por Período</h4>
-                        </div>
-                        <div class="chart-period-tabs">
-                            <button class="period-tab active" data-period="7d">7D</button>
-                            <button class="period-tab" data-period="30d">30D</button>
-                            <button class="period-tab" data-period="90d">90D</button>
-                        </div>
+        <div class="charts-grid-new">
+            <!-- Gráfico Principal - Ativações -->
+            <div class="chart-card chart-main">
+                <div class="chart-card-header">
+                    <div class="chart-title">
+                        <span class="chart-icon">📈</span>
+                        <h4>Ativações por Período</h4>
                     </div>
-                    <div class="chart-card-body">
-                        anvas id="activationsChart"></canvas>
-                    </div>
-                    <div class="chart-card-footer">
-                        <div class="chart-stat">
-                            <span class="chart-stat-value" id="chartTotalActivations">0</span>
-                            <span class="chart-stat-label">Total</span>
-                        </div>
-                        <div class="chart-stat">
-                            <span class="chart-stat-value" id="chartAvgPerDay">0</span>
-                            <span class="chart-stat-label">Média/Dia</span>
-                        </div>
-                        <div class="chart-stat highlight">
-                            <span class="chart-stat-value" id="chartTrend">+0%</span>
-                            <span class="chart-stat-label">vs. anterior</span>
-                        </div>
+                    <div class="chart-period-tabs">
+                        <button class="period-tab active" data-period="7d">7D</button>
+                        <button class="period-tab" data-period="30d">30D</button>
+                        <button class="period-tab" data-period="90d">90D</button>
                     </div>
                 </div>
-
-                <!-- Gráfico de Tempo -->
-                <div class="chart-card">
-                    <div class="chart-card-header">
-                        <div class="chart-title">
-                            <span class="chart-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    ircle cx="12" cy="12" r="10"/>
-                                    <polyline points="12 6 12 12 16 14"/>
-                                </svg>
-                            </span>
-                            <h4>Tempo de Irrigação</h4>
-                        </div>
-                    </div>
-                    <div class="chart-card-body">
-                        anvas id="timeChart"></canvas>
-                    </div>
-                    <div class="chart-legend-inline">
-                        <span class="legend-item">
-                            <span class="legend-dot auto"></span> Automático
-                        </span>
-                        <span class="legend-item">
-                            <span class="legend-dot manual"></span> Manual
-                        </span>
-                    </div>
+                <div class="chart-card-body">
+                    canvas id="activationsChart"></canvas>
                 </div>
-
-                <!-- Gráfico de Horário -->
-                <div class="chart-card">
-                    <div class="chart-card-header">
-                        <div class="chart-title">
-                            <span class="chart-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    ircle cx="12" cy="12" r="3"/>
-                                    <path d="M12 1v2"/>
-                                    <path d="M12 21v2"/>
-                                    <path d="M4.22 4.22l1.42 1.42"/>
-                                    <path d="M18.36 18.36l1.42 1.42"/>
-                                    <path d="M1 12h2"/>
-                                    <path d="M21 12h2"/>
-                                    <path d="M4.22 19.78l1.42-1.42"/>
-                                    <path d="M18.36 5.64l1.42-1.42"/>
-                                </svg>
-                            </span>
-                            <h4>Distribuição Horária</h4>
-                        </div>
+                <div class="chart-card-footer">
+                    <div class="chart-stat">
+                        <span class="chart-stat-value">156</span>
+                        <span class="chart-stat-label">Total</span>
                     </div>
-                    <div class="chart-card-body">
-                        anvas id="hourlyChart"></canvas>
+                    <div class="chart-stat">
+                        <span class="chart-stat-value">22</span>
+                        <span class="chart-stat-label">Média/Dia</span>
                     </div>
-                    <div class="chart-insight">
-                        <span class="insight-icon">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M12 2v4"/>
-                                <path d="M12 18v4"/>
-                                <path d="M4.93 4.93l2.83 2.83"/>
-                                <path d="M16.24 16.24l2.83 2.83"/>
-                            </svg>
-                        </span>
-                        <span>Pico de uso: <strong id="peakHour">06:00 - 08:00</strong></span>
-                    </div>
-                </div>
-
-                <!-- Gráfico de Eficiência -->
-                <div class="chart-card chart-efficiency">
-                    <div class="chart-card-header">
-                        <div class="chart-title">
-                            <span class="chart-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-                                    <polyline points="22 4 12 14.01 9 11.01"/>
-                                </svg>
-                            </span>
-                            <h4>Eficiência do Sistema</h4>
-                        </div>
-                    </div>
-                    <div class="chart-card-body efficiency-body">
-                        <div class="efficiency-chart-wrapper">
-                            anvas id="efficiencyChart"></canvas>
-                            <div class="efficiency-center">
-                                <span class="efficiency-value" id="efficiencyMainValue">98%</span>
-                                <span class="efficiency-label">Sucesso</span>
-                            </div>
-                        </div>
-                        <div class="efficiency-stats">
-                            <div class="efficiency-stat">
-                                <div class="efficiency-stat-header">
-                                    <span class="efficiency-dot success"></span>
-                                    <span>Taxa de Sucesso</span>
-                                </div>
-                                <span class="efficiency-stat-value" id="dataSuccessRate">98%</span>
-                            </div>
-                            <div class="efficiency-stat">
-                                <div class="efficiency-stat-header">
-                                    <span class="efficiency-dot uptime"></span>
-                                    <span>Uptime</span>
-                                </div>
-                                <span class="efficiency-stat-value" id="dataUptime">99.2%</span>
-                            </div>
-                            <div class="efficiency-stat">
-                                <div class="efficiency-stat-header">
-                                    <span class="efficiency-dot response"></span>
-                                    <span>Tempo Resposta</span>
-                                </div>
-                                <span class="efficiency-stat-value">1.2s</span>
-                            </div>
-                        </div>
+                    <div class="chart-stat highlight">
+                        <span class="chart-stat-value">+18%</span>
+                        <span class="chart-stat-label">vs. anterior</span>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <!-- View de Insights IA -->
-        <div class="view-content" id="insightsView">
-            <div class="insights-grid">
-                <div class="insight-card primary">
-                    <div class="insight-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
-                            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
-                        </svg>
+            <!-- Gráfico de Tempo -->
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <div class="chart-title">
+                        <span class="chart-icon">⏱️</span>
+                        <h4>Tempo de Irrigação</h4>
                     </div>
-                    <div class="insight-content">
-                        <h4>Padrão de Uso Identificado</h4>
-                        <p>Seus horários de pico são <strong>06:00-08:00</strong> e <strong>18:00-20:00</strong>. Considere ajustar os agendamentos para otimizar o consumo.</p>
-                    </div>
-                    <div class="insight-badge">Alta Relevância</div>
                 </div>
-
-                <div class="insight-card success">
-                    <div class="insight-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
-                        </svg>
-                    </div>
-                    <div class="insight-content">
-                        <h4>Economia de Água</h4>
-                        <p>Você economizou <strong>23%</strong> de água este mês comparado ao anterior. Continue com o excelente trabalho!</p>
-                    </div>
-                    <div class="insight-badge success">Economia</div>
+                <div class="chart-card-body">
+                    canvas id="timeChart"></canvas>
                 </div>
-
-                <div class="insight-card warning">
-                    <div class="insight-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
-                            <line x1="12" y1="9" x2="12" y2="13"/>
-                            <line x1="12" y1="17" x2="12.01" y2="17"/>
-                        </svg>
-                    </div>
-                    <div class="insight-content">
-                        <h4>Atenção: Uso Prolongado</h4>
-                        <p>Detectamos <strong>3 ativações</strong> com duração acima de 2 horas na última semana. Verifique se há vazamentos.</p>
-                    </div>
-                    <div class="insight-badge warning">Alerta</div>
+                <div class="chart-legend-inline">
+                    <span class="legend-dot auto"></span> Automático
+                    <span class="legend-dot manual"></span> Manual
                 </div>
+            </div>
 
-                <div class="insight-card info">
-                    <div class="insight-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            ircle cx="12" cy="12" r="10"/>
-                            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
-                            <path d="M12 17h.01"/>
-                        </svg>
+            <!-- Gráfico de Horário -->
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <div class="chart-title">
+                        <span class="chart-icon">🕐</span>
+                        <h4>Distribuição Horária</h4>
                     </div>
-                    <div class="insight-content">
-                        <h4>Dica de Eficiência</h4>
-                        <p>Irrigar durante o amanhecer (5h-7h) reduz evaporação em até 40%. Ajuste seus horários para economizar ainda mais.</p>
-                    </div>
-                    <div class="insight-badge info">Dica</div>
                 </div>
-
-                <div class="insight-card primary">
-                    <div class="insight-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <line x1="12" y1="20" x2="12" y2="10"/>
-                            <line x1="18" y1="20" x2="18" y2="4"/>
-                            <line x1="6" y1="20" x2="6" y2="16"/>
-                        </svg>
-                    </div>
-                    <div class="insight-content">
-                        <h4>Performance Semanal</h4>
-                        <p>Esta semana você teve <strong>95%</strong> de eficiência nas ativações programadas. Acima da média dos últimos 30 dias.</p>
-                    </div>
-                    <div class="insight-badge">Desempenho</div>
+                <div class="chart-card-body">
+                    canvas id="hourlyChart"></canvas>
                 </div>
+                <div class="chart-insight">
+                    <span class="insight-icon">💡</span>
+                    <span>Pico de uso: <strong>06:00 - 08:00</strong></span>
+                </div>
+            </div>
 
-                <div class="insight-card success">
-                    <div class="insight-icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-                            <polyline points="22 4 12 14.01 9 11.01"/>
-                        </svg>
+            <!-- Gráfico de Eficiência -->
+            <div class="chart-card chart-efficiency">
+                <div class="chart-card-header">
+                    <div class="chart-title">
+                        <span class="chart-icon">🎯</span>
+                        <h4>Eficiência do Sistema</h4>
                     </div>
-                    <div class="insight-content">
-                        <h4>Meta Atingida!</h4>
-                        <p>Parabéns! Você atingiu a meta de economia de água do mês. Continue assim para manter o consumo sustentável.</p>
+                </div>
+                <div class="chart-card-body efficiency-body">
+                    <div class="efficiency-chart-wrapper">
+                        canvas id="efficiencyChart"></canvas>
+                        <div class="efficiency-center">
+                            <span class="efficiency-value">98%</span>
+                            <span class="efficiency-label">Sucesso</span>
+                        </div>
                     </div>
-                    <div class="insight-badge success">Conquista</div>
+                    <div class="efficiency-stats">
+                        <div class="efficiency-stat">
+                            <div class="efficiency-stat-header">
+                                <span class="efficiency-dot success"></span>
+                                <span>Taxa de Sucesso</span>
+                            </div>
+                            <span class="efficiency-stat-value" id="dataSuccessRate">98%</span>
+                        </div>
+                        <div class="efficiency-stat">
+                            <div class="efficiency-stat-header">
+                                <span class="efficiency-dot uptime"></span>
+                                <span>Uptime</span>
+                            </div>
+                            <span class="efficiency-stat-value" id="dataUptime">99.2%</span>
+                        </div>
+                        <div class="efficiency-stat">
+                            <div class="efficiency-stat-header">
+                                <span class="efficiency-dot response"></span>
+                                <span>Tempo Resposta</span>
+                            </div>
+                            <span class="efficiency-stat-value">1.2s</span>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Histórico de Atividades -->
-    <div class="history-section">
-        <div class="history-header" id="historyToggle">
-            <div class="history-title">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    ircle cx="12" cy="12" r="10"/>
-                    <polyline points="12 6 12 12 16 14"/>
-                </svg>
-                <h3>Histórico de Atividades</h3>
-                <span class="history-count" id="historyCount">0 registros</span>
+    <!-- Histórico -->
+    <div class="history-section-new">
+        <div class="section-header">
+            <h3>📋 Histórico de Atividades</h3>
+            <div class="history-actions">
+                <div class="search-wrapper">
+                    <svg viewBox="0 0 24 24">ircle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input type="text" id="searchHistory" placeholder="Buscar...">
+                </div>
+                <select id="actionFilter" class="filter-small">
+                    <option value="all">Todas</option>
+                    <option value="auto">Automático</option>
+                    <option value="manual">Manual</option>
+                </select>
+                <input type="date" id="dateFilter" class="filter-small">
             </div>
-            <button class="history-toggle-btn" id="historyToggleBtn">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="6 9 12 15 18 9"/>
-                </svg>
-            </button>
         </div>
-        <div class="history-content" id="historyContent">
-            <div class="history-list" id="historyList">
-                <!-- Itens serão inseridos via JS -->
+
+        <div class="history-table-wrapper">
+            <table class="history-table-new">
+                <thead>
+                    <tr>
+                        <th>
+                            <span class="th-content">
+                                <svg viewBox="0 0 24 24">ircle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                Data/Hora
+                            </span>
+                        </th>
+                        <th>
+                            <span class="th-content">
+                                <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/></svg>
+                                Dispositivo
+                            </span>
+                        </th>
+                        <th>
+                            <span class="th-content">
+                                <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                                Ação
+                            </span>
+                        </th>
+                        <th>
+                            <span class="th-content">
+                                <svg viewBox="0 0 24 24">ircle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                Duração
+                            </span>
+                        </th>
+                        <th>
+                            <span class="th-content">
+                                <svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                                Consumo
+                            </span>
+                        </th>
+                        <th>
+                            <span class="th-content">
+                                <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                                Status
+                            </span>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody id="historyTableBody">
+                    <!-- Dados serão carregados dinamicamente -->
+                </tbody>
+            </table>
+        </div>
+
+        <div class="history-pagination">
+            <button class="pagination-btn" disabled>
+                <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <div class="pagination-numbers">
+                <span class="page-num active">1</span>
+                <span class="page-num">2</span>
+                <span class="page-num">3</span>
+                <span class="page-dots">...</span>
+                <span class="page-num">10</span>
             </div>
-            <div class="history-load-more" id="loadMoreHistory" style="display: none;">
-                <button class="btn-load-more">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <polyline points="6 9 12 15 18 9"/>
-                    </svg>
-                    Carregar mais
-                </button>
-            </div>
-            <div class="history-empty" id="historyEmpty" style="display: none;">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
-                    <line x1="16" y1="2" x2="16" y2="6"/>
-                    <line x1="8" y1="2" x2="8" y2="6"/>
-                    <line x1="3" y1="10" x2="21" y2="10"/>
-                </svg>
-                <p>Nenhuma atividade registrada ainda</p>
-            </div>
+            <button class="pagination-btn">
+                <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
         </div>
     </div>
 </div>
-
             <!-- Histórico Detalhado 
             <div class="history-section">
                 <h2>📋 Histórico Detalhado</h2>
