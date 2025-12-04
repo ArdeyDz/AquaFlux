@@ -7502,6 +7502,56 @@ body.dark-mode .modal-footer {
 .input-wrapper select {
     will-change: transform;
 }
+/* Botão de Remover Avatar */
+
+.remove-avatar-btn {
+    position: absolute;
+    bottom: 2px;
+    left: 2px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: white;
+    border: 3px solid var(--error);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition-base);
+    box-shadow: var(--shadow-md);
+    opacity: 0;
+    transform: scale(0.8);
+}
+
+.profile-avatar-wrapper:hover .remove-avatar-btn {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.remove-avatar-btn:hover {
+    transform: scale(1.1);
+    background: var(--error-light);
+}
+
+.remove-avatar-btn svg {
+    width: 16px;
+    height: 16px;
+    stroke: var(--error);
+    fill: none;
+    stroke-width: 2;
+}
+
+.remove-avatar-btn:hover svg {
+    stroke: var(--error-dark);
+}
+
+/* Avatar com imagem de fundo */
+
+.avatar-circle {
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
 
 
     </style>

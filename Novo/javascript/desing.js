@@ -4,6 +4,183 @@
 
 document.addEventListener('DOMContentLoaded', function() {
     
+    // ============ AVATAR UPLOAD COM PERSISTÊNCIA ============
+    const changeAvatarBtn = document.getElementById('changeAvatarBtn');
+    const avatarProgress = document.getElementById('avatarProgress');
+    const avatarCircle = document.getElementById('avatarCircle');
+
+    // Carregar avatar salvo ao iniciar
+    function loadSavedAvatar() {
+        const savedAvatar = localStorage.getItem('userAvatar');
+        const savedInitials = localStorage.getItem('userInitials');
+        
+        if (savedAvatar) {
+            avatarCircle.style.backgroundImage = `url(${savedAvatar})`;
+            avatarCircle.style.backgroundSize = 'cover';
+            avatarCircle.style.backgroundPosition = 'center';
+            avatarCircle.textContent = '';
+        } else if (savedInitials) {
+            avatarCircle.textContent = savedInitials;
+        }
+    }
+
+    // Carregar avatar ao iniciar
+    loadSavedAvatar();
+
+    if (changeAvatarBtn) {
+        changeAvatarBtn.addEventListener('click', function() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            
+            input.addEventListener('change', function(e) {
+                if (e.target.files && e.target.files[0]) {
+                    const file = e.target.files[0];
+                    
+                    if (file.size > 5 * 1024 * 1024) {
+                        showToast('⚠️ Imagem muito grande! Máximo 5MB', 'error');
+                        return;
+                    }
+                    
+                    if (!file.type.startsWith('image/')) {
+                        showToast('⚠️ Selecione apenas imagens', 'error');
+                        return;
+                    }
+                    
+                    simulateUpload(file);
+                }
+            });
+            
+            input.click();
+        });
+    }
+
+    function simulateUpload(file) {
+        avatarProgress.style.display = 'block';
+        changeAvatarBtn.style.opacity = '0';
+        
+        const progressFill = avatarProgress.querySelector('.progress-ring-fill');
+        let progress = 0;
+        
+        const interval = setInterval(() => {
+            progress += 10;
+            const offset = 100 - progress;
+            progressFill.style.strokeDashoffset = offset;
+            
+            if (progress >= 100) {
+                clearInterval(interval);
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const imageData = e.target.result;
+                    
+                    try {
+                        localStorage.setItem('userAvatar', imageData);
+                        
+                        avatarCircle.style.backgroundImage = `url(${imageData})`;
+                        avatarCircle.style.backgroundSize = 'cover';
+                        avatarCircle.style.backgroundPosition = 'center';
+                        avatarCircle.textContent = '';
+                        
+                        avatarCircle.style.transform = 'scale(1.1)';
+                        setTimeout(() => avatarCircle.style.transform = '', 300);
+                        
+                        setTimeout(() => {
+                            avatarProgress.style.display = 'none';
+                            changeAvatarBtn.style.opacity = '1';
+                            progressFill.style.strokeDashoffset = '100';
+                            showToast('✓ Foto atualizada com sucesso!', 'success');
+                            addRemoveAvatarButton();
+                        }, 300);
+                        
+                    } catch (error) {
+                        console.error('Erro ao salvar avatar:', error);
+                        showToast('⚠️ Erro ao salvar foto. Tente uma imagem menor.', 'error');
+                        avatarProgress.style.display = 'none';
+                        changeAvatarBtn.style.opacity = '1';
+                    }
+                };
+                
+                reader.onerror = function() {
+                    showToast('⚠️ Erro ao ler arquivo', 'error');
+                    avatarProgress.style.display = 'none';
+                    changeAvatarBtn.style.opacity = '1';
+                };
+                
+                reader.readAsDataURL(file);
+            }
+        }, 150);
+    }
+
+    // Adicionar botão de remover
+    function addRemoveAvatarButton() {
+        const savedAvatar = localStorage.getItem('userAvatar');
+        if (!savedAvatar) return;
+        
+        const wrapper = document.querySelector('.profile-avatar-wrapper');
+        let removeBtn = wrapper.querySelector('.remove-avatar-btn');
+        
+        if (!removeBtn) {
+            removeBtn = document.createElement('button');
+            removeBtn.className = 'remove-avatar-btn';
+            removeBtn.title = 'Remover foto';
+            removeBtn.innerHTML = `
+                <svg viewBox="0 0 24 24">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            `;
+            wrapper.appendChild(removeBtn);
+            
+            removeBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                
+                if (confirm('Deseja remover sua foto de perfil?')) {
+                    localStorage.removeItem('userAvatar');
+                    
+                    const userName = document.getElementById('profileName').textContent;
+                    const initials = userName.split(' ')
+                        .map(word => word[0])
+                        .join('')
+                        .toUpperCase()
+                        .substring(0, 2);
+                    
+                    avatarCircle.style.backgroundImage = '';
+                    avatarCircle.textContent = initials;
+                    
+                    this.remove();
+                    showToast('✓ Foto removida', 'success');
+                }
+            });
+        }
+    }
+
+    setTimeout(addRemoveAvatarButton, 100);
+
+    // Sincronizar em todas as páginas
+    function syncAvatarAcrossPages() {
+        const savedAvatar = localStorage.getItem('userAvatar');
+        
+        document.querySelectorAll('.avatar-circle, .user-avatar').forEach(avatar => {
+            if (savedAvatar) {
+                avatar.style.backgroundImage = `url(${savedAvatar})`;
+                avatar.style.backgroundSize = 'cover';
+                avatar.style.backgroundPosition = 'center';
+                avatar.textContent = '';
+            }
+        });
+    }
+
+    syncAvatarAcrossPages();
+
+    window.addEventListener('storage', function(e) {
+        if (e.key === 'userAvatar') {
+            loadSavedAvatar();
+            syncAvatarAcrossPages();
+            addRemoveAvatarButton();
+        }
+    });
+    
     // ============ COPY TO CLIPBOARD ============
     const copyButtons = document.querySelectorAll('.copy-btn');
     
@@ -19,12 +196,10 @@ document.addEventListener('DOMContentLoaded', function() {
             try {
                 await navigator.clipboard.writeText(input.value);
                 
-                // Animação de sucesso
                 copyIcon.style.display = 'none';
                 checkIcon.style.display = 'block';
                 this.classList.add('copied');
                 
-                // Feedback visual no input
                 input.style.transform = 'scale(1.02)';
                 input.style.borderColor = 'var(--success)';
                 
@@ -51,13 +226,11 @@ document.addEventListener('DOMContentLoaded', function() {
             const cep = cepInput.value.replace(/\D/g, '');
             
             if (cep.length !== 8) {
-                // Shake animation
                 cepInput.classList.add('shake');
                 setTimeout(() => cepInput.classList.remove('shake'), 500);
                 return;
             }
             
-            // Loading state
             this.classList.add('loading');
             this.disabled = true;
             
@@ -69,13 +242,11 @@ document.addEventListener('DOMContentLoaded', function() {
                     throw new Error('CEP não encontrado');
                 }
                 
-                // Preencher campos com animação
                 animateFieldFill('street', data.logradouro);
                 animateFieldFill('neighborhood', data.bairro);
                 animateFieldFill('city', data.localidade);
                 animateFieldFill('state', data.uf);
                 
-                // Success feedback
                 showToast('✓ CEP encontrado com sucesso!', 'success');
                 
             } catch (error) {
@@ -109,7 +280,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             });
             
-            // Ícone animado
             this.style.transform = isEditMode ? 'rotate(180deg)' : 'rotate(0deg)';
         });
     }
@@ -130,7 +300,6 @@ document.addEventListener('DOMContentLoaded', function() {
             if (icon) icon.style.opacity = '0';
             if (text) text.style.opacity = '0';
             
-            // Simular salvamento (substitua pela sua lógica)
             setTimeout(() => {
                 this.classList.remove('loading');
                 if (loader) loader.style.display = 'none';
@@ -139,7 +308,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 
                 showToast('✓ Alterações salvas com sucesso!', 'success');
                 
-                // Success animation
                 this.style.transform = 'scale(1.05)';
                 setTimeout(() => this.style.transform = '', 200);
             }, 1500);
@@ -182,62 +350,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
     
-    // ============ AVATAR UPLOAD SIMULATION ============
-    const changeAvatarBtn = document.getElementById('changeAvatarBtn');
-    const avatarProgress = document.getElementById('avatarProgress');
-    const avatarCircle = document.getElementById('avatarCircle');
-    
-    if (changeAvatarBtn) {
-        changeAvatarBtn.addEventListener('click', function() {
-            // Criar input file invisível
-            const input = document.createElement('input');
-            input.type = 'file';
-            input.accept = 'image/*';
-            
-            input.addEventListener('change', function(e) {
-                if (e.target.files && e.target.files[0]) {
-                    simulateUpload(e.target.files[0]);
-                }
-            });
-            
-            input.click();
-        });
-    }
-    
-    function simulateUpload(file) {
-        avatarProgress.style.display = 'block';
-        changeAvatarBtn.style.opacity = '0';
-        
-        const progressFill = avatarProgress.querySelector('.progress-ring-fill');
-        let progress = 0;
-        
-        const interval = setInterval(() => {
-            progress += 10;
-            const offset = 100 - progress;
-            progressFill.style.strokeDashoffset = offset;
-            
-            if (progress >= 100) {
-                clearInterval(interval);
-                
-                // Ler arquivo e atualizar avatar
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    avatarCircle.style.backgroundImage = `url(${e.target.result})`;
-                    avatarCircle.style.backgroundSize = 'cover';
-                    avatarCircle.textContent = '';
-                    
-                    setTimeout(() => {
-                        avatarProgress.style.display = 'none';
-                        changeAvatarBtn.style.opacity = '1';
-                        progressFill.style.strokeDashoffset = '100';
-                        showToast('✓ Foto atualizada!', 'success');
-                    }, 300);
-                };
-                reader.readAsDataURL(file);
-            }
-        }, 150);
-    }
-    
     // ============ TOGGLE SWITCHES COM FEEDBACK ============
     const toggles = document.querySelectorAll('.switch-modern input');
     
@@ -246,11 +358,9 @@ document.addEventListener('DOMContentLoaded', function() {
             const toggleItem = this.closest('.preference-toggle');
             const icon = toggleItem.querySelector('.toggle-icon-wrapper');
             
-            // Animação do ícone
             icon.style.transform = 'scale(1.2) rotate(10deg)';
             setTimeout(() => icon.style.transform = '', 200);
             
-            // Feedback visual
             if (this.checked) {
                 toggleItem.style.background = 'rgba(75, 129, 201, 0.05)';
             } else {
@@ -276,7 +386,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }, 16);
     }
     
-    // Animar stats ao carregar (exemplo)
     const totalLogins = document.getElementById('totalLogins');
     if (totalLogins && totalLogins.textContent === '0') {
         setTimeout(() => animateValue(totalLogins, 0, 247, 1000), 300);
@@ -334,62 +443,6 @@ document.addEventListener('DOMContentLoaded', function() {
             setTimeout(() => toast.remove(), 300);
         }, 3000);
     }
-    
-    // ============ ANIMATIONS CSS (adicionar ao style) ============
-    const style = document.createElement('style');
-    style.textContent = `
-        @keyframes slideInRight {
-            from {
-                transform: translateX(400px);
-                opacity: 0;
-            }
-            to {
-                transform: translateX(0);
-                opacity: 1;
-            }
-        }
-        
-        @keyframes slideOutRight {
-            from {
-                transform: translateX(0);
-                opacity: 1;
-            }
-            to {
-                transform: translateX(400px);
-                opacity: 0;
-            }
-        }
-        
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
-            20%, 40%, 60%, 80% { transform: translateX(5px); }
-        }
-        
-        .shake {
-            animation: shake 0.5s;
-        }
-        
-        @keyframes edit-pulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.02); }
-        }
-        
-        .edit-pulse {
-            animation: edit-pulse 0.6s ease-out;
-        }
-        
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(-10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(30px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-    `;
-    document.head.appendChild(style);
     
     // ============ FORMAT CEP INPUT ============
     if (cepInput) {
