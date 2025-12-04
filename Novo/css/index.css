@@ -213,7 +213,6 @@ nav {
   font-size: clamp(42px, 10vw, 140px);
   line-height: 0.9;
   background: linear-gradient(180deg, #4b81c9 0%, #1f5db0 60%);
-  -webkit-background-clip: text;
   color: transparent;
   margin-top: -275px;
   text-transform: uppercase;
