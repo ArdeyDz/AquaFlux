@@ -8478,7 +8478,7 @@ body.dark-mode .device-card.selected {
     border-radius: var(--radius-md);
     padding: 2px;
     background: linear-gradient(45deg, var(--primary-300), var(--primary-600));
-   
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
     opacity: 0;
@@ -11343,6 +11343,7 @@ body.dark-mode .esp-page .header-text h1 {
             </div>
         </div>
 
+
         <!-- CONFIGURAÇÃO DO DISPOSITIVO -->
         <div class="section-box">
             <div class="section-title">
@@ -11367,7 +11368,7 @@ body.dark-mode .esp-page .header-text h1 {
                                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke-linecap="round" stroke-linejoin="round"/>
                                 ircle cx="12" cy="7" r="4" stroke-linecap="round" stroke-linejoin="round"/>
                             </svg>
-                            Nome do Dispositivo
+                            Nome do Dispositivo        Nome do Dispositivo
                         </label>
                         <input type="text" class="form-input" id="deviceName" placeholder="Ex: Bomba Principal" required>
                     </div>
@@ -11452,7 +11453,7 @@ body.dark-mode .esp-page .header-text h1 {
                     <rect x="2" y="2" width="20" height="8" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
                     <rect x="2" y="14" width="20" height="8" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
-                <span id="addDeviceBtn">Adicionar Dispositivo</span>
+                <span id="closeDeviceModal" onclick="closeDeviceModal()"&times;>Adicionar Dispositivo</span>
             </h2>
             <button class="close-modal" id="closeDeviceModal">&times;</button>
         </div>
@@ -11496,7 +11497,7 @@ body.dark-mode .esp-page .header-text h1 {
         </div>
         <div class="modal-footer">
             <button class="btn-secondary" id="cancelDeviceBtn">Cancelar</button>
-            <button class="btn-primary" id="addDeviceConfirm">Adicionar Dispositivo</button>
+            <button class="btn-primary" id="">Adicionar Dispositivo</button>
         </div>
     </div>
 </div>
@@ -11525,6 +11526,7 @@ body.dark-mode .esp-page .header-text h1 {
                         </svg>
                         Dispositivo
                     </label>
+                    <select class="form-input" id="scheduleDevice" required>
                     <select class="form-input" id="scheduleDevice" required>
                         <option value="">Selecione um dispositivo</option>
                     </select>
