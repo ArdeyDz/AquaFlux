@@ -8046,8 +8046,1418 @@ body.dark-mode .modal-footer {
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
+}/* ========================================
+   SEÇÃO DE DISPOSITIVOS ESP - OTIMIZADO
+   ======================================== */
+
+.section-header {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.85) 100%);
+    backdrop-filter: blur(30px) saturate(180%);
+    padding: 28px 35px;
+    border-radius: var(--radius-xl);
+    margin-bottom: 30px;
+    box-shadow: var(--shadow-lg), 0 0 0 1px rgba(255, 255, 255, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    animation: fadeInDown 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.3);
 }
 
+.section-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+    transition: left 0.8s ease;
+}
+
+.section-header:hover::before {
+    left: 100%;
+}
+
+body.dark-mode .section-header {
+    background: linear-gradient(135deg, rgba(39, 39, 42, 0.95) 0%, rgba(30, 30, 46, 0.9) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: var(--shadow-lg), 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.header-icon {
+    position: relative;
+    overflow: hidden;
+}
+
+.header-icon::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s ease, height 0.6s ease;
+}
+
+.section-header:hover .header-icon::after {
+    width: 200%;
+    height: 200%;
+}
+
+.btn-primary {
+    background: var(--gradient-primary);
+    color: white;
+    border: none;
+    padding: 14px 28px;
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: var(--shadow-colored);
+    font-family: 'Inter', sans-serif;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-primary::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s ease, height 0.6s ease;
+}
+
+.btn-primary:hover::before {
+    width: 300px;
+    height: 300px;
+}
+
+.btn-primary:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: var(--shadow-colored-hover), 0 0 20px rgba(75, 129, 201, 0.3);
+}
+
+.btn-primary:active {
+    transform: translateY(-1px) scale(0.98);
+}
+
+.btn-primary svg {
+    width: 18px;
+    height: 18px;
+    stroke: white;
+    fill: none;
+    stroke-width: 2.5;
+    transition: transform 0.3s ease;
+}
+
+.btn-primary:hover svg {
+    transform: rotate(90deg);
+}
+
+/* Estatísticas Otimizadas */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 22px;
+    margin-bottom: 30px;
+    animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s backwards;
+}
+
+.stat-card {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.92) 100%);
+    backdrop-filter: blur(20px) saturate(180%);
+    padding: 28px;
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-md);
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    border-left: 4px solid var(--primary-500);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(75, 129, 201, 0.08) 0%, transparent 70%);
+    transition: transform 0.6s ease;
+    transform: scale(0);
+}
+
+.stat-card:hover::before {
+    transform: scale(1);
+}
+
+body.dark-mode .stat-card {
+    background: linear-gradient(135deg, rgba(30, 30, 46, 0.98) 0%, rgba(30, 30, 46, 0.92) 100%);
+}
+
+.stat-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: var(--shadow-xl), 0 0 30px rgba(75, 129, 201, 0.15);
+}
+
+.stat-card.success { border-left-color: var(--success); }
+.stat-card.success:hover { box-shadow: var(--shadow-xl), 0 0 30px rgba(16, 185, 129, 0.15); }
+.stat-card.warning { border-left-color: var(--warning); }
+.stat-card.warning:hover { box-shadow: var(--shadow-xl), 0 0 30px rgba(245, 158, 11, 0.15); }
+.stat-card.info { border-left-color: var(--info); }
+.stat-card.info:hover { box-shadow: var(--shadow-xl), 0 0 30px rgba(59, 130, 246, 0.15); }
+
+.stat-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+}
+
+.stat-card:hover .stat-icon {
+    transform: scale(1.15) rotate(-5deg);
+}
+
+.stat-card.primary .stat-icon { 
+    background: linear-gradient(135deg, var(--primary-50) 0%, var(--primary-100) 100%);
+    box-shadow: 0 4px 12px rgba(75, 129, 201, 0.2);
+}
+.stat-card.success .stat-icon { 
+    background: linear-gradient(135deg, var(--success-light) 0%, rgba(16, 185, 129, 0.15) 100%);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+}
+.stat-card.warning .stat-icon { 
+    background: linear-gradient(135deg, var(--warning-light) 0%, rgba(245, 158, 11, 0.15) 100%);
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.2);
+}
+.stat-card.info .stat-icon { 
+    background: linear-gradient(135deg, var(--info-light) 0%, rgba(59, 130, 246, 0.15) 100%);
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+}
+
+.stat-info h3 {
+    font-size: 13px;
+    color: var(--gray-500);
+    font-weight: 500;
+    margin-bottom: 5px;
+    letter-spacing: 0.3px;
+}
+
+body.dark-mode .stat-info h3 {
+    color: var(--gray-500);
+}
+
+.stat-value {
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--gray-800);
+    transition: all 0.3s ease;
+}
+
+.stat-card:hover .stat-value {
+    transform: scale(1.05);
+}
+
+body.dark-mode .stat-value {
+    color: var(--gray-800);
+}
+
+/* Layout Principal Otimizado */
+.main-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+    margin-bottom: 30px;
+    animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.2s backwards;
+}
+
+.section-box {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.95) 100%);
+    backdrop-filter: blur(30px) saturate(180%);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.section-box:hover {
+    box-shadow: var(--shadow-xl);
+    transform: translateY(-2px);
+}
+
+body.dark-mode .section-box {
+    background: linear-gradient(135deg, rgba(30, 30, 46, 0.98) 0%, rgba(30, 30, 46, 0.95) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.section-title {
+    background: var(--gradient-primary);
+    color: white;
+    padding: 22px 28px;
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+    overflow: hidden;
+}
+
+.section-title::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    animation: shimmer 3s infinite;
+}
+
+@keyframes shimmer {
+    0%, 100% { left: -100%; }
+    50% { left: 100%; }
+}
+
+.section-title svg {
+    width: 22px;
+    height: 22px;
+    stroke: white;
+    fill: none;
+    stroke-width: 2;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+}
+
+.section-content {
+    padding: 28px;
+}
+
+/* Lista de Dispositivos Otimizada */
+.devices-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    max-height: 520px;
+    overflow-y: auto;
+    padding-right: 12px;
+}
+
+.devices-list::-webkit-scrollbar {
+    width: 8px;
+}
+
+.devices-list::-webkit-scrollbar-track {
+    background: var(--gray-100);
+    border-radius: 10px;
+}
+
+.devices-list::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, var(--primary-400) 0%, var(--primary-600) 100%);
+    border-radius: 10px;
+    transition: background 0.3s ease;
+}
+
+.devices-list::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, var(--primary-500) 0%, var(--primary-700) 100%);
+}
+
+.device-card {
+    background: linear-gradient(135deg, var(--gray-50) 0%, rgba(255, 255, 255, 0.8) 100%);
+    border: 2px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    padding: 22px;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+.device-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(75, 129, 201, 0.1), transparent);
+    transition: left 0.5s ease;
+}
+
+.device-card:hover::before {
+    left: 100%;
+}
+
+body.dark-mode .device-card {
+    background: linear-gradient(135deg, var(--gray-100) 0%, rgba(30, 30, 46, 0.8) 100%);
+    border-color: var(--gray-300);
+}
+
+.device-card:hover {
+    border-color: var(--primary-400);
+    box-shadow: var(--shadow-md), 0 0 20px rgba(75, 129, 201, 0.15);
+    transform: translateX(8px) scale(1.02);
+}
+
+.device-card.selected {
+    border-color: var(--primary-500);
+    background: linear-gradient(135deg, var(--primary-50) 0%, rgba(75, 129, 201, 0.08) 100%);
+    box-shadow: var(--shadow-colored), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    transform: translateX(8px) scale(1.02);
+}
+
+body.dark-mode .device-card.selected {
+    background: linear-gradient(135deg, rgba(75, 129, 201, 0.15) 0%, rgba(75, 129, 201, 0.08) 100%);
+}
+
+.device-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+}
+
+.device-info {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.device-avatar {
+    width: 50px;
+    height: 50px;
+    background: var(--gradient-primary);
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    box-shadow: 0 4px 12px rgba(75, 129, 201, 0.3);
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.device-avatar::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: var(--radius-md);
+    padding: 2px;
+    background: linear-gradient(45deg, var(--primary-300), var(--primary-600));
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.device-card:hover .device-avatar {
+    transform: rotate(-5deg) scale(1.1);
+}
+
+.device-card:hover .device-avatar::after {
+    opacity: 1;
+}
+
+.device-details h4 {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--gray-800);
+    margin-bottom: 4px;
+    letter-spacing: -0.2px;
+}
+
+body.dark-mode .device-details h4 {
+    color: var(--gray-800);
+}
+
+.device-id {
+    font-size: 12px;
+    color: var(--gray-500);
+    font-family: 'Courier New', monospace;
+    background: rgba(75, 129, 201, 0.08);
+    padding: 2px 8px;
+    border-radius: 4px;
+    display: inline-block;
+}
+
+.device-status {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 14px;
+    border-radius: var(--radius-full);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    transition: all 0.3s ease;
+}
+
+.device-status.online {
+    background: linear-gradient(135deg, var(--success-light) 0%, rgba(16, 185, 129, 0.2) 100%);
+    color: var(--success-dark);
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.2);
+}
+
+.device-status.offline {
+    background: linear-gradient(135deg, var(--error-light) 0%, rgba(239, 68, 68, 0.2) 100%);
+    color: var(--error-dark);
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.2);
+}
+
+.status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    animation: pulse 2s ease-in-out infinite;
+    position: relative;
+}
+
+.status-dot::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    background: inherit;
+    opacity: 0.3;
+    animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes ping {
+    75%, 100% {
+        transform: scale(2);
+        opacity: 0;
+    }
+}
+
+.device-status.online .status-dot {
+    background: var(--success);
+    box-shadow: 0 0 8px var(--success);
+}
+
+.device-status.offline .status-dot {
+    background: var(--error);
+    box-shadow: 0 0 8px var(--error);
+}
+
+.device-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.metric-item {
+    background: white;
+    padding: 12px;
+    border-radius: var(--radius-md);
+    text-align: center;
+    transition: all 0.3s ease;
+    border: 1px solid var(--gray-100);
+}
+
+.metric-item:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+    border-color: var(--primary-200);
+}
+
+body.dark-mode .metric-item {
+    background: var(--gray-200);
+    border-color: var(--gray-300);
+}
+
+.metric-label {
+    font-size: 11px;
+    color: var(--gray-500);
+    margin-bottom: 6px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.metric-value {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--primary-600);
+}
+
+body.dark-mode .metric-value {
+    color: var(--primary-500);
+}
+
+/* Configuração do Dispositivo */
+.config-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.config-empty {
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--gray-400);
+}
+
+.config-empty svg {
+    width: 90px;
+    height: 90px;
+    stroke: var(--gray-300);
+    margin-bottom: 20px;
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+}
+
+.config-empty h3 {
+    font-size: 19px;
+    margin-bottom: 10px;
+    color: var(--gray-500);
+    font-weight: 700;
+}
+
+body.dark-mode .config-empty h3 {
+    color: var(--gray-500);
+}
+
+.config-empty p {
+    font-size: 14px;
+    color: var(--gray-400);
+}
+
+.config-form {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.form-group label {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--gray-700);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    letter-spacing: 0.2px;
+}
+
+body.dark-mode .form-group label {
+    color: var(--gray-700);
+}
+
+.form-group label svg {
+    width: 18px;
+    height: 18px;
+    stroke: var(--primary-500);
+    transition: transform 0.3s ease;
+}
+
+.form-group:focus-within label svg {
+    transform: scale(1.2) rotate(5deg);
+}
+
+.form-input {
+    padding: 14px 16px;
+    border: 2px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    background: white;
+    color: var(--gray-800);
+    font-weight: 500;
+}
+
+body.dark-mode .form-input {
+    background: var(--gray-100);
+    border-color: var(--gray-300);
+    color: var(--gray-800);
+}
+
+.form-input:hover {
+    border-color: var(--primary-300);
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: var(--primary-500);
+    box-shadow: 0 0 0 4px rgba(75, 129, 201, 0.12);
+    transform: translateY(-1px);
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.btn-group {
+    display: flex;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.btn {
+    flex: 1;
+    padding: 14px;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    font-family: 'Inter', sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s ease, height 0.6s ease;
+}
+
+.btn:hover::before {
+    width: 300px;
+    height: 300px;
+}
+
+.btn svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 2.5;
+    transition: transform 0.3s ease;
+}
+
+.btn:hover svg {
+    transform: scale(1.1);
+}
+
+.btn-success {
+    background: var(--gradient-success);
+    color: white;
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+}
+
+.btn-success:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+}
+
+.btn-success:active {
+    transform: translateY(-1px) scale(0.98);
+}
+
+.btn-danger {
+    background: var(--gradient-error);
+    color: white;
+    box-shadow: 0 4px 14px rgba(239, 68, 68, 0.3);
+}
+
+.btn-danger:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+}
+
+.btn-danger:active {
+    transform: translateY(-1px) scale(0.98);
+}
+
+/* Agendamentos Otimizados */
+.schedules-section {
+    animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.3s backwards;
+}
+
+.schedules-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 22px;
+}
+
+.schedules-header h2 {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--gray-800);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    letter-spacing: -0.3px;
+}
+
+body.dark-mode .schedules-header h2 {
+    color: var(--gray-800);
+}
+
+.schedules-header h2 svg {
+    width: 26px;
+    height: 26px;
+    stroke: var(--primary-600);
+    filter: drop-shadow(0 2px 4px rgba(75, 129, 201, 0.2));
+}
+
+.schedules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 24px;
+}
+
+.schedule-card {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.95) 100%);
+    backdrop-filter: blur(30px) saturate(180%);
+    border-radius: var(--radius-xl);
+    padding: 28px;
+    box-shadow: var(--shadow-md);
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    border: 2px solid transparent;
+    position: relative;
+    overflow: hidden;
+}
+
+.schedule-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(75, 129, 201, 0.05) 0%, transparent 70%);
+    transition: transform 0.6s ease;
+    transform: scale(0);
+}
+
+.schedule-card:hover::before {
+    transform: scale(1);
+}
+
+body.dark-mode .schedule-card {
+    background: linear-gradient(135deg, rgba(30, 30, 46, 0.98) 0%, rgba(30, 30, 46, 0.95) 100%);
+}
+
+.schedule-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: var(--shadow-xl), 0 0 30px rgba(75, 129, 201, 0.15);
+    border-color: var(--primary-200);
+}
+
+.schedule-card.active {
+    border-color: var(--success);
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(255, 255, 255, 0.98) 100%);
+    box-shadow: var(--shadow-md), 0 0 0 1px var(--success);
+}
+
+.schedule-card.active:hover {
+    box-shadow: var(--shadow-xl), 0 0 30px rgba(16, 185, 129, 0.2);
+}
+
+body.dark-mode .schedule-card.active {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(30, 30, 46, 0.98) 100%);
+}
+
+.schedule-card.inactive {
+    opacity: 0.65;
+    border-color: var(--gray-300);
+}
+
+.schedule-card.inactive:hover {
+    opacity: 0.85;
+}
+
+.schedule-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 22px;
+}
+
+.schedule-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.schedule-icon {
+    width: 44px;
+    height: 44px;
+    background: var(--gradient-primary);
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 4px 12px rgba(75, 129, 201, 0.3);
+    transition: all 0.3s ease;
+}
+
+.schedule-card:hover .schedule-icon {
+    transform: scale(1.1) rotate(-5deg);
+}
+
+.schedule-card.active .schedule-icon {
+    background: var(--gradient-success);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+.schedule-name {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--gray-800);
+    letter-spacing: -0.2px;
+}
+
+body.dark-mode .schedule-name {
+    color: var(--gray-800);
+}
+
+.schedule-toggle {
+    width: 54px;
+    height: 28px;
+    background: var(--gray-300);
+    border-radius: var(--radius-full);
+    position: relative;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.schedule-toggle:hover {
+    transform: scale(1.05);
+}
+
+.schedule-toggle::before {
+    content: '';
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    background: white;
+    border-radius: 50%;
+    top: 3px;
+    left: 3px;
+    transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.schedule-toggle.active {
+    background: var(--success);
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.4);
+}
+
+.schedule-toggle.active::before {
+    left: 29px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.schedule-details {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.detail-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    color: var(--gray-600);
+    padding: 8px;
+    border-radius: var(--radius-sm);
+    transition: all 0.3s ease;
+}
+
+.detail-row:hover {
+    background: rgba(75, 129, 201, 0.05);
+    transform: translateX(4px);
+}
+
+body.dark-mode .detail-row {
+    color: var(--gray-500);
+}
+
+.detail-row svg {
+    width: 20px;
+    height: 20px;
+    stroke: var(--primary-500);
+    flex-shrink: 0;
+    fill: none;
+    stroke-width: 2;
+}
+
+.detail-row strong {
+    color: var(--gray-800);
+    font-weight: 700;
+}
+
+body.dark-mode .detail-row strong {
+    color: var(--gray-800);
+}
+
+.weekdays {
+    display: flex;
+    gap: 7px;
+    margin-top: 5px;
+}
+
+.weekday {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--gray-100);
+    color: var(--gray-500);
+    transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    border: 2px solid transparent;
+}
+
+body.dark-mode .weekday {
+    background: var(--gray-200);
+}
+
+.weekday.active {
+    background: var(--primary-500);
+    color: white;
+    transform: scale(1.15);
+    box-shadow: 0 4px 12px rgba(75, 129, 201, 0.4);
+    border-color: var(--primary-300);
+}
+
+.schedule-actions {
+    display: flex;
+    gap: 10px;
+    padding-top: 18px;
+    border-top: 1px solid var(--gray-200);
+}
+
+body.dark-mode .schedule-actions {
+    border-top-color: var(--gray-300);
+}
+
+.btn-icon {
+    flex: 1;
+    padding: 12px;
+    border: 2px solid var(--gray-300);
+    background: white;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gray-700);
+    font-family: 'Inter', sans-serif;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-icon::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(75, 129, 201, 0.1);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s ease, height 0.6s ease;
+}
+
+.btn-icon:hover::before {
+    width: 200px;
+    height: 200px;
+}
+
+body.dark-mode .btn-icon {
+    background: var(--gray-100);
+    border-color: var(--gray-300);
+    color: var(--gray-700);
+}
+
+.btn-icon svg {
+    width: 16px;
+    height: 16px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2.5;
+    transition: transform 0.3s ease;
+}
+
+.btn-icon:hover svg {
+    transform: scale(1.15);
+}
+
+.btn-icon:hover {
+    background: var(--primary-50);
+    border-color: var(--primary-500);
+    color: var(--primary-600);
+    transform: translateY(-3px);
+    box-shadow: 0 4px 12px rgba(75, 129, 201, 0.2);
+}
+
+body.dark-mode .btn-icon:hover {
+    background: rgba(75, 129, 201, 0.15);
+}
+
+.btn-icon:active {
+    transform: translateY(-1px);
+}
+
+.btn-icon.danger::before {
+    background: rgba(239, 68, 68, 0.1);
+}
+
+.btn-icon.danger:hover {
+    background: var(--error-light);
+    border-color: var(--error);
+    color: var(--error);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
+}
+
+/* Modal Otimizado */
+.modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: var(--z-modal-backdrop);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modal-backdrop.active {
+    opacity: 1;
+    pointer-events: all;
+}
+
+.modal {
+    background: white;
+    border-radius: var(--radius-xl);
+    width: 90%;
+    max-width: 580px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-2xl), 0 0 0 1px rgba(255, 255, 255, 0.5);
+    transform: scale(0.9) translateY(30px);
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+body.dark-mode .modal {
+    background: var(--gray-100);
+    box-shadow: var(--shadow-2xl), 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+.modal-backdrop.active .modal {
+    transform: scale(1) translateY(0);
+}
+
+.modal-header {
+    background: var(--gradient-primary);
+    color: white;
+    padding: 28px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+}
+
+.modal-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    animation: shimmer 3s infinite;
+}
+
+.modal-header h2 {
+    font-size: 20px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    letter-spacing: -0.2px;
+}
+
+.modal-header svg {
+    width: 24px;
+    height: 24px;
+    stroke: white;
+    fill: none;
+    stroke-width: 2;
+}
+
+.modal-close {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+.modal-close:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: rotate(90deg) scale(1.1);
+}
+
+.modal-close:active {
+    transform: rotate(90deg) scale(0.95);
+}
+
+.modal-close svg {
+    width: 20px;
+    height: 20px;
+}
+
+.modal-content {
+    padding: 32px;
+}
+
+.modal-footer {
+    padding: 22px 32px;
+    border-top: 1px solid var(--gray-200);
+    display: flex;
+    gap: 14px;
+    justify-content: flex-end;
+}
+
+body.dark-mode .modal-footer {
+    border-top-color: var(--gray-300);
+}
+
+.btn-secondary {
+    padding: 14px 28px;
+    border: 2px solid var(--gray-300);
+    background: white;
+    color: var(--gray-700);
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    font-family: 'Inter', sans-serif;
+}
+
+body.dark-mode .btn-secondary {
+    background: var(--gray-100);
+    color: var(--gray-700);
+}
+
+.btn-secondary:hover {
+    background: var(--gray-50);
+    border-color: var(--gray-400);
+    transform: translateY(-2px);
+}
+
+body.dark-mode .btn-secondary:hover {
+    background: var(--gray-200);
+}
+
+.btn-secondary:active {
+    transform: translateY(0);
+}
+
+/* Dias da Semana no Modal */
+.weekdays-selector {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 10px;
+}
+
+.weekday-btn {
+    padding: 14px 10px;
+    border: 2px solid var(--gray-200);
+    background: white;
+    border-radius: var(--radius-md);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gray-600);
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    font-family: 'Inter', sans-serif;
+}
+
+body.dark-mode .weekday-btn {
+    background: var(--gray-100);
+    border-color: var(--gray-300);
+    color: var(--gray-600);
+}
+
+.weekday-btn:hover {
+    border-color: var(--primary-300);
+    background: var(--primary-50);
+    transform: translateY(-3px);
+}
+
+body.dark-mode .weekday-btn:hover {
+    background: rgba(75, 129, 201, 0.1);
+}
+
+.weekday-btn.selected {
+    background: var(--primary-500);
+    border-color: var(--primary-500);
+    color: white;
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(75, 129, 201, 0.4);
+}
+
+.weekday-btn:active {
+    transform: scale(0.95);
+}
+
+/* Animações Adicionais */
+@keyframes slideInRight {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideOutRight {
+    from {
+        transform: translateX(0);
+        opacity: 1;
+    }
+    to {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+}
+
+/* Responsividade Otimizada */
+@media (max-width: 1024px) {
+    .main-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .schedules-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .section-header {
+        flex-direction: column;
+        gap: 18px;
+        text-align: center;
+        padding: 24px 25px;
+    }
+
+    .header-left {
+        flex-direction: column;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .weekdays-selector {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .modal {
+        width: 95%;
+        max-height: 95vh;
+    }
+
+    .modal-content {
+        padding: 24px;
+    }
+
+    .schedules-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .device-card:hover {
+        transform: translateX(4px) scale(1.01);
+    }
+}
 
     </style>
 </head>
@@ -9605,485 +11015,296 @@ body.dark-mode .modal-footer {
         <!-- ========== BOMBAS ========== -->
         <div id="bombas" class="content-section">
   <!-- BOMBAS - MONITORAMENTO E CONTROLE -->
+<!-- ========================================
+     SEÇÃO: DISPOSITIVOS ESP
+     ======================================== -->
 <section id="bombas" class="content-section">
-    <div class="header bombas-header">
-        <div class="header-content">
-            <div class="header-icon bombas">
-                <svg viewBox="0 0 24 24">
-                    ircle cx="12" cy="12" r="10"></circle>
-                    <path d="M12 6v6l4 2"></path>
+    <!-- HEADER DA SEÇÃO -->
+    <div class="section-header">
+        <div class="header-left">
+            <div class="header-icon">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="2" y="2" width="8" height="8" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <rect x="14" y="2" width="8" height="8" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <rect x="2" y="14" width="8" height="8" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <rect x="14" y="14" width="8" height="8" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
             </div>
             <div class="header-text">
-                <h2>Controle de Bombas</h2>
-                <p>Monitore e gerencie suas bombas de irrigação em tempo real.</p>
+                <h1>Dispositivos ESP</h1>
+                <p>Gerencie seus dispositivos IoT e agendamentos de irrigação</p>
             </div>
         </div>
-        <div class="header-actions">
-            <button class="add-bomba-btn" id="addBombaBtn">
-                <svg viewBox="0 0 24 24">
-                    <line x1="12" y1="5" x2="12" y2="19"></line>
-                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                </svg>
-                Nova Bomba
-            </button>
-        </div>
-    </div>
-
-    <!-- Stats Overview -->
-    <div class="bombas-stats-grid">
-        <div class="stat-card bombas-stat active">
-            <div class="stat-card-icon">
-                <svg viewBox="0 0 24 24">
-                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
-                </svg>
-            </div>
-            <div class="stat-card-content">
-                <span class="stat-card-label">Bombas Ativas</span>
-                <span class="stat-card-value" id="bombasAtivas">0</span>
-            </div>
-            <div class="stat-card-indicator active"></div>
-        </div>
-
-        <div class="stat-card bombas-stat">
-            <div class="stat-card-icon">
-                <svg viewBox="0 0 24 24">
-                    ircle cx="12" cy="12" r="10"></circle>
-                    <polyline points="12 6 12 12 16 14"></polyline>
-                </svg>
-            </div>
-            <div class="stat-card-content">
-                <span class="stat-card-label">Total de Bombas</span>
-                <span class="stat-card-value" id="totalBombas">0</span>
-            </div>
-        </div>
-
-        <div class="stat-card bombas-stat">
-            <div class="stat-card-icon energy">
-                <svg viewBox="0 0 24 24">
-                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-                </svg>
-            </div>
-            <div class="stat-card-content">
-                <span class="stat-card-label">Consumo Hoje</span>
-                <span class="stat-card-value" id="consumoHoje">0 kWh</span>
-            </div>
-        </div>
-
-        <div class="stat-card bombas-stat">
-            <div class="stat-card-icon water">
-                <svg viewBox="0 0 24 24">
-                    <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
-                </svg>
-            </div>
-            <div class="stat-card-content">
-                <span class="stat-card-label">Vazão Total</span>
-                <span class="stat-card-value" id="vazaoTotal">0 L/h</span>
-            </div>
-        </div>
-    </div>
-
-    <!-- Filtros e Busca -->
-    <div class="bombas-toolbar">
-        <div class="search-box">
-            <svg viewBox="0 0 24 24" class="search-icon">
-                ircle cx="11" cy="11" r="8"></circle>
-                <path d="m21 21-4.35-4.35"></path>
+        <button class="btn-primary" onclick="openDeviceModal()">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <line x1="12" y1="5" x2="12" y2="19" stroke-linecap="round"/>
+                <line x1="5" y1="12" x2="19" y2="12" stroke-linecap="round"/>
             </svg>
-            <input type="text" id="searchBombas" placeholder="Buscar bomba...">
-        </div>
-        
-        <div class="filter-group">
-            <button class="filter-btn active" data-filter="all">
-                <svg viewBox="0 0 24 24">
-                    <line x1="4" y1="21" x2="4" y2="14"></line>
-                    <line x1="4" y1="10" x2="4" y2="3"></line>
-                    <line x1="12" y1="21" x2="12" y2="12"></line>
-                    <line x1="12" y1="8" x2="12" y2="3"></line>
-                    <line x1="20" y1="21" x2="20" y2="16"></line>
-                    <line x1="20" y1="12" x2="20" y2="3"></line>
-                </svg>
-                Todas
-            </button>
-            <button class="filter-btn" data-filter="ativas">
-                <svg viewBox="0 0 24 24">
-                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
-                </svg>
-                Ativas
-            </button>
-            <button class="filter-btn" data-filter="inativas">
-                <svg viewBox="0 0 24 24">
-                    ircle cx="12" cy="12" r="10"></circle>
-                    <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
-                </svg>
-                Inativas
-            </button>
-        </div>
-
-        <div class="view-toggle">
-            <button class="view-btn active" data-view="grid" title="Visualização em grade">
-                <svg viewBox="0 0 24 24">
-                    <rect x="3" y="3" width="7" height="7"></rect>
-                    <rect x="14" y="3" width="7" height="7"></rect>
-                    <rect x="14" y="14" width="7" height="7"></rect>
-                    <rect x="3" y="14" width="7" height="7"></rect>
-                </svg>
-            </button>
-            <button class="view-btn" data-view="list" title="Visualização em lista">
-                <svg viewBox="0 0 24 24">
-                    <line x1="8" y1="6" x2="21" y2="6"></line>
-                    <line x1="8" y1="12" x2="21" y2="12"></line>
-                    <line x1="8" y1="18" x2="21" y2="18"></line>
-                    <line x1="3" y1="6" x2="3.01" y2="6"></line>
-                    <line x1="3" y1="12" x2="3.01" y2="12"></line>
-                    <line x1="3" y1="18" x2="3.01" y2="18"></line>
-                </svg>
-            </button>
-        </div>
-    </div>
-
-    <!-- Grid de Bombas -->
-    <div class="bombas-grid" id="bombasGrid">
-        <!-- Bomba Card 1 -->
-        <div class="bomba-card" data-status="ativa">
-            <div class="bomba-card-header">
-                <div class="bomba-status-badge active">
-                    <span class="status-pulse"></span>
-                    Ativa
-                </div>
-                <div class="bomba-actions-menu">
-                    <button class="menu-trigger" data-bomba="1">
-                        <svg viewBox="0 0 24 24">
-                            ircle cx="12" cy="12" r="1"></circle>
-                            ircle cx="12" cy="5" r="1"></circle>
-                            ircle cx="12" cy="19" r="1"></circle>
-                        </svg>
-                    </button>
-                    <div class="action-menu" id="menu-1" style="display: none;">
-                        <button class="menu-item">
-                            <svg viewBox="0 0 24 24">
-                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                            </svg>
-                            Editar
-                        </button>
-                        <button class="menu-item">
-                            <svg viewBox="0 0 24 24">
-                                <path d="M9 11l3 3L22 4"></path>
-                                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
-                            </svg>
-                            Agendar
-                        </button>
-                        <button class="menu-item danger">
-                            <svg viewBox="0 0 24 24">
-                                <polyline points="3 6 5 6 21 6"></polyline>
-                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                            </svg>
-                            Excluir
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="bomba-card-body">
-                <div class="bomba-icon-wrapper">
-                    <div class="bomba-icon active">
-                        <svg viewBox="0 0 24 24">
-                            ircle cx="12" cy="12" r="10"></circle>
-                            <path d="M12 6v6l4 2"></path>
-                        </svg>
-                        <div class="icon-ripple"></div>
-                    </div>
-                </div>
-
-                <h3 class="bomba-name">Bomba Principal 1</h3>
-                <p class="bomba-location">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                        ircle cx="12" cy="10" r="3"></circle>
-                    </svg>
-                    Setor Norte - Zona A
-                </p>
-
-                <div class="bomba-metrics">
-                    <div class="metric">
-                        <span class="metric-label">Vazão</span>
-                        <span class="metric-value">450 L/h</span>
-                    </div>
-                    <div class="metric">
-                        <span class="metric-label">Pressão</span>
-                        <span class="metric-value">3.2 bar</span>
-                    </div>
-                    <div class="metric">
-                        <span class="metric-label">Potência</span>
-                        <span class="metric-value">1.5 kW</span>
-                    </div>
-                </div>
-
-                <div class="bomba-progress">
-                    <div class="progress-info">
-                        <span class="progress-label">Tempo de operação</span>
-                        <span class="progress-value">2h 45m</span>
-                    </div>
-                    <div class="progress-bar">
-                        <div class="progress-fill" style="width: 65%;"></div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="bomba-card-footer">
-                <button class="bomba-control-btn stop">
-                    <svg viewBox="0 0 24 24">
-                        <rect x="6" y="6" width="12" height="12"></rect>
-                    </svg>
-                    Parar
-                </button>
-                <button class="bomba-control-btn details">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                        <polyline points="14 2 14 8 20 8"></polyline>
-                        <line x1="16" y1="13" x2="8" y2="13"></line>
-                        <line x1="16" y1="17" x2="8" y2="17"></line>
-                        <polyline points="10 9 9 9 8 9"></polyline>
-                    </svg>
-                    Detalhes
-                </button>
-            </div>
-        </div>
-
-        <!-- Bomba Card 2 -->
-        <div class="bomba-card" data-status="inativa">
-            <div class="bomba-card-header">
-                <div class="bomba-status-badge inactive">
-                    <span class="status-pulse"></span>
-                    Inativa
-                </div>
-                <div class="bomba-actions-menu">
-                    <button class="menu-trigger" data-bomba="2">
-                        <svg viewBox="0 0 24 24">
-                            ircle cx="12" cy="12" r="1"></circle>
-                            ircle cx="12" cy="5" r="1"></circle>
-                            ircle cx="12" cy="19" r="1"></circle>
-                        </svg>
-                    </button>
-                    <div class="action-menu" id="menu-2" style="display: none;">
-                        <button class="menu-item">
-                            <svg viewBox="0 0 24 24">
-                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                            </svg>
-                            Editar
-                        </button>
-                        <button class="menu-item">
-                            <svg viewBox="0 0 24 24">
-                                <path d="M9 11l3 3L22 4"></path>
-                                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
-                            </svg>
-                            Agendar
-                        </button>
-                        <button class="menu-item danger">
-                            <svg viewBox="0 0 24 24">
-                                <polyline points="3 6 5 6 21 6"></polyline>
-                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                            </svg>
-                            Excluir
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="bomba-card-body">
-                <div class="bomba-icon-wrapper">
-                    <div class="bomba-icon inactive">
-                        <svg viewBox="0 0 24 24">
-                            ircle cx="12" cy="12" r="10"></circle>
-                            <line x1="15" y1="9" x2="9" y2="15"></line>
-                            <line x1="9" y1="9" x2="15" y2="15"></line>
-                        </svg>
-                    </div>
-                </div>
-
-                <h3 class="bomba-name">Bomba Auxiliar 2</h3>
-                <p class="bomba-location">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                        ircle cx="12" cy="10" r="3"></circle>
-                    </svg>
-                    Setor Sul - Zona B
-                </p>
-
-                <div class="bomba-metrics">
-                    <div class="metric inactive">
-                        <span class="metric-label">Vazão</span>
-                        <span class="metric-value">0 L/h</span>
-                    </div>
-                    <div class="metric inactive">
-                        <span class="metric-label">Pressão</span>
-                        <span class="metric-value">0 bar</span>
-                    </div>
-                    <div class="metric inactive">
-                        <span class="metric-label">Potência</span>
-                        <span class="metric-value">0 kW</span>
-                    </div>
-                </div>
-
-                <div class="bomba-info-box">
-                    <svg viewBox="0 0 24 24">
-                        ircle cx="12" cy="12" r="10"></circle>
-                        <line x1="12" y1="16" x2="12" y2="12"></line>
-                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                    </svg>
-                    <span>Desligada desde 18:30</span>
-                </div>
-            </div>
-
-            <div class="bomba-card-footer">
-                <button class="bomba-control-btn start">
-                    <svg viewBox="0 0 24 24">
-                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
-                    </svg>
-                    Ligar
-                </button>
-                <button class="bomba-control-btn details">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                        <polyline points="14 2 14 8 20 8"></polyline>
-                        <line x1="16" y1="13" x2="8" y2="13"></line>
-                        <line x1="16" y1="17" x2="8" y2="17"></line>
-                        <polyline points="10 9 9 9 8 9"></polyline>
-                    </svg>
-                    Detalhes
-                </button>
-            </div>
-        </div>
-
-        <!-- Bomba Card 3 -->
-        <div class="bomba-card" data-status="ativa">
-            <div class="bomba-card-header">
-                <div class="bomba-status-badge active">
-                    <span class="status-pulse"></span>
-                    Ativa
-                </div>
-                <div class="bomba-actions-menu">
-                    <button class="menu-trigger" data-bomba="3">
-                        <svg viewBox="0 0 24 24">
-                            ircle cx="12" cy="12" r="1"></circle>
-                            ircle cx="12" cy="5" r="1"></circle>
-                            ircle cx="12" cy="19" r="1"></circle>
-                        </svg>
-                    </button>
-                    <div class="action-menu" id="menu-3" style="display: none;">
-                        <button class="menu-item">
-                            <svg viewBox="0 0 24 24">
-                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                            </svg>
-                            Editar
-                        </button>
-                        <button class="menu-item">
-                            <svg viewBox="0 0 24 24">
-                                <path d="M9 11l3 3L22 4"></path>
-                                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
-                            </svg>
-                            Agendar
-                        </button>
-                        <button class="menu-item danger">
-                            <svg viewBox="0 0 24 24">
-                                <polyline points="3 6 5 6 21 6"></polyline>
-                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                            </svg>
-                            Excluir
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="bomba-card-body">
-                <div class="bomba-icon-wrapper">
-                    <div class="bomba-icon active">
-                        <svg viewBox="0 0 24 24">
-                            ircle cx="12" cy="12" r="10"></circle>
-                            <path d="M12 6v6l4 2"></path>
-                        </svg>
-                        <div class="icon-ripple"></div>
-                    </div>
-                </div>
-
-                <h3 class="bomba-name">Bomba Gotejamento 3</h3>
-                <p class="bomba-location">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                        ircle cx="12" cy="10" r="3"></circle>
-                    </svg>
-                    Setor Leste - Zona C
-                </p>
-
-                <div class="bomba-metrics">
-                    <div class="metric">
-                        <span class="metric-label">Vazão</span>
-                        <span class="metric-value">320 L/h</span>
-                    </div>
-                    <div class="metric">
-                        <span class="metric-label">Pressão</span>
-                        <span class="metric-value">2.8 bar</span>
-                    </div>
-                    <div class="metric">
-                        <span class="metric-label">Potência</span>
-                        <span class="metric-value">1.2 kW</span>
-                    </div>
-                </div>
-
-                <div class="bomba-progress">
-                    <div class="progress-info">
-                        <span class="progress-label">Tempo de operação</span>
-                        <span class="progress-value">1h 20m</span>
-                    </div>
-                    <div class="progress-bar">
-                        <div class="progress-fill" style="width: 35%;"></div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="bomba-card-footer">
-                <button class="bomba-control-btn stop">
-                    <svg viewBox="0 0 24 24">
-                        <rect x="6" y="6" width="12" height="12"></rect>
-                    </svg>
-                    Parar
-                </button>
-                <button class="bomba-control-btn details">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                        <polyline points="14 2 14 8 20 8"></polyline>
-                        <line x1="16" y1="13" x2="8" y2="13"></line>
-                        <line x1="16" y1="17" x2="8" y2="17"></line>
-                        <polyline points="10 9 9 9 8 9"></polyline>
-                    </svg>
-                    Detalhes
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Empty State -->
-    <div class="empty-state" id="emptyState" style="display: none;">
-        <div class="empty-icon">
-            <svg viewBox="0 0 24 24">
-                ircle cx="12" cy="12" r="10"></circle>
-                <path d="M12 6v6l4 2"></path>
-            </svg>
-        </div>
-        <h3>Nenhuma bomba encontrada</h3>
-        <p>Adicione uma nova bomba para começar o monitoramento</p>
-        <button class="add-bomba-empty-btn">
-            <svg viewBox="0 0 24 24">
-                <line x1="12" y1="5" x2="12" y2="19"></line>
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-            </svg>
-            Adicionar Bomba
+            Novo Dispositivo
         </button>
     </div>
+
+    <!-- ESTATÍSTICAS -->
+    <div class="stats-grid">
+        <div class="stat-card primary">
+            <div class="stat-header">
+                <div class="stat-icon">📡</div>
+                <div class="stat-info">
+                    <h3>Dispositivos Ativos</h3>
+                    <div class="stat-value" id="activeDevices">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-card success">
+            <div class="stat-header">
+                <div class="stat-icon">✅</div>
+                <div class="stat-info">
+                    <h3>Total de Dispositivos</h3>
+                    <div class="stat-value" id="totalDevices">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-card warning">
+            <div class="stat-header">
+                <div class="stat-icon">⏰</div>
+                <div class="stat-info">
+                    <h3>Agendamentos Ativos</h3>
+                    <div class="stat-value" id="activeSchedules">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-card info">
+            <div class="stat-header">
+                <div class="stat-icon">💧</div>
+                <div class="stat-info">
+                    <h3>Vazão Total (L/min)</h3>
+                    <div class="stat-value" id="totalFlow">0</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LAYOUT PRINCIPAL -->
+    <div class="main-layout">
+        <!-- LISTA DE DISPOSITIVOS -->
+        <div class="section-box">
+            <div class="section-title">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="2" y="2" width="20" height="8" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <rect x="2" y="14" width="20" height="8" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <line x1="6" y1="6" x2="6.01" y2="6" stroke-linecap="round"/>
+                    <line x1="6" y1="18" x2="6.01" y2="18" stroke-linecap="round"/>
+                </svg>
+                Meus Dispositivos
+            </div>
+            <div class="section-content">
+                <div class="devices-list" id="devicesList">
+                    <!-- Dispositivos serão inseridos aqui via JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- CONFIGURAÇÃO DO DISPOSITIVO -->
+        <div class="section-box">
+            <div class="section-title">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="12" cy="12" r="3" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M12 1v6m0 6v6M1 12h6m6 0h6" stroke-linecap="round"/>
+                    <path d="m4.22 4.22 4.24 4.24m7.08 7.08 4.24 4.24M19.78 4.22l-4.24 4.24M9.46 9.46 5.22 5.22" stroke-linecap="round"/>
+                </svg>
+                Configuração Selecionada
+            </div>
+            <div class="section-content">
+                <div class="config-panel" id="configPanel">
+                    <div class="config-empty">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="12" cy="12" r="10" stroke-linecap="round"/>
+                            <path d="M12 16v-4m0-4h.01" stroke-linecap="round"/>
+                        </svg>
+                        <h3>Nenhum dispositivo selecionado</h3>
+                        <p>Selecione um dispositivo para configurar</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AGENDAMENTOS DE IRRIGAÇÃO -->
+    <div class="section-box schedules-section">
+        <div class="section-content">
+            <div class="schedules-header">
+                <h2>
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="3" y="4" width="18" height="18" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <line x1="16" y1="2" x2="16" y2="6" stroke-linecap="round"/>
+                        <line x1="8" y1="2" x2="8" y2="6" stroke-linecap="round"/>
+                        <line x1="3" y1="10" x2="21" y2="10" stroke-linecap="round"/>
+                    </svg>
+                    Agendamentos de Irrigação
+                </h2>
+                <button class="btn-primary" onclick="openScheduleModal()">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <line x1="12" y1="5" x2="12" y2="19" stroke-linecap="round"/>
+                        <line x1="5" y1="12" x2="19" y2="12" stroke-linecap="round"/>
+                    </svg>
+                    Novo Agendamento
+                </button>
+            </div>
+            <div class="schedules-grid" id="schedulesGrid">
+                <!-- Agendamentos serão inseridos aqui via JavaScript -->
+            </div>
+        </div>
+    </div>
 </section>
+
+<!-- MODAL DISPOSITIVO -->
+<div class="modal-backdrop" id="deviceModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h2>
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="2" y="2" width="20" height="8" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <rect x="2" y="14" width="20" height="8" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span id="deviceModalTitle">Adicionar Dispositivo</span>
+            </h2>
+            <button class="modal-close" onclick="closeDeviceModal()">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <line x1="18" y1="6" x2="6" y2="18" stroke-linecap="round"/>
+                    <line x1="6" y1="6" x2="18" y2="18" stroke-linecap="round"/>
+                </svg>
+            </button>
+        </div>
+        <div class="modal-content">
+            <form class="config-form" id="deviceForm">
+                <div class="form-group">
+                    <label>
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="12" cy="7" r="4" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        Nome do Dispositivo
+                    </label>
+                    <input type="text" class="form-input" id="deviceName" placeholder="Ex: Bomba Principal" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>
+                            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <rect x="2" y="2" width="20" height="20" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M7 7h.01M7 12h.01M7 17h.01M12 7h5M12 12h5M12 17h5" stroke-linecap="round"/>
+                            </svg>
+                            ID do ESP
+                        </label>
+                        <input type="text" class="form-input" id="deviceESPId" placeholder="ESP-001" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M22 12h-4l-3 9L9 3l-3 9H2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            Vazão (L/min)
+                        </label>
+                        <input type="number" class="form-input" id="deviceFlow" placeholder="15" min="0" step="0.1" required>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" onclick="closeDeviceModal()">Cancelar</button>
+            <button class="btn-primary" onclick="saveDevice()">Salvar Dispositivo</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL AGENDAMENTO -->
+<div class="modal-backdrop" id="scheduleModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h2>
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="3" y="4" width="18" height="18" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <line x1="16" y1="2" x2="16" y2="6" stroke-linecap="round"/>
+                    <line x1="8" y1="2" x2="8" y2="6" stroke-linecap="round"/>
+                    <line x1="3" y1="10" x2="21" y2="10" stroke-linecap="round"/>
+                </svg>
+                <span id="scheduleModalTitle">Novo Agendamento</span>
+            </h2>
+            <button class="modal-close" onclick="closeScheduleModal()">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <line x1="18" y1="6" x2="6" y2="18" stroke-linecap="round"/>
+                    <line x1="6" y1="6" x2="18" y2="18" stroke-linecap="round"/>
+                </svg>
+            </button>
+        </div>
+        <div class="modal-content">
+            <form class="config-form" id="scheduleForm">
+                <div class="form-group">
+                    <label>
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="2" y="2" width="20" height="8" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        Dispositivo
+                    </label>
+                    <select class="form-input" id="scheduleDevice" required>
+                        <option value="">Selecione um dispositivo</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>
+                            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="12" cy="12" r="10" stroke-linecap="round"/>
+                                <polyline points="12 6 12 12 16 14" stroke-linecap="round"/>
+                            </svg>
+                            Hora de Início
+                        </label>
+                        <input type="time" class="form-input" id="scheduleStartTime" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="12" cy="12" r="10" stroke-linecap="round"/>
+                                <polyline points="12 6 12 12 16 14" stroke-linecap="round"/>
+                            </svg>
+                            Hora de Término
+                        </label>
+                        <input type="time" class="form-input" id="scheduleEndTime" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="3" y="4" width="18" height="18" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        Dias da Semana
+                    </label>
+                    <div class="weekdays-selector">
+                        <button type="button" class="weekday-btn" data-day="0" onclick="toggleWeekday(0)">Dom</button>
+                        <button type="button" class="weekday-btn" data-day="1" onclick="toggleWeekday(1)">Seg</button>
+                        <button type="button" class="weekday-btn" data-day="2" onclick="toggleWeekday(2)">Ter</button>
+                        <button type="button" class="weekday-btn" data-day="3" onclick="toggleWeekday(3)">Qua</button>
+                        <button type="button" class="weekday-btn" data-day="4" onclick="toggleWeekday(4)">Qui</button>
+                        <button type="button" class="weekday-btn" data-day="5" onclick="toggleWeekday(5)">Sex</button>
+                        <button type="button" class="weekday-btn" data-day="6" onclick="toggleWeekday(6)">Sáb</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" onclick="closeScheduleModal()">Cancelar</button>
+            <button class="btn-primary" onclick="saveSchedule()">Salvar Agendamento</button>
+        </div>
+    </div>
+</div>
 
         </div>
 

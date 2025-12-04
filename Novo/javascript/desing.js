@@ -1043,3 +1043,529 @@ style.textContent = `
     }
 `;
 document.head.appendChild(style);
+
+// ========================================
+// DISPOSITIVOS ESP - JAVASCRIPT
+// ========================================
+
+let devices = [
+    {
+        id: 1,
+        name: 'ESP Principal',
+        espId: 'ESP-001',
+        flow: 15.5,
+        status: 'online',
+        lastUpdate: '2 min atrás'
+    },
+    {
+        id: 2,
+        name: 'ESP Secundário',
+        espId: 'ESP-002',
+        flow: 12.0,
+        status: 'online',
+        lastUpdate: '5 min atrás'
+    }
+];
+
+let schedules = [
+    {
+        id: 1,
+        deviceId: 1,
+        deviceName: 'ESP Principal',
+        startTime: '06:00',
+        endTime: '06:30',
+        weekdays: [1, 3, 5],
+        active: true
+    },
+    {
+        id: 2,
+        deviceId: 1,
+        deviceName: 'ESP Principal',
+        startTime: '18:00',
+        endTime: '18:45',
+        weekdays: [0, 2, 4, 6],
+        active: true
+    }
+];
+
+let selectedDeviceId = null;
+let selectedScheduleId = null;
+let editingDeviceId = null;
+let editingScheduleId = null;
+let selectedWeekdays = [];
+
+// Inicializar quando a seção de dispositivos for carregada
+function initDevicesSection() {
+    renderDevices();
+    renderSchedules();
+    updateDevicesStats();
+}
+
+// Chamar ao trocar para a seção de dispositivos
+document.addEventListener('DOMContentLoaded', function() {
+    const bombasLink = document.querySelector('[href="#bombas"]');
+    if (bombasLink) {
+        bombasLink.addEventListener('click', initDevicesSection);
+    }
+});
+
+// Estatísticas
+function updateDevicesStats() {
+    const activeDevices = devices.filter(d => d.status === 'online').length;
+    const totalFlow = devices.reduce((sum, d) => sum + d.flow, 0);
+    const activeSchedulesCount = schedules.filter(s => s.active).length;
+
+    const activeEl = document.getElementById('activeDevices');
+    const totalEl = document.getElementById('totalDevices');
+    const schedulesEl = document.getElementById('activeSchedules');
+    const flowEl = document.getElementById('totalFlow');
+
+    if (activeEl) activeEl.textContent = activeDevices;
+    if (totalEl) totalEl.textContent = devices.length;
+    if (schedulesEl) schedulesEl.textContent = activeSchedulesCount;
+    if (flowEl) flowEl.textContent = totalFlow.toFixed(1);
+}
+
+// Renderizar Dispositivos
+function renderDevices() {
+    const container = document.getElementById('devicesList');
+    if (!container) return;
+    
+    if (devices.length === 0) {
+        container.innerHTML = `
+            <div class="config-empty">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="2" y="2" width="20" height="8" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <rect x="2" y="14" width="20" height="8" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <h3>Nenhum dispositivo</h3>
+                <p>Adicione seu primeiro dispositivo ESP</p>
+            </div>
+        `;
+        return;
+    }
+
+    container.innerHTML = devices.map(device => `
+        <div class="device-card ${selectedDeviceId === device.id ? 'selected' : ''}" onclick="selectDevice(${device.id})">
+            <div class="device-header">
+                <div class="device-info">
+                    <div class="device-avatar">📡</div>
+                    <div class="device-details">
+                        <h4>${device.name}</h4>
+                        <div class="device-id">${device.espId}</div>
+                    </div>
+                </div>
+                <div class="device-status ${device.status}">
+                    <span class="status-dot"></span>
+                    ${device.status === 'online' ? 'Online' : 'Offline'}
+                </div>
+            </div>
+            <div class="device-metrics">
+                <div class="metric-item">
+                    <div class="metric-label">Vazão</div>
+                    <div class="metric-value">${device.flow} L/min</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-label">Atualização</div>
+                    <div class="metric-value" style="font-size: 12px;">${device.lastUpdate}</div>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function selectDevice(deviceId) {
+    selectedDeviceId = deviceId;
+    renderDevices();
+    renderConfigPanel();
+}
+
+function renderConfigPanel() {
+    const panel = document.getElementById('configPanel');
+    if (!panel) return;
+    
+    const device = devices.find(d => d.id === selectedDeviceId);
+
+    if (!device) {
+        panel.innerHTML = `
+            <div class="config-empty">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="12" cy="12" r="10" stroke-linecap="round"/>
+                    <path d="M12 16v-4m0-4h.01" stroke-linecap="round"/>
+                </svg>
+                <h3>Nenhum dispositivo selecionado</h3>
+                <p>Selecione um dispositivo para configurar</p>
+            </div>
+        `;
+        return;
+    }
+
+    panel.innerHTML = `
+        <form class="config-form">
+            <div class="form-group">
+                <label>
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="12" cy="7" r="4" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Nome do Dispositivo
+                </label>
+                <input type="text" class="form-input" id="configName" value="${device.name}">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="2" y="2" width="20" height="20" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M7 7h.01M7 12h.01M7 17h.01M12 7h5M12 12h5M12 17h5" stroke-linecap="round"/>
+                        </svg>
+                        ID do ESP
+                    </label>
+                    <input type="text" class="form-input" value="${device.espId}" readonly style="background: var(--gray-100); color: var(--gray-500);">
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M22 12h-4l-3 9L9 3l-3 9H2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        Vazão (L/min)
+                    </label>
+                    <input type="number" class="form-input" id="configFlow" value="${device.flow}" step="0.1">
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button type="button" class="btn btn-success" onclick="updateDevice()">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <polyline points="20 6 9 17 4 12" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Salvar Alterações
+                </button>
+                <button type="button" class="btn btn-danger" onclick="deleteDevice()">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <polyline points="3 6 5 6 21 6" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Excluir
+                </button>
+            </div>
+        </form>
+    `;
+}
+
+function updateDevice() {
+    if (!selectedDeviceId) return;
+
+    const device = devices.find(d => d.id === selectedDeviceId);
+    const newName = document.getElementById('configName').value;
+    const newFlow = parseFloat(document.getElementById('configFlow').value);
+
+    if (!newName || !newFlow) {
+        alert('Preencha todos os campos!');
+        return;
+    }
+
+    device.name = newName;
+    device.flow = newFlow;
+
+    renderDevices();
+    renderConfigPanel();
+    updateDevicesStats();
+    showNotification('Dispositivo atualizado com sucesso!', 'success');
+}
+
+function deleteDevice() {
+    if (!selectedDeviceId) return;
+
+    if (!confirm('Tem certeza que deseja excluir este dispositivo?')) return;
+
+    devices = devices.filter(d => d.id !== selectedDeviceId);
+    schedules = schedules.filter(s => s.deviceId !== selectedDeviceId);
+    
+    selectedDeviceId = null;
+    
+    renderDevices();
+    renderConfigPanel();
+    renderSchedules();
+    updateDevicesStats();
+    showNotification('Dispositivo excluído com sucesso!', 'success');
+}
+
+// Renderizar Agendamentos
+function renderSchedules() {
+    const container = document.getElementById('schedulesGrid');
+    if (!container) return;
+    
+    if (schedules.length === 0) {
+        container.innerHTML = `
+            <div class="config-empty" style="grid-column: 1 / -1;">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="3" y="4" width="18" height="18" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <line x1="16" y1="2" x2="16" y2="6" stroke-linecap="round"/>
+                    <line x1="8" y1="2" x2="8" y2="6" stroke-linecap="round"/>
+                    <line x1="3" y1="10" x2="21" y2="10" stroke-linecap="round"/>
+                </svg>
+                <h3>Nenhum agendamento</h3>
+                <p>Crie seu primeiro agendamento de irrigação</p>
+            </div>
+        `;
+        return;
+    }
+
+    container.innerHTML = schedules.map(schedule => {
+        const weekdayNames = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
+        
+        return `
+            <div class="schedule-card ${schedule.active ? 'active' : 'inactive'}">
+                <div class="schedule-header">
+                    <div class="schedule-title">
+                        <div class="schedule-icon">⏰</div>
+                        <div class="schedule-name">${schedule.deviceName}</div>
+                    </div>
+                    <div class="schedule-toggle ${schedule.active ? 'active' : ''}" onclick="toggleSchedule(${schedule.id})"></div>
+                </div>
+                
+                <div class="schedule-details">
+                    <div class="detail-row">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="12" cy="12" r="10" stroke-linecap="round"/>
+                            <polyline points="12 6 12 12 16 14" stroke-linecap="round"/>
+                        </svg>
+                        <span><strong>Início:</strong> ${schedule.startTime}</span>
+                    </div>
+                    
+                    <div class="detail-row">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="12" cy="12" r="10" stroke-linecap="round"/>
+                            <polyline points="12 6 12 12 16 14" stroke-linecap="round"/>
+                        </svg>
+                        <span><strong>Término:</strong> ${schedule.endTime}</span>
+                    </div>
+                    
+                    <div class="detail-row">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="3" y="4" width="18" height="18" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <div class="weekdays">
+                            ${weekdayNames.map((day, index) => 
+                                `<div class="weekday ${schedule.weekdays.includes(index) ? 'active' : ''}">${day}</div>`
+                            ).join('')}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="schedule-actions">
+                    <button class="btn-icon" onclick="editSchedule(${schedule.id})">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        Editar
+                    </button>
+                    <button class="btn-icon danger" onclick="deleteSchedule(${schedule.id})">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <polyline points="3 6 5 6 21 6" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        Excluir
+                    </button>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function toggleSchedule(scheduleId) {
+    const schedule = schedules.find(s => s.id === scheduleId);
+    if (schedule) {
+        schedule.active = !schedule.active;
+        renderSchedules();
+        updateDevicesStats();
+        showNotification(
+            schedule.active ? 'Agendamento ativado!' : 'Agendamento desativado!',
+            schedule.active ? 'success' : 'info'
+        );
+    }
+}
+
+function editSchedule(scheduleId) {
+    editingScheduleId = scheduleId;
+    const schedule = schedules.find(s => s.id === scheduleId);
+    
+    document.getElementById('scheduleModalTitle').textContent = 'Editar Agendamento';
+    document.getElementById('scheduleDevice').value = schedule.deviceId;
+    document.getElementById('scheduleStartTime').value = schedule.startTime;
+    document.getElementById('scheduleEndTime').value = schedule.endTime;
+    
+    selectedWeekdays = [...schedule.weekdays];
+    document.querySelectorAll('.weekday-btn').forEach((btn, index) => {
+        btn.classList.toggle('selected', selectedWeekdays.includes(index));
+    });
+    
+    openScheduleModal();
+}
+
+function deleteSchedule(scheduleId) {
+    if (!confirm('Tem certeza que deseja excluir este agendamento?')) return;
+    
+    schedules = schedules.filter(s => s.id !== scheduleId);
+    renderSchedules();
+    updateDevicesStats();
+    showNotification('Agendamento excluído com sucesso!', 'success');
+}
+
+// Modais
+function openDeviceModal() {
+    editingDeviceId = null;
+    document.getElementById('deviceModalTitle').textContent = 'Adicionar Dispositivo';
+    document.getElementById('deviceForm').reset();
+    document.getElementById('deviceModal').classList.add('active');
+}
+
+function closeDeviceModal() {
+    document.getElementById('deviceModal').classList.remove('active');
+    editingDeviceId = null;
+}
+
+function saveDevice() {
+    const name = document.getElementById('deviceName').value;
+    const espId = document.getElementById('deviceESPId').value;
+    const flow = parseFloat(document.getElementById('deviceFlow').value);
+
+    if (!name || !espId || !flow) {
+        alert('Preencha todos os campos!');
+        return;
+    }
+
+    const newDevice = {
+        id: Date.now(),
+        name,
+        espId,
+        flow,
+        status: 'online',
+        lastUpdate: 'agora'
+    };
+
+    devices.push(newDevice);
+    
+    renderDevices();
+    updateDevicesStats();
+    closeDeviceModal();
+    showNotification('Dispositivo adicionado com sucesso!', 'success');
+}
+
+function openScheduleModal() {
+    if (!editingScheduleId) {
+        document.getElementById('scheduleModalTitle').textContent = 'Novo Agendamento';
+        document.getElementById('scheduleForm').reset();
+        selectedWeekdays = [];
+        document.querySelectorAll('.weekday-btn').forEach(btn => {
+            btn.classList.remove('selected');
+        });
+    }
+    
+    const select = document.getElementById('scheduleDevice');
+    select.innerHTML = '<option value="">Selecione um dispositivo</option>' +
+        devices.map(d => `<option value="${d.id}">${d.name} (${d.espId})</option>`).join('');
+    
+    document.getElementById('scheduleModal').classList.add('active');
+}
+
+function closeScheduleModal() {
+    document.getElementById('scheduleModal').classList.remove('active');
+    editingScheduleId = null;
+}
+
+function toggleWeekday(day) {
+    const index = selectedWeekdays.indexOf(day);
+    if (index > -1) {
+        selectedWeekdays.splice(index, 1);
+    } else {
+        selectedWeekdays.push(day);
+    }
+    
+    const btn = document.querySelector(`.weekday-btn[data-day="${day}"]`);
+    btn.classList.toggle('selected');
+}
+
+function saveSchedule() {
+    const deviceId = parseInt(document.getElementById('scheduleDevice').value);
+    const startTime = document.getElementById('scheduleStartTime').value;
+    const endTime = document.getElementById('scheduleEndTime').value;
+
+    if (!deviceId || !startTime || !endTime || selectedWeekdays.length === 0) {
+        alert('Preencha todos os campos e selecione pelo menos um dia da semana!');
+        return;
+    }
+
+    const device = devices.find(d => d.id === deviceId);
+
+    if (editingScheduleId) {
+        const schedule = schedules.find(s => s.id === editingScheduleId);
+        schedule.deviceId = deviceId;
+        schedule.deviceName = device.name;
+        schedule.startTime = startTime;
+        schedule.endTime = endTime;
+        schedule.weekdays = [...selectedWeekdays];
+        showNotification('Agendamento atualizado com sucesso!', 'success');
+    } else {
+        const newSchedule = {
+            id: Date.now(),
+            deviceId,
+            deviceName: device.name,
+            startTime,
+            endTime,
+            weekdays: [...selectedWeekdays],
+            active: true
+        };
+        schedules.push(newSchedule);
+        showNotification('Agendamento criado com sucesso!', 'success');
+    }
+
+    renderSchedules();
+    updateDevicesStats();
+    closeScheduleModal();
+}
+
+// Notificações
+function showNotification(message, type = 'success') {
+    const notification = document.createElement('div');
+    notification.style.cssText = `
+        position: fixed;
+        top: 30px;
+        right: 30px;
+        background: ${type === 'success' ? 'var(--gradient-success)' : type === 'info' ? 'var(--gradient-primary)' : 'var(--gradient-error)'};
+        color: white;
+        padding: 15px 25px;
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-xl);
+        z-index: 9999;
+        animation: slideInRight 0.3s ease-out;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    `;
+    
+    const icon = type === 'success' ? '✓' : type === 'info' ? 'ℹ' : '✕';
+    notification.innerHTML = `<span style="font-size: 20px;">${icon}</span> ${message}`;
+    
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        notification.style.animation = 'slideOutRight 0.3s ease-out';
+        setTimeout(() => notification.remove(), 300);
+    }, 3000);
+}
+
+// Fechar modal ao clicar fora
+document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+    backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) {
+            backdrop.classList.remove('active');
+        }
+    });
+});
+
