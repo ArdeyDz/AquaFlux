@@ -10203,4 +10203,116 @@ body.dark-mode .pagination-info strong {
         justify-content: center;
     }
 }
+/* Estilos para modais */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.5);
+}
+.modal.active {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.modal-content {
+    background-color: white;
+    padding: 20px;
+    border-radius: 10px;
+    width: 400px;
+    position: relative;
+}
+.modal-content span {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    cursor: pointer;
+    font-size: 24px;
+}
+
+/* Estilos para dispositivos */
+.devices-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 15px;
+    margin: 20px 0;
+}
+.device-card {
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    padding: 15px;
+    background: #f9f9f9;
+}
+.device-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+.device-status {
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 12px;
+}
+.device-status.online {
+    background: #4CAF50;
+    color: white;
+}
+.device-status.offline {
+    background: #f44336;
+    color: white;
+}
+.device-actions {
+    margin-top: 10px;
+}
+.device-btn {
+    margin-right: 5px;
+    padding: 5px 10px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+.device-btn.primary {
+    background: #2196F3;
+    color: white;
+}
+.device-btn.secondary {
+    background: #607D8B;
+    color: white;
+}
+
+/* Estilos para agendamentos */
+.schedule-item {
+    background: #f0f0f0;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+}
+.schedule-info {
+    flex: 1;
+}
+.schedule-actions {
+    display: flex;
+    gap: 5px;
+}
+.btn {
+    padding: 5px 10px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+.btn-primary {
+    background: #2196F3;
+    color: white;
+}
+.btn-secondary {
+    background: #607D8B;
+    color: white;
+}
+
 
