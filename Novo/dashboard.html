@@ -101,36 +101,49 @@
                         <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
                     </div>
                     <h3>Bombas Ativas</h3>
-                    <div class="card-value">12</div>
-                    <p>Funcionando corretamente</p>
+                    <div class="card-value" id="activePumpsCount">0</div>
+                    <p id="activePumpsStatus">Carregando...</p>
                 </div>
+                
 
                 <div class="card status-card">
                     <div class="card-icon">
                         <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
                     </div>
-                    <h3>Status do Sistema</h3>
+                    <h3>Controle Manual</h3>
                     
                     <div class="status-info">
                         <div class="status-indicator">
-                            <span class="status-dot"></span>
-                            <span id="statusText">Esp_Casa Offline</span>
+                            <span class="status-dot" id="manualStatusDot"></span>
+                            <span id="manualStatusText">Sistema Desligado</span>
                         </div>
-                        <div class="status-time" id="lastConnection">Última conexão: 01/12/2025, 11:33</div>
+                        <div class="status-time" id="manualLastConnection">Aguardando conexão...</div>
                     </div>
                     
-                    <div class="toggle-switch" id="systemToggle"></div>
-                    <div class="status-label offline" id="statusLabel">DESLIGADO</div>
+                    <!-- CONTROLE MANUAL -->
+                    <div class="manual-control-section">
+                        <div class="device-selector">
+                            <label for="deviceSelect">Selecionar Bomba:</label>
+                            <select id="deviceSelect" class="device-select-dropdown">
+                                <option value="">Carregando dispositivos...</option>
+                            </select>
+                        </div>
+                        
+                        <div class="toggle-switch" id="manualToggle"></div>
+                        <div class="status-label offline" id="manualLabel">DESLIGADO</div>
+                    </div>
                 </div>
-
+                
                 <div class="card">
                     <div class="card-icon">
                         <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                     </div>
                     <h3>Relatórios</h3>
-                    <div class="card-value">24</div>
-                    <p>Gerados este mês</p>
+                    <div class="card-value" id="reportsCount">0</div>
+                    <p id="reportsStatus">Carregando...</p>
                 </div>
+                
+                
             </div>
 
             <div class="stats-row">
