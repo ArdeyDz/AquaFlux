@@ -1,94 +1,219 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+  <noscript>
+     <style>
+     body { display: none; }
+     </style>
+     <meta http-equiv="refresh" content="0;url=/index.html">
+  </noscript>
+  <!-- Define a codificação e idioma da página -->
   <meta charset="UTF-8" />
-  <title>Cadastro - AquaFlux</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <link rel="stylesheet" href="cadastro-antigo.css" />
+
+  <!-- Título da aba do navegador -->
+  <title>AquaFlux - Cadastro</title>
+
+  <!-- Link para o arquivo CSS que contém estilos da página -->
+  <link rel="stylesheet" href="css/cadastro.css" />
+
+  <!-- Importa o script JavaScript principal do cadastro como módulo -->
+  <script type="module" src="javascript/cadastro.js"></script>
+
+  <!-- Ícone da página mostrado na aba do navegador -->
+  <link rel="icon" type="image/x-icon" href="img/logo.ico">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+
 </head>
 <body>
-  <div class="cadastro-wrapper">
-    <div class="form-side">
-      <button class="btn-sair" onclick="window.location.href='login.html'">&times;</button>
 
+    <script>
+// Coloque em um arquivo js comum, ex: transition.js, e chame em todas as páginas
+
+function showWaveTransition(reverse, callback) {
+  const el = document.getElementById('waveTransition');
+  el.style.display = 'block';
+  el.classList.remove('show','reverse');
+  setTimeout(() => {
+    el.classList.add(reverse ? 'reverse' : 'show');
+    setTimeout(() => { callback && callback(); }, 780);
+  }, 10);
+}
+
+document.querySelectorAll('a').forEach(link => {
+  link.addEventListener('click', e => {
+    if (link.target === '_blank' || !link.href || link.href[0] === '#') return;
+    e.preventDefault();
+    // Decide direção: se indo para login.html, use 'reverse', se indo para cadastro.html, use 'show'
+    const reverse = link.href.includes('login.html');
+    showWaveTransition(reverse, () => window.location.href = link.href);
+  });
+});
+
+window.addEventListener('DOMContentLoaded', () => {
+  document.body.classList.add('visible');
+
+  // Máscara para documento (movido para dentro do DOMContentLoaded)
+  const docInput = document.getElementById('documento');
+  if (docInput) {
+    docInput.addEventListener('input', function(e) {
+      let v = e.target.value.replace(/\D/g, '');
+      if (v.length > 11) {
+        v = v.slice(0, 11);
+      }
+
+      if (v.length > 9) {
+        v = v.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, '$1.$2.$3-$4');
+      } else if (v.length > 6) {
+        v = v.replace(/(\d{3})(\d{3})(\d{1,3})/, '$1.$2.$3');
+      } else if (v.length > 3) {
+        v = v.replace(/(\d{3})(\d{1,3})/, '$1.$2');
+      }
+
+      e.target.value = v;
+    });
+  }
+});
+
+
+
+document.getElementById('documento').addEventListener('input', function(e) {
+  let v = e.target.value.replace(/\D/g, ''); // remove tudo que não for número
+  if (v.length > 11) {
+    v = v.slice(0, 11);
+  }
+  
+  if (v.length > 9) {
+    v = v.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, '$1.$2.$3-$4');
+  } else if (v.length > 6) {
+    v = v.replace(/(\d{3})(\d{3})(\d{1,3})/, '$1.$2.$3');
+  } else if (v.length > 3) {
+    v = v.replace(/(\d{3})(\d{1,3})/, '$1.$2');
+  }
+  
+  e.target.value = v;
+});
+
+
+
+
+
+
+</script>
+
+  <!-- Container principal que divide a tela em duas partes -->
+  <div class="cadastro-wrapper">
+
+    <!-- Lado do formulário de cadastro -->
+    <div class="form-side">
+
+      <!-- Botão para fechar o cadastro (X no canto superior) -->
+      <button class="btn-sair" aria-label="Fechar cadastro">×</button>
+
+      <!-- Script para redirecionar ao clicar no botão de sair para index.html -->
+      <script>
+        document.querySelector('.btn-sair').addEventListener('click', () => {
+          window.location.href = 'index.html'; // redireciona para a página inicial
+        });
+      </script>
+
+      <!-- Container do conteúdo do formulário -->
       <div class="container">
+        <!-- Área do logo e títulos -->
         <div class="logo">
-          <img src="logo.png" alt="AquaFlux" class="FotoLogo" />
-          <h1>AquaFlux</h1>
-          <h2>Crie sua conta</h2>
+          <img class="FotoLogo" src="img/Aquaflux.png" alt="Logo AquaFlux" />
+          <h1>AQUAFLUX</h1>         <!-- Nome do site -->
+          <h2>Crie sua Conta</h2>  <!-- Subtítulo -->
         </div>
 
-        <form id="cadastroForm" class="form-transition active">
-          <div id="msg"></div>
+        <!-- Botões para escolher o tipo de cadastro (Pessoal ou Profissional) -->
+        <div class="tipo-cadastro">
+          <button type="button" class="tipo-option active" id="tipoPessoal">Pessoal (CPF)</button>
+          <button type="button" class="tipo-option" id="tipoProfissional">Profissional (CNPJ)</button>
+        </div>
 
-          <div class="tipo-cadastro">
-            <button type="button" id="tipoPessoal" class="tipo-option active">Pessoa Física</button>
-            <button type="button" id="tipoProfissional" class="tipo-option">Pessoa Jurídica</button>
-          </div>
-
+        <!-- Formulário de cadastro -->
+        <form id="cadastroForm">
+          <!-- Campo para digitar o nome completo -->
           <div class="form-group">
-            <input id="nome" type="text" placeholder="Nome completo" required />
+            <input type="text" id="nome" maxlength="40" placeholder="Digite seu nome completo" required />
           </div>
-
+          <!-- Campo para CPF -->
           <div class="form-group">
-            <input id="documento" type="text" placeholder="Digite seu CPF" required />
+            <input type="text" id="documento" maxlength="18" placeholder="Digite seu CPF" required />
           </div>
-
+          <!-- Campo para e-mail -->
           <div class="form-group">
-            <input id="email" type="email" placeholder="E-mail" required />
+            <input type="email" id="email" placeholder="Digite seu e-mail" required />
           </div>
-
+          <!-- Campo para telefone -->
           <div class="form-group">
-            <input id="telefone" type="text" placeholder="Telefone" required />
+            <input type="tel" id="telefone" maxlength="20" placeholder="Digite seu telefone" required />
           </div>
-
+          <!-- Campo para senha -->
           <div class="form-group">
-            <input id="senha" type="password" placeholder="Senha" required />
+            <input type="password" id="senha" placeholder="Crie uma senha" required />
           </div>
-
-          <div class="form-group" style="display:flex;gap:8px;align-items:flex-start;">
-            <input type="checkbox" id="acceptTerms" style="width:auto;margin-top:4px;" />
-            <label for="acceptTerms" style="font-size:0.9rem;cursor:pointer;">
-              Li e aceito os <a href="termos.html" target="_blank">Termos de Uso</a>.
+          <div class="terms-container">
+            <label class="terms-label">
+              <input type="checkbox" id="acceptTerms">
+              Li e aceito os 
+              <a href="termos.html" target="_blank" class="terms-link">Termos de Uso</a>
             </label>
           </div>
-
-          <button type="submit" id="submitBtn" class="btn-primary">Cadastrar</button>
-
-          <div class="login-link">
-            Já tem conta? <a href="login.html">Entrar</a>
-          </div>
+          <!-- Botão para enviar o formulário e cadastrar -->
+          <button type="submit" class="btn-primary" id="submitBtn">Cadastrar</button>
         </form>
+
+        <!-- Área para mensagens dinâmicas, como erros ou confirmações -->
+        <div id="msg"></div>
+
+        <!-- Link para a página de login caso o usuário já tenha conta -->
+        <div class="login-link">
+          <p>
+            Já tem uma conta? <a href="login.html">Faça login</a>
+          </p>
+        </div>
       </div>
     </div>
 
+    <!-- Lado da parte visual azul com animação de ondas -->
     <div class="project-side">
-      <div class="waves">
-        <!-- SVGs das ondas, se já existirem no seu projeto -->
-      </div>
-      <div class="project-text">
-        Monitoramento inteligente de irrigação
-      </div>
+      <!-- SVG que cria ondas animadas no fundo -->
+      <svg class="waves" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320" preserveAspectRatio="none">
+        <!-- Primeira camada de onda com cor azul escuro e opacidade -->
+        <path fill="#1a3d7c" fill-opacity="0.5" d="M0,64L80,74.7C160,85,320,107,480,106.7C640,107,800,85,960,90.7C1120,96,1280,128,1360,144L1440,160L1440,320L1360,320C1280,320,1120,320,960,320C800,320,640,320,480,320C320,320,160,320,80,320L0,320Z"></path>
+        <!-- Segunda camada de onda com cor azul clara e opacidade -->
+        <path fill="#4091f7" fill-opacity="0.5" d="M0,224L80,197.3C160,171,320,117,480,122.7C640,128,800,192,960,181.3C1120,171,1280,85,1360,42.7L1440,0L1440,320L1360,320C1280,320,1120,320,960,320C800,320,640,320,480,320C320,320,160,320,80,320L0,320Z"></path>
+      </svg>
     </div>
-  </div>
 
-  <!-- OVERLAY DE VERIFICAÇÃO DE E-MAIL -->
-  <div id="emailVerifyOverlay" class="email-verify-overlay" style="display:none;">
-    <div class="email-verify-backdrop"></div>
-    <div class="email-verify-modal">
-      <div class="spinner"></div>
-      <h2>Verifique seu e-mail</h2>
-      <p>Enviamos um link de confirmação para o endereço cadastrado.</p>
-      <ol>
-        <li>Abra a sua caixa de e-mail.</li>
-        <li>Procure pelo e-mail de verificação do AquaFlux.</li>
-        <li>Clique no link de confirmação para ativar sua conta.</li>
-        <li>Depois, volte para a tela de login e acesse com seu CPF/CNPJ e senha.</li>
-      </ol>
-      <button id="goToLoginBtn" class="btn-go-login">Ir para tela de login</button>
-    </div>
   </div>
+<div class="wave-transition" id="waveTransition">
+  <svg class="transition-waves" viewBox="0 0 1440 320" preserveAspectRatio="none">
+    <path fill="#1976d2" fill-opacity="0.7"
+      d="M0,160 Q480,280 960,160 T1440,160 V320 H0 Z"/>
+    <path fill="#4091f7" fill-opacity="0.4"
+      d="M0,250 Q400,180 1000,250 T1440,220 V320 H0 Z"/>
+  </svg>
+</div>
+<!-- Script removido - funcionalidade já existe no cadastro.js -->
+<div id="emailVerifyOverlay" class="email-verify-overlay" style="display:none;">
+  <div class="email-verify-backdrop"></div>
+  <div class="email-verify-modal">
+    <div class="spinner"></div>
+    <h2>Verifique seu e-mail</h2>
+    <p>Enviamos um link de confirmação para o endereço cadastrado.</p>
+    <ol>
+      <li>Abra a sua caixa de e-mail.</li>
+      <li>Procure pelo e-mail de verificação do AquaFlux.</li>
+      <li>Clique no link de confirmação para ativar sua conta.</li>
+      <li>Depois, volte para a tela de login e acesse com seu CPF/CNPJ e senha.</li>
+    </ol>
+    <button id="goToLoginBtn" class="btn-go-login">Ir para tela de login</button>
+  </div>
+</div>
 
-  <script type="module" src="cadastro.js"></script>
+
 </body>
 </html>
