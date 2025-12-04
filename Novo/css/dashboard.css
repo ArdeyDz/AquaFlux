@@ -10462,7 +10462,7 @@ body.dark-mode .esp-page .header-text h1 {
 
 /* Continue com o resto do CSS usando .esp-page como prefixo... */
 #AD{
-   
+   margin-left: 10px;
 }
 #NA{
     margin-top: -478px;
