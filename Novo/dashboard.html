@@ -9788,22 +9788,23 @@ body.dark-mode .esp-page .header-text h1 {
                     <p>Funcionando corretamente</p>
                 </div>
 
-                <div class="card status-card">
-                    <div class="card-icon">
-                        <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+                <div class="system-status">
+                    <div class="esp-status" id="espStatus">
+                        <div class="status-dot offline" id="statusDot"></div>
+                        <span id="espStatusText">ESP8266 Offline</span>
                     </div>
-                    <h3>Status do Sistema</h3>
-                    
-                    <div class="status-info">
-                        <div class="status-indicator">
-                            <span class="status-dot"></span>
-                            <span id="statusText">Esp_Casa Offline</span>
+                    <div class="last-seen" id="lastSeen">Aguardando conexão...</div>
+                    <div class="main-control">
+                        <label class="power-switch">
+                            <input type="checkbox" id="relaySwitch">
+                            <span class="switch-slider">
+                                <span class="switch-button"></span>
+                            </span>
+                        </label>
+                        <div class="control-status">
+                            <span id="relayStatus" class="status-text off">DESLIGADO</span>
                         </div>
-                        <div class="status-time" id="lastConnection">Última conexão: 01/12/2025, 11:33</div>
                     </div>
-                    
-                    <div class="toggle-switch" id="systemToggle"></div>
-                    <div class="status-label offline" id="statusLabel">DESLIGADO</div>
                 </div>
 
                 <div class="card">
