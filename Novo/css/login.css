@@ -255,14 +255,26 @@ input:focus {
 /* Forgot password link */
 .forgot-password {
   text-align: center;
-  margin-top: 15px;
+  margin-top: 30px;
+  margin-bottom: -25PX;
+  color: #2471A3; 
+  text-decoration: none;
+  font-weight: 600; 
 }
 
 .forgot-password a {
-  color: #999;
-  font-size: 14px;
+  text-align: center;
+  margin-top: 15px;
+  color: #2471A3; 
+  text-decoration: none; 
+  font-weight: 600;
 }
-
+.forgot-password a:hover {
+  text-align: center;
+  margin-top: 15px;
+  color: #2471A3; 
+  text-decoration: underline; 
+}
 /* Right side with waves animation */
 .project-side {
   position: relative;
