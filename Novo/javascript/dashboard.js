@@ -1163,5 +1163,118 @@ document.addEventListener('DOMContentLoaded', () => {
 
 console.log('✅ Dashboard functions carregado!');
 
+// ========== RELATÓRIOS - INTERATIVIDADE ==========
+
+// Toggle filtros avançados
+const toggleFiltersBtn = document.getElementById('toggleReportFilters');
+const advancedFiltersPanel = document.getElementById('advancedFiltersPanel');
+
+if (toggleFiltersBtn) {
+    toggleFiltersBtn.addEventListener('click', () => {
+        if (advancedFiltersPanel.style.display === 'none') {
+            advancedFiltersPanel.style.display = 'block';
+        } else {
+            advancedFiltersPanel.style.display = 'none';
+        }
+    });
+}
+
+// Selecionar todos os relatórios
+const selectAllCheckbox = document.getElementById('selectAllReports');
+const reportCheckboxes = document.querySelectorAll('.report-checkbox');
+const selectedCountSpan = document.getElementById('selectedCount');
+const bulkBtns = document.querySelectorAll('.bulk-btn');
+
+function updateSelectedCount() {
+    const selected = document.querySelectorAll('.report-checkbox:checked').length;
+    selectedCountSpan.textContent = `${selected} selecionado${selected !== 1 ? 's' : ''}`;
+    
+    bulkBtns.forEach(btn => {
+        btn.disabled = selected === 0;
+    });
+}
+
+if (selectAllCheckbox) {
+    selectAllCheckbox.addEventListener('change', function() {
+        reportCheckboxes.forEach(checkbox => {
+            checkbox.checked = this.checked;
+        });
+        updateSelectedCount();
+    });
+}
+
+reportCheckboxes.forEach(checkbox => {
+    checkbox.addEventListener('change', updateSelectedCount);
+});
+
+// Gerar relatório por template
+document.querySelectorAll('.generate-template-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const type = this.dataset.type;
+        const originalHTML = this.innerHTML;
+        
+        this.disabled = true;
+        this.innerHTML = `
+            <svg class="spinner" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                ircle cx="12" cy="12" r="10" stroke-width="4" stroke-opacity="0.3"/>
+                <path d="M12 2 A10 10 0 0 1 22 12" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+            Gerando...
+        `;
+        
+        // Simular geração
+        setTimeout(() => {
+            this.disabled = false;
+            this.innerHTML = originalHTML;
+            showToast(`Relatório ${type} gerado com sucesso!`, 'success', 'Relatório Pronto');
+        }, 3000);
+    });
+});
+
+// Funções de ação de relatório
+window.viewReport = function(id) {
+    showToast('Abrindo visualização do relatório...', 'info');
+};
+
+window.downloadReport = function(id) {
+    showToast('Iniciando download do relatório...', 'success');
+};
+
+window.shareReport = function(id) {
+    showToast('Link de compartilhamento copiado!', 'success');
+};
+
+window.deleteReport = function(id) {
+    if (confirm('Deseja realmente excluir este relatório?')) {
+        showToast('Relatório excluído com sucesso!', 'success');
+    }
+};
+
+// Atualizar relatórios
+const refreshBtn = document.getElementById('refreshReportsBtn');
+if (refreshBtn) {
+    refreshBtn.addEventListener('click', function() {
+        const icon = this.querySelector('svg');
+        icon.style.animation = 'spin 1s linear infinite';
+        
+        setTimeout(() => {
+            icon.style.animation = '';
+            showToast('Relatórios atualizados!', 'success');
+        }, 1500);
+    });
+}
+
+// Animation para spinner
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+    
+    .spinner {
+        animation: spin 1s linear infinite;
+    }
+`;
+document.head.appendChild(style);
 
 
