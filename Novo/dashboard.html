@@ -11454,14 +11454,16 @@ body.dark-mode .esp-page .header-text h1 {
 <div class="modal-overlay" id="deviceModal">
     <div class="modal">
         <div class="modal-header">
-            <h2>
+            <h3>
+                Adicionar Dispositivo
                 <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <rect x="2" y="2" width="20" height="8" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
                     <rect x="2" y="14" width="20" height="8" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
-                <span id="closeDeviceModal" onclick="closeDeviceModal()"&times;>Adicionar Dispositivo</span>
-            </h2>
-            <button class="close-modal" id="closeDeviceModal">&times;</button>
+               
+                
+            </h3>
+            <button class="close-modal" id="closeDeviceModal" onclick="closeDeviceModal()">&times;</button>
         </div>
         <div class="modal-content">
             <form class="config-form">
@@ -11478,14 +11480,14 @@ body.dark-mode .esp-page .header-text h1 {
 
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="newDeviceId">
+                        <label for="deviceId">
                             <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <rect x="2" y="2" width="20" height="20" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
                                 <path d="M7 7h.01M7 12h.01M7 17h.01M12 7h5M12 12h5M12 17h5" stroke-linecap="round"/>
                             </svg>
                             ID do ESP
                         </label>
-                        <input type="text" class="form-input" id="newDeviceId" placeholder="ESP-001" required>
+                        <input type="text" class="form-input" id="deviceId" placeholder="ESP-001" required>
                     </div>
 
                     <div class="form-group">
@@ -11502,8 +11504,8 @@ body.dark-mode .esp-page .header-text h1 {
             </form>
         </div>
         <div class="modal-footer">
-            <button class="btn-secondary" id="cancelDeviceBtn">Cancelar</button>
-            <button class="btn-primary" id="">Adicionar Dispositivo</button>
+            <button class="btn-secondary" id="cancelDeviceBtn" onclick="closeDeviceModal()">Cancelar</button>
+            <button class="btn-primary" id="addDeviceConfirm" onclick="addDevice()">Adicionar Dispositivo</button>
         </div>
     </div>
 </div>
