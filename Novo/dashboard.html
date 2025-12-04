@@ -9458,6 +9458,239 @@ body.dark-mode .weekday-btn:hover {
         transform: translateX(4px) scale(1.01);
     }
 }
+/* ========================================
+   SEÇÃO DE DISPOSITIVOS ESP - OTIMIZADO
+   ======================================== */
+
+.section-header {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.85) 100%);
+    backdrop-filter: blur(30px) saturate(180%);
+    padding: 28px 35px;
+    border-radius: var(--radius-xl);
+    margin-bottom: 30px;
+    box-shadow: var(--shadow-lg), 0 0 0 1px rgba(255, 255, 255, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    animation: fadeInDown 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.section-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+    transition: left 0.8s ease;
+}
+
+.section-header:hover::before {
+    left: 100%;
+}
+
+body.dark-mode .section-header {
+    background: linear-gradient(135deg, rgba(39, 39, 42, 0.95) 0%, rgba(30, 30, 46, 0.9) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: var(--shadow-lg), 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.header-icon {
+    position: relative;
+    overflow: hidden;
+}
+
+.header-icon::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s ease, height 0.6s ease;
+}
+
+.section-header:hover .header-icon::after {
+    width: 200%;
+    height: 200%;
+}
+
+/* Resto do CSS que eu mandei antes... cole TODO o CSS otimizado aqui */
+/* ========================================
+   SEÇÃO DE DISPOSITIVOS ESP - CONTEXTO
+   ======================================== */
+
+.esp-page .section-header {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.85) 100%);
+    backdrop-filter: blur(30px) saturate(180%);
+    padding: 28px 35px;
+    border-radius: var(--radius-xl);
+    margin-bottom: 30px;
+    box-shadow: var(--shadow-lg), 0 0 0 1px rgba(255, 255, 255, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    animation: fadeInDown 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.esp-page .section-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+    transition: left 0.8s ease;
+}
+
+.esp-page .section-header:hover::before {
+    left: 100%;
+}
+
+body.dark-mode .esp-page .section-header {
+    background: linear-gradient(135deg, rgba(39, 39, 42, 0.95) 0%, rgba(30, 30, 46, 0.9) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: var(--shadow-lg), 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+.esp-page .header-left {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.esp-page .header-icon {
+    width: 50px;
+    height: 50px;
+    background: var(--gradient-primary);
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-colored);
+    position: relative;
+    overflow: hidden;
+}
+
+.esp-page .header-icon svg {
+    width: 26px;
+    height: 26px;
+    stroke: white;
+    fill: none;
+    stroke-width: 2;
+}
+
+.esp-page .header-icon::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s ease, height 0.6s ease;
+}
+
+.esp-page .section-header:hover .header-icon::after {
+    width: 200%;
+    height: 200%;
+}
+
+.esp-page .header-text h1 {
+    color: var(--gray-800);
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+body.dark-mode .esp-page .header-text h1 {
+    color: var(--gray-800);
+}
+
+.esp-page .header-text p {
+    color: var(--gray-500);
+    font-size: 14px;
+}
+
+.esp-page .btn-primary {
+    background: var(--gradient-primary);
+    color: white;
+    border: none;
+    padding: 14px 28px;
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: var(--shadow-colored);
+    font-family: 'Inter', sans-serif;
+    position: relative;
+    overflow: hidden;
+}
+
+.esp-page .btn-primary::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s ease, height 0.6s ease;
+}
+
+.esp-page .btn-primary:hover::before {
+    width: 300px;
+    height: 300px;
+}
+
+.esp-page .btn-primary:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: var(--shadow-colored-hover), 0 0 20px rgba(75, 129, 201, 0.3);
+}
+
+.esp-page .btn-primary:active {
+    transform: translateY(-1px) scale(0.98);
+}
+
+.esp-page .btn-primary svg {
+    width: 18px;
+    height: 18px;
+    stroke: white;
+    fill: none;
+    stroke-width: 2.5;
+    transition: transform 0.3s ease;
+}
+
+.esp-page .btn-primary:hover svg {
+    transform: rotate(90deg);
+}
+
+/* Continue com o resto do CSS usando .esp-page como prefixo... */
 
     </style>
 </head>
@@ -9482,7 +9715,7 @@ body.dark-mode .weekday-btn:hover {
     <div class="sidebar">
         <div class="logo">
             <h1>
-                <span class="logo-icon">💧</span>
+
                 <span class="logo-text">AQUAFLUX</span>
             </h1>
         </div>
@@ -11017,8 +11250,10 @@ body.dark-mode .weekday-btn:hover {
   <!-- BOMBAS - MONITORAMENTO E CONTROLE -->
 <!-- ========================================
      SEÇÃO: DISPOSITIVOS ESP
+ <!-- ========================================
+     SEÇÃO: DISPOSITIVOS ESP
      ======================================== -->
-<section id="bombas" class="content-section">
+<section id="bombas" class="content-section esp-page">
     <!-- HEADER DA SEÇÃO -->
     <div class="section-header">
         <div class="header-left">
@@ -11035,7 +11270,7 @@ body.dark-mode .weekday-btn:hover {
                 <p>Gerencie seus dispositivos IoT e agendamentos de irrigação</p>
             </div>
         </div>
-        <button class="btn-primary" onclick="openDeviceModal()">
+        <button class="btn-primary" id="addDeviceBtn">
             <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <line x1="12" y1="5" x2="12" y2="19" stroke-linecap="round"/>
                 <line x1="5" y1="12" x2="19" y2="12" stroke-linecap="round"/>
@@ -11101,7 +11336,7 @@ body.dark-mode .weekday-btn:hover {
                 Meus Dispositivos
             </div>
             <div class="section-content">
-                <div class="devices-list" id="devicesList">
+                <div class="devices-list" id="devicesGrid">
                     <!-- Dispositivos serão inseridos aqui via JavaScript -->
                 </div>
             </div>
@@ -11111,21 +11346,68 @@ body.dark-mode .weekday-btn:hover {
         <div class="section-box">
             <div class="section-title">
                 <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="12" cy="12" r="3" stroke-linecap="round" stroke-linejoin="round"/>
+                    ircle cx="12" cy="12" r="3" stroke-linecap="round" stroke-linejoin="round"/>
                     <path d="M12 1v6m0 6v6M1 12h6m6 0h6" stroke-linecap="round"/>
                     <path d="m4.22 4.22 4.24 4.24m7.08 7.08 4.24 4.24M19.78 4.22l-4.24 4.24M9.46 9.46 5.22 5.22" stroke-linecap="round"/>
                 </svg>
                 Configuração Selecionada
             </div>
             <div class="section-content">
-                <div class="config-panel" id="configPanel">
-                    <div class="config-empty">
-                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <circle cx="12" cy="12" r="10" stroke-linecap="round"/>
-                            <path d="M12 16v-4m0-4h.01" stroke-linecap="round"/>
-                        </svg>
-                        <h3>Nenhum dispositivo selecionado</h3>
-                        <p>Selecione um dispositivo para configurar</p>
+                <div class="config-panel">
+                    <div class="form-group">
+                        <label for="selectedDevice">Dispositivo</label>
+                        <select id="selectedDevice" class="form-input">
+                            <option value="">Selecione um dispositivo</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="deviceName">
+                            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke-linecap="round" stroke-linejoin="round"/>
+                                ircle cx="12" cy="7" r="4" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            Nome do Dispositivo
+                        </label>
+                        <input type="text" class="form-input" id="deviceName" placeholder="Ex: Bomba Principal" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="deviceId">
+                                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <rect x="2" y="2" width="20" height="20" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M7 7h.01M7 12h.01M7 17h.01M12 7h5M12 12h5M12 17h5" stroke-linecap="round"/>
+                                </svg>
+                                ID do ESP
+                            </label>
+                            <input type="text" class="form-input" id="deviceId" placeholder="ESP-001" readonly>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="waterFlow">
+                                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M22 12h-4l-3 9L9 3l-3 9H2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                                Vazão (L/min)
+                            </label>
+                            <input type="number" class="form-input" id="waterFlow" placeholder="15" min="0" step="0.1" required>
+                        </div>
+                    </div>
+
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-success" id="saveConfigBtn">
+                            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <polyline points="20 6 9 17 4 12" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            Salvar Alterações
+                        </button>
+                        <button type="button" class="btn btn-danger" id="deleteDeviceBtn">
+                            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <polyline points="3 6 5 6 21 6" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            Excluir
+                        </button>
                     </div>
                 </div>
             </div>
@@ -11145,7 +11427,7 @@ body.dark-mode .weekday-btn:hover {
                     </svg>
                     Agendamentos de Irrigação
                 </h2>
-                <button class="btn-primary" onclick="openScheduleModal()">
+                <button class="btn-primary" id="addScheduleBtn">
                     <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <line x1="12" y1="5" x2="12" y2="19" stroke-linecap="round"/>
                         <line x1="5" y1="12" x2="19" y2="12" stroke-linecap="round"/>
@@ -11153,7 +11435,7 @@ body.dark-mode .weekday-btn:hover {
                     Novo Agendamento
                 </button>
             </div>
-            <div class="schedules-grid" id="schedulesGrid">
+            <div class="schedules-grid" id="schedulesList">
                 <!-- Agendamentos serão inseridos aqui via JavaScript -->
             </div>
         </div>
@@ -11161,7 +11443,7 @@ body.dark-mode .weekday-btn:hover {
 </section>
 
 <!-- MODAL DISPOSITIVO -->
-<div class="modal-backdrop" id="deviceModal">
+<div class="modal-overlay" id="deviceModal">
     <div class="modal">
         <div class="modal-header">
             <h2>
@@ -11171,59 +11453,55 @@ body.dark-mode .weekday-btn:hover {
                 </svg>
                 <span id="deviceModalTitle">Adicionar Dispositivo</span>
             </h2>
-            <button class="modal-close" onclick="closeDeviceModal()">
-                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <line x1="18" y1="6" x2="6" y2="18" stroke-linecap="round"/>
-                    <line x1="6" y1="6" x2="18" y2="18" stroke-linecap="round"/>
-                </svg>
-            </button>
+            <button class="close-modal" id="closeDeviceModal">&times;</button>
         </div>
         <div class="modal-content">
-            <form class="config-form" id="deviceForm">
+            <form class="config-form">
                 <div class="form-group">
-                    <label>
+                    <label for="newDeviceName">
                         <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke-linecap="round" stroke-linejoin="round"/>
-                            <circle cx="12" cy="7" r="4" stroke-linecap="round" stroke-linejoin="round"/>
+                            ircle cx="12" cy="7" r="4" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
                         Nome do Dispositivo
                     </label>
-                    <input type="text" class="form-input" id="deviceName" placeholder="Ex: Bomba Principal" required>
+                    <input type="text" class="form-input" id="newDeviceName" placeholder="Ex: Bomba Principal" required>
                 </div>
 
                 <div class="form-row">
                     <div class="form-group">
-                        <label>
+                        <label for="newDeviceId">
                             <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <rect x="2" y="2" width="20" height="20" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
                                 <path d="M7 7h.01M7 12h.01M7 17h.01M12 7h5M12 12h5M12 17h5" stroke-linecap="round"/>
                             </svg>
                             ID do ESP
                         </label>
-                        <input type="text" class="form-input" id="deviceESPId" placeholder="ESP-001" required>
+                        <input type="text" class="form-input" id="newDeviceId" placeholder="ESP-001" required>
                     </div>
 
                     <div class="form-group">
-                        <label>
+                        <label for="deviceLocation">
                             <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M22 12h-4l-3 9L9 3l-3 9H2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" stroke-linecap="round" stroke-linejoin="round"/>
+                                ircle cx="12" cy="10" r="3" stroke-linecap="round" stroke-linejoin="round"/>
                             </svg>
-                            Vazão (L/min)
+                            Localização
                         </label>
-                        <input type="number" class="form-input" id="deviceFlow" placeholder="15" min="0" step="0.1" required>
+                        <input type="text" class="form-input" id="deviceLocation" placeholder="Ex: Jardim frontal">
                     </div>
                 </div>
             </form>
         </div>
         <div class="modal-footer">
-            <button class="btn-secondary" onclick="closeDeviceModal()">Cancelar</button>
-            <button class="btn-primary" onclick="saveDevice()">Salvar Dispositivo</button>
+            <button class="btn-secondary" id="cancelDeviceBtn">Cancelar</button>
+            <button class="btn-primary" id="addDeviceConfirm">Adicionar Dispositivo</button>
         </div>
     </div>
 </div>
 
 <!-- MODAL AGENDAMENTO -->
-<div class="modal-backdrop" id="scheduleModal">
+<div class="modal-overlay" id="scheduleModal">
     <div class="modal">
         <div class="modal-header">
             <h2>
@@ -11233,19 +11511,14 @@ body.dark-mode .weekday-btn:hover {
                     <line x1="8" y1="2" x2="8" y2="6" stroke-linecap="round"/>
                     <line x1="3" y1="10" x2="21" y2="10" stroke-linecap="round"/>
                 </svg>
-                <span id="scheduleModalTitle">Novo Agendamento</span>
+                <span id="modalTitle">Novo Agendamento</span>
             </h2>
-            <button class="modal-close" onclick="closeScheduleModal()">
-                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <line x1="18" y1="6" x2="6" y2="18" stroke-linecap="round"/>
-                    <line x1="6" y1="6" x2="18" y2="18" stroke-linecap="round"/>
-                </svg>
-            </button>
+            <button class="close-modal" id="closeModal">&times;</button>
         </div>
         <div class="modal-content">
-            <form class="config-form" id="scheduleForm">
+            <form class="config-form">
                 <div class="form-group">
-                    <label>
+                    <label for="scheduleDevice">
                         <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <rect x="2" y="2" width="20" height="8" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
@@ -11258,25 +11531,25 @@ body.dark-mode .weekday-btn:hover {
 
                 <div class="form-row">
                     <div class="form-group">
-                        <label>
+                        <label for="scheduleStart">
                             <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <circle cx="12" cy="12" r="10" stroke-linecap="round"/>
+                                ircle cx="12" cy="12" r="10" stroke-linecap="round"/>
                                 <polyline points="12 6 12 12 16 14" stroke-linecap="round"/>
                             </svg>
                             Hora de Início
                         </label>
-                        <input type="time" class="form-input" id="scheduleStartTime" required>
+                        <input type="time" class="form-input" id="scheduleStart" required>
                     </div>
 
                     <div class="form-group">
-                        <label>
+                        <label for="scheduleEnd">
                             <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <circle cx="12" cy="12" r="10" stroke-linecap="round"/>
+                                ircle cx="12" cy="12" r="10" stroke-linecap="round"/>
                                 <polyline points="12 6 12 12 16 14" stroke-linecap="round"/>
                             </svg>
                             Hora de Término
                         </label>
-                        <input type="time" class="form-input" id="scheduleEndTime" required>
+                        <input type="time" class="form-input" id="scheduleEnd" required>
                     </div>
                 </div>
 
@@ -11287,21 +11560,28 @@ body.dark-mode .weekday-btn:hover {
                         </svg>
                         Dias da Semana
                     </label>
-                    <div class="weekdays-selector">
-                        <button type="button" class="weekday-btn" data-day="0" onclick="toggleWeekday(0)">Dom</button>
-                        <button type="button" class="weekday-btn" data-day="1" onclick="toggleWeekday(1)">Seg</button>
-                        <button type="button" class="weekday-btn" data-day="2" onclick="toggleWeekday(2)">Ter</button>
-                        <button type="button" class="weekday-btn" data-day="3" onclick="toggleWeekday(3)">Qua</button>
-                        <button type="button" class="weekday-btn" data-day="4" onclick="toggleWeekday(4)">Qui</button>
-                        <button type="button" class="weekday-btn" data-day="5" onclick="toggleWeekday(5)">Sex</button>
-                        <button type="button" class="weekday-btn" data-day="6" onclick="toggleWeekday(6)">Sáb</button>
+                    <div class="days-selector">
+                        <label class="day-checkbox"><input type="checkbox" value="0"/>Dom</label>
+                        <label class="day-checkbox"><input type="checkbox" value="1"/>Seg</label>
+                        <label class="day-checkbox"><input type="checkbox" value="2"/>Ter</label>
+                        <label class="day-checkbox"><input type="checkbox" value="3"/>Qua</label>
+                        <label class="day-checkbox"><input type="checkbox" value="4"/>Qui</label>
+                        <label class="day-checkbox"><input type="checkbox" value="5"/>Sex</label>
+                        <label class="day-checkbox"><input type="checkbox" value="6"/>Sáb</label>
                     </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="scheduleActive">
+                        <input type="checkbox" id="scheduleActive" checked>
+                        Agendamento ativo
+                    </label>
                 </div>
             </form>
         </div>
         <div class="modal-footer">
-            <button class="btn-secondary" onclick="closeScheduleModal()">Cancelar</button>
-            <button class="btn-primary" onclick="saveSchedule()">Salvar Agendamento</button>
+            <button class="btn-secondary" id="cancelScheduleBtn">Cancelar</button>
+            <button class="btn-primary" id="saveScheduleBtn">Salvar Agendamento</button>
         </div>
     </div>
 </div>
