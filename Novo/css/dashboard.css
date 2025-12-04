@@ -906,6 +906,80 @@
         /* ========================================
            STATUS CARD
            ======================================== */
+        /* CONTROLE MANUAL - SEÇÃO NOVA */
+.manual-control-section {
+    width: 100%;
+    margin-top: 20px;
+}
+
+.device-selector {
+    margin-bottom: 20px;
+    width: 100%;
+}
+
+.device-selector label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gray-700);
+    margin-bottom: 8px;
+    text-align: center;
+}
+
+body.dark-mode .device-selector label {
+    color: var(--gray-600);
+}
+
+.device-select-dropdown {
+    width: 100%;
+    padding: 12px 15px;
+    border: 2px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--gray-800);
+    background: var(--gray-50);
+    cursor: pointer;
+    transition: all var(--transition-base);
+    font-family: 'Inter', sans-serif;
+}
+
+body.dark-mode .device-select-dropdown {
+    background: rgba(50, 50, 70, 0.6);
+    border-color: var(--gray-300);
+    color: var(--gray-700);
+}
+
+.device-select-dropdown:hover {
+    border-color: var(--primary-500);
+}
+
+.device-select-dropdown:focus {
+    outline: none;
+    border-color: var(--primary-500);
+    box-shadow: 0 0 0 3px rgba(75, 129, 201, 0.1);
+}
+
+.device-select-dropdown:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Animação no card quando bomba ativa */
+.card-value.pumps-active {
+    animation: pumpPulse 2s ease-in-out infinite;
+}
+
+@keyframes pumpPulse {
+    0%, 100% {
+        transform: scale(1);
+        text-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
+    }
+    50% {
+        transform: scale(1.05);
+        text-shadow: 0 0 20px rgba(16, 185, 129, 0.6);
+    }
+}
 
         .status-card {
             background: linear-gradient(145deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.95) 100%);

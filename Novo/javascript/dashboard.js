@@ -695,6 +695,473 @@
     window.showToast = showToast;
 
     console.log('✅ Dashboard AquaFlux carregado com sucesso!');
+    // ==========================================
+// SISTEMA DE DASHBOARD - CONTROLE MANUAL, BOMBAS ATIVAS E RELATÓRIOS
+// ==========================================
+
+// Importar Firebase (se ainda não estiver importado)
+// Certifique-se de que o Firebase já está inicializado no seu arquivo
+
+// Variáveis globais para o dashboard
+let dashboardUser = null;
+let allUserDevices = [];
+let selectedDeviceId = null;
+let deviceListeners = {};
+
+// ==========================================
+// INICIALIZAÇÃO DO DASHBOARD
+// ==========================================
+function initializeDashboard() {
+    console.log('🚀 Inicializando Dashboard Completo...');
+    
+    // Carregar usuário do localStorage
+    const userData = localStorage.getItem('aquaflux_user_data');
+    if (!userData) {
+        console.error('❌ Usuário não logado');
+        window.location.href = 'login.html';
+        return;
+    }
+    
+    try {
+        dashboardUser = JSON.parse(userData);
+        console.log('✅ Usuário carregado:', dashboardUser.email);
+        
+        // Inicializar todas as funcionalidades
+        loadUserDevices();
+        loadReportsCount();
+        
+    } catch (error) {
+        console.error('❌ Erro ao carregar usuário:', error);
+        localStorage.removeItem('aquaflux_user_data');
+        window.location.href = 'login.html';
+    }
+}
+
+// ==========================================
+// 1. CARREGAR DISPOSITIVOS DO USUÁRIO
+// ==========================================
+async function loadUserDevices() {
+    console.log('📡 Carregando dispositivos do usuário...');
+    
+    try {
+        const arduinosRef = ref(database, 'arduinos');
+        const snapshot = await get(arduinosRef);
+        
+        if (!snapshot.exists()) {
+            console.log('⚠️ Nenhum dispositivo encontrado');
+            updateDeviceSelect([]);
+            updateActivePumpsCount(0);
+            return;
+        }
+        
+        const arduinos = snapshot.val();
+        allUserDevices = [];
+        
+        // Filtrar apenas dispositivos do usuário logado
+        Object.keys(arduinos).forEach(espId => {
+            const device = arduinos[espId];
+            
+            if (device.controlledBy === dashboardUser.userId) {
+                allUserDevices.push({
+                    id: espId,
+                    name: device.deviceName || espId,
+                    state: device.state || false,
+                    online: device.online || false,
+                    lastSeen: device.lastSeen || 0
+                });
+            }
+        });
+        
+        console.log(`✅ ${allUserDevices.length} dispositivos encontrados`);
+        
+        // Atualizar interface
+        updateDeviceSelect(allUserDevices);
+        updateActivePumpsCount(allUserDevices.filter(d => d.state).length);
+        
+        // Monitorar mudanças em tempo real
+        monitorDevicesRealtime();
+        
+    } catch (error) {
+        console.error('❌ Erro ao carregar dispositivos:', error);
+        showDashboardMessage('Erro ao carregar dispositivos', 'error');
+    }
+}
+
+// ==========================================
+// 2. ATUALIZAR DROPDOWN DE DISPOSITIVOS
+// ==========================================
+function updateDeviceSelect(devices) {
+    const select = document.getElementById('deviceSelect');
+    if (!select) return;
+    
+    select.innerHTML = '';
+    
+    if (devices.length === 0) {
+        select.innerHTML = '<option value="">Nenhum dispositivo configurado</option>';
+        select.disabled = true;
+        return;
+    }
+    
+    // Adicionar opção padrão
+    const defaultOption = document.createElement('option');
+    defaultOption.value = '';
+    defaultOption.textContent = '-- Selecione uma bomba --';
+    select.appendChild(defaultOption);
+    
+    // Adicionar dispositivos
+    devices.forEach(device => {
+        const option = document.createElement('option');
+        option.value = device.id;
+        option.textContent = `${device.name} ${device.online ? '🟢' : '🔴'}`;
+        select.appendChild(option);
+    });
+    
+    select.disabled = false;
+    
+    // Evento de mudança
+    select.addEventListener('change', handleDeviceSelection);
+}
+
+// ==========================================
+// 3. CONTROLE MANUAL - SELECIONAR DISPOSITIVO
+// ==========================================
+function handleDeviceSelection(event) {
+    const deviceId = event.target.value;
+    
+    if (!deviceId) {
+        selectedDeviceId = null;
+        updateManualControlUI(null);
+        return;
+    }
+    
+    selectedDeviceId = deviceId;
+    const device = allUserDevices.find(d => d.id === deviceId);
+    
+    if (device) {
+        console.log('✅ Dispositivo selecionado:', device.name);
+        updateManualControlUI(device);
+        
+        // Monitorar este dispositivo específico
+        monitorSingleDevice(deviceId);
+    }
+}
+
+// ==========================================
+// 4. ATUALIZAR UI DO CONTROLE MANUAL
+// ==========================================
+function updateManualControlUI(device) {
+    const statusDot = document.getElementById('manualStatusDot');
+    const statusText = document.getElementById('manualStatusText');
+    const lastConnection = document.getElementById('manualLastConnection');
+    const toggle = document.getElementById('manualToggle');
+    const label = document.getElementById('manualLabel');
+    
+    if (!device) {
+        // Nenhum dispositivo selecionado
+        if (statusDot) statusDot.className = 'status-dot offline';
+        if (statusText) statusText.textContent = 'Nenhum dispositivo selecionado';
+        if (lastConnection) lastConnection.textContent = 'Selecione uma bomba acima';
+        if (toggle) toggle.className = 'toggle-switch';
+        if (label) {
+            label.className = 'status-label offline';
+            label.textContent = 'DESLIGADO';
+        }
+        
+        // Desabilitar toggle
+        if (toggle) {
+            toggle.onclick = null;
+            toggle.style.opacity = '0.5';
+            toggle.style.cursor = 'not-allowed';
+        }
+        return;
+    }
+    
+    // Dispositivo selecionado
+    const isOnline = device.online;
+    const isActive = device.state;
+    
+    if (statusDot) {
+        statusDot.className = isOnline ? 'status-dot online' : 'status-dot offline';
+    }
+    
+    if (statusText) {
+        statusText.textContent = `${device.name} - ${isOnline ? 'Online' : 'Offline'}`;
+    }
+    
+    if (lastConnection) {
+        if (isOnline) {
+            lastConnection.textContent = 'Conectado agora';
+        } else {
+            const lastSeenDate = new Date(parseInt(device.lastSeen) || 0);
+            lastConnection.textContent = `Última conexão: ${lastSeenDate.toLocaleString('pt-BR')}`;
+        }
+    }
+    
+    if (toggle) {
+        toggle.className = isActive ? 'toggle-switch active' : 'toggle-switch';
+        toggle.style.opacity = isOnline ? '1' : '0.5';
+        toggle.style.cursor = isOnline ? 'pointer' : 'not-allowed';
+        
+        // Configurar evento de clique
+        toggle.onclick = isOnline ? () => toggleManualControl(device.id) : null;
+    }
+    
+    if (label) {
+        label.className = isActive ? 'status-label active' : 'status-label offline';
+        label.textContent = isActive ? 'LIGADO' : 'DESLIGADO';
+    }
+}
+
+// ==========================================
+// 5. LIGAR/DESLIGAR BOMBA (CONTROLE MANUAL)
+// ==========================================
+async function toggleManualControl(deviceId) {
+    const device = allUserDevices.find(d => d.id === deviceId);
+    if (!device || !device.online) {
+        showDashboardMessage('Dispositivo offline! Não é possível controlar.', 'error');
+        return;
+    }
+    
+    const newState = !device.state;
+    console.log(`🔄 Alterando estado de ${device.name} para ${newState ? 'LIGADO' : 'DESLIGADO'}`);
+    
+    try {
+        const deviceRef = ref(database, `arduinos/${deviceId}`);
+        await update(deviceRef, {
+            state: newState,
+            lastControlled: new Date().toISOString(),
+            controlledBy: dashboardUser.userId
+        });
+        
+        console.log('✅ Estado alterado com sucesso!');
+        showDashboardMessage(
+            `${device.name} ${newState ? 'LIGADO' : 'DESLIGADO'} com sucesso!`,
+            'success'
+        );
+        
+        // Incrementar contador de relatórios
+        await incrementReportCount();
+        
+    } catch (error) {
+        console.error('❌ Erro ao controlar dispositivo:', error);
+        showDashboardMessage('Erro ao controlar dispositivo', 'error');
+    }
+}
+
+// ==========================================
+// 6. MONITORAR DISPOSITIVOS EM TEMPO REAL
+// ==========================================
+function monitorDevicesRealtime() {
+    console.log('👁️ Monitorando todos os dispositivos em tempo real...');
+    
+    allUserDevices.forEach(device => {
+        const deviceRef = ref(database, `arduinos/${device.id}`);
+        
+        // Limpar listener anterior se existir
+        if (deviceListeners[device.id]) {
+            off(deviceRef);
+        }
+        
+        // Criar novo listener
+        deviceListeners[device.id] = onValue(deviceRef, (snapshot) => {
+            const data = snapshot.val();
+            if (data) {
+                // Atualizar array local
+                const index = allUserDevices.findIndex(d => d.id === device.id);
+                if (index !== -1) {
+                    allUserDevices[index].state = data.state || false;
+                    allUserDevices[index].online = data.online || false;
+                    allUserDevices[index].lastSeen = data.lastSeen || 0;
+                }
+                
+                // Atualizar contador de bombas ativas
+                const activeCount = allUserDevices.filter(d => d.state).length;
+                updateActivePumpsCount(activeCount);
+                
+                // Se for o dispositivo selecionado, atualizar UI
+                if (selectedDeviceId === device.id) {
+                    updateManualControlUI(allUserDevices[index]);
+                }
+            }
+        });
+    });
+}
+
+// ==========================================
+// 7. MONITORAR UM DISPOSITIVO ESPECÍFICO
+// ==========================================
+function monitorSingleDevice(deviceId) {
+    const deviceRef = ref(database, `arduinos/${deviceId}`);
+    
+    // Limpar listener anterior
+    if (deviceListeners[`single_${deviceId}`]) {
+        off(deviceRef);
+    }
+    
+    deviceListeners[`single_${deviceId}`] = onValue(deviceRef, (snapshot) => {
+        const data = snapshot.val();
+        if (data && selectedDeviceId === deviceId) {
+            const device = {
+                id: deviceId,
+                name: data.deviceName || deviceId,
+                state: data.state || false,
+                online: data.online || false,
+                lastSeen: data.lastSeen || 0
+            };
+            updateManualControlUI(device);
+        }
+    });
+}
+
+// ==========================================
+// 8. ATUALIZAR CONTADOR DE BOMBAS ATIVAS
+// ==========================================
+function updateActivePumpsCount(count) {
+    const countElement = document.getElementById('activePumpsCount');
+    const statusElement = document.getElementById('activePumpsStatus');
+    
+    if (countElement) {
+        countElement.textContent = count;
+        
+        // Adicionar animação se houver bombas ativas
+        if (count > 0) {
+            countElement.classList.add('pumps-active');
+        } else {
+            countElement.classList.remove('pumps-active');
+        }
+    }
+    
+    if (statusElement) {
+        if (count === 0) {
+            statusElement.textContent = 'Todas desligadas';
+        } else if (count === 1) {
+            statusElement.textContent = '1 bomba funcionando';
+        } else {
+            statusElement.textContent = `${count} bombas funcionando`;
+        }
+    }
+    
+    console.log(`💧 Bombas ativas: ${count}`);
+}
+
+// ==========================================
+// 9. CARREGAR CONTADOR DE RELATÓRIOS
+// ==========================================
+async function loadReportsCount() {
+    console.log('📊 Carregando contador de relatórios...');
+    
+    try {
+        const reportsRef = ref(database, `relatorios/${dashboardUser.userId}/quantidade`);
+        
+        // Buscar uma vez
+        const snapshot = await get(reportsRef);
+        
+        if (snapshot.exists()) {
+            const count = snapshot.val();
+            updateReportsCount(count);
+        } else {
+            // Criar contador inicial
+            await set(reportsRef, 0);
+            updateReportsCount(0);
+        }
+        
+        // Monitorar mudanças em tempo real
+        onValue(reportsRef, (snapshot) => {
+            const count = snapshot.val() || 0;
+            updateReportsCount(count);
+        });
+        
+    } catch (error) {
+        console.error('❌ Erro ao carregar relatórios:', error);
+        updateReportsCount(0);
+    }
+}
+
+// ==========================================
+// 10. ATUALIZAR CONTADOR DE RELATÓRIOS NA UI
+// ==========================================
+function updateReportsCount(count) {
+    const countElement = document.getElementById('reportsCount');
+    const statusElement = document.getElementById('reportsStatus');
+    
+    if (countElement) {
+        countElement.textContent = count;
+    }
+    
+    if (statusElement) {
+        if (count === 0) {
+            statusElement.textContent = 'Nenhum relatório gerado';
+        } else if (count === 1) {
+            statusElement.textContent = '1 relatório gerado';
+        } else {
+            statusElement.textContent = `${count} gerados este mês`;
+        }
+    }
+    
+    console.log(`📊 Relatórios: ${count}`);
+}
+
+// ==========================================
+// 11. INCREMENTAR CONTADOR DE RELATÓRIOS
+// ==========================================
+async function incrementReportCount() {
+    try {
+        const reportsRef = ref(database, `relatorios/${dashboardUser.userId}/quantidade`);
+        const snapshot = await get(reportsRef);
+        const currentCount = snapshot.exists() ? snapshot.val() : 0;
+        
+        await set(reportsRef, currentCount + 1);
+        console.log(`✅ Contador de relatórios incrementado: ${currentCount + 1}`);
+        
+    } catch (error) {
+        console.error('❌ Erro ao incrementar relatórios:', error);
+    }
+}
+
+// ==========================================
+// 12. SISTEMA DE MENSAGENS
+// ==========================================
+function showDashboardMessage(message, type = 'info') {
+    // Reutilizar sistema de mensagens existente
+    if (typeof showMessage === 'function') {
+        showMessage(message, type);
+    } else {
+        console.log(`[${type.toUpperCase()}] ${message}`);
+    }
+}
+
+// ==========================================
+// 13. LIMPEZA AO SAIR
+// ==========================================
+function cleanupDashboard() {
+    console.log('🧹 Limpando listeners do dashboard...');
+    
+    // Remover todos os listeners
+    Object.keys(deviceListeners).forEach(key => {
+        const deviceId = key.replace('single_', '');
+        const deviceRef = ref(database, `arduinos/${deviceId}`);
+        off(deviceRef);
+    });
+    
+    deviceListeners = {};
+}
+
+// Limpar ao sair da página
+window.addEventListener('beforeunload', cleanupDashboard);
+
+// ==========================================
+// INICIALIZAR QUANDO O DOM ESTIVER PRONTO
+// ==========================================
+document.addEventListener('DOMContentLoaded', () => {
+    // Verificar se estamos na página do dashboard
+    const dashboardSection = document.getElementById('dashboard');
+    if (dashboardSection) {
+        console.log('📍 Dashboard detectado - Inicializando...');
+        initializeDashboard();
+    }
+});
+
+console.log('✅ Dashboard functions carregado!');
 
 
 
