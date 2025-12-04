@@ -255,7 +255,8 @@ input:focus {
 /* Forgot password link */
 .forgot-password {
   text-align: center;
-  margin-top: 15px;
+  margin-top: 30px;
+  margin-bottom: -25PX;
   color: #2471A3; 
   text-decoration: none; 
 }
@@ -265,6 +266,7 @@ input:focus {
   margin-top: 15px;
   color: #2471A3; 
   text-decoration: none; 
+  font-weight: 600;
 }
 .forgot-password a:hover {
   text-align: center;
