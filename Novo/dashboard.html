@@ -8478,9 +8478,15 @@ body.dark-mode .device-card.selected {
     border-radius: var(--radius-md);
     padding: 2px;
     background: linear-gradient(45deg, var(--primary-300), var(--primary-600));
+
+    /* versão cross-browser */
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+
+    /* ainda necessário para WebKit/Safari */
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
-    mask-composite: exclude;
+
     opacity: 0;
     transition: opacity 0.3s ease;
 }
