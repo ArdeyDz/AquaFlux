@@ -10460,11 +10460,515 @@ body.dark-mode .esp-page .header-text h1 {
             transform: rotate(90deg);
 }
 
-/* Continue com o resto do CSS usando .esp-page como prefixo... */
-#AD{
-    margin-left: 10px;
+/* ========================================
+   POP-UPS MODERNOS - DISPOSITIVO & AGENDAMENTO
+   ======================================== */
+
+/* Overlay do modal */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
 }
-#NA{
-    margin-top: -478px;
-    margin-left: 1000px;
+
+.modal-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Container do modal */
+.modal {
+    background: white;
+    border-radius: var(--radius-xl);
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+    width: 90%;
+    max-width: 550px;
+    max-height: 90vh;
+    overflow: hidden;
+    transform: scale(0.8) translateY(-50px);
+    transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.modal-overlay.active .modal {
+    transform: scale(1) translateY(0);
+}
+
+body.dark-mode .modal {
+    background: var(--gray-100);
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+}
+
+/* Header do modal */
+.modal-header {
+    background: var(--gradient-primary);
+    padding: 25px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+}
+
+.modal-header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -10%;
+    width: 200px;
+    height: 200px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+}
+
+.modal-header h2 {
+    color: white;
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+    z-index: 1;
+}
+
+.modal-header svg {
+    width: 24px;
+    height: 24px;
+    stroke: white;
+    fill: none;
+    stroke-width: 2;
+}
+
+.close-modal {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+    transition: all var(--transition-base);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 1;
+}
+
+.close-modal:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: rotate(90deg);
+}
+
+/* Body do modal */
+.modal-content {
+    padding: 30px;
+    max-height: calc(90vh - 180px);
+    overflow-y: auto;
+}
+
+body.dark-mode .modal-content {
+    background: var(--gray-100);
+}
+
+/* Form groups */
+.form-group {
+    margin-bottom: 24px;
+}
+
+.form-group label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--gray-700);
+    margin-bottom: 10px;
+}
+
+body.dark-mode .form-group label {
+    color: var(--gray-600);
+}
+
+.form-group label svg {
+    width: 18px;
+    height: 18px;
+    stroke: var(--primary-500);
+    fill: none;
+    stroke-width: 2;
+}
+
+.form-input,
+.form-group input[type="text"],
+.form-group input[type="time"],
+.form-group select {
+    width: 100%;
+    padding: 14px 16px;
+    border: 2px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-family: 'Inter', sans-serif;
+    transition: all var(--transition-base);
+    background: white;
+    color: var(--gray-800);
+}
+
+body.dark-mode .form-input,
+body.dark-mode .form-group input,
+body.dark-mode .form-group select {
+    background: var(--gray-200);
+    border-color: var(--gray-300);
+    color: var(--gray-800);
+}
+
+.form-input:focus,
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: var(--primary-500);
+    box-shadow: 0 0 0 4px rgba(75, 129, 201, 0.1);
+}
+
+.form-group small {
+    display: block;
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--gray-500);
+}
+
+/* Form row (duas colunas) */
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+/* Dias da semana */
+.days-selector {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.day-checkbox {
+    position: relative;
+    display: block;
+    padding: 16px 8px;
+    border: 2px solid var(--gray-200);
+    background: white;
+    border-radius: var(--radius-lg);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gray-600);
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    text-align: center;
+    user-select: none;
+}
+
+.day-checkbox input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.day-checkbox:hover {
+    border-color: var(--primary-400);
+    background: var(--primary-50);
+    color: var(--primary-600);
+    transform: translateY(-4px) scale(1.05);
+    box-shadow: 0 8px 20px rgba(75, 129, 201, 0.2);
+}
+
+.day-checkbox:has(input:checked) {
+    background: var(--gradient-primary);
+    color: white;
+    border-color: var(--primary-600);
+    transform: scale(1.08);
+    box-shadow: 0 8px 25px rgba(75, 129, 201, 0.4);
+}
+
+.day-checkbox:has(input:checked)::after {
+    content: '✓';
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 18px;
+    height: 18px;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Agendamento ativo toggle */
+.schedule-active-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 20px;
+    background: rgba(75, 129, 201, 0.05);
+    border: 2px solid rgba(75, 129, 201, 0.15);
+    border-radius: var(--radius-lg);
+    margin-top: 20px;
+    cursor: pointer;
+    transition: all var(--transition-base);
+}
+
+.schedule-active-container:hover {
+    background: rgba(75, 129, 201, 0.1);
+    border-color: var(--primary-400);
+    transform: translateY(-2px);
+}
+
+.schedule-active-label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+}
+
+.schedule-active-label strong {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--gray-800);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.schedule-active-label small {
+    font-size: 12px;
+    color: var(--gray-500);
+}
+
+.custom-toggle {
+    position: relative;
+    width: 56px;
+    height: 30px;
+    background: var(--gray-300);
+    border-radius: var(--radius-full);
+    transition: all var(--transition-base);
+    flex-shrink: 0;
+}
+
+.custom-toggle::before {
+    content: '';
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    background: white;
+    border-radius: 50%;
+    top: 3px;
+    left: 3px;
+    transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.custom-toggle::after {
+    content: '✕';
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 12px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.schedule-active-container.active .custom-toggle {
+    background: var(--gradient-primary);
+}
+
+.schedule-active-container.active .custom-toggle::before {
+    left: 29px;
+}
+
+.schedule-active-container.active .custom-toggle::after {
+    content: '✓';
+    left: 8px;
+    right: auto;
+    color: white;
+}
+
+.schedule-status-badge {
+    padding: 6px 12px;
+    border-radius: var(--radius-full);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-left: 12px;
+}
+
+.schedule-status-badge.inactive {
+    background: var(--gray-200);
+    color: var(--gray-600);
+}
+
+.schedule-status-badge.active {
+    background: var(--success-light);
+    color: var(--success-dark);
+}
+
+/* Footer do modal */
+.modal-footer {
+    padding: 20px 30px;
+    background: var(--gray-50);
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    border-top: 1px solid var(--gray-200);
+}
+
+body.dark-mode .modal-footer {
+    background: var(--gray-200);
+    border-top-color: var(--gray-300);
+}
+
+.btn {
+    padding: 12px 24px;
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition-base);
+    border: none;
+    font-family: 'Inter', sans-serif;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-primary {
+    background: var(--gradient-primary);
+    color: white;
+    box-shadow: var(--shadow-colored);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-colored-hover);
+}
+
+.btn-secondary {
+    background: var(--gray-200);
+    color: var(--gray-700);
+}
+
+.btn-secondary:hover {
+    background: var(--gray-300);
+}
+
+/* Responsividade */
+@media (max-width: 600px) {
+    .modal {
+        width: 95%;
+        max-width: none;
+    }
+    
+    .modal-header {
+        padding: 20px;
+    }
+    
+    .modal-content {
+        padding: 20px;
+    }
+    
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+    
+    .days-selector {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+/* Toast Container */
+.toast-container {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.toast {
+    background: white;
+    padding: 16px 20px;
+    border-radius: var(--radius-lg);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 300px;
+    animation: slideIn 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(400px);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideOut {
+    to {
+        transform: translateX(400px);
+        opacity: 0;
+    }
+}
+
+.toast-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.toast-success .toast-icon {
+    background: var(--success-light);
+    color: var(--success-dark);
+}
+
+.toast-error .toast-icon {
+    background: #fee;
+    color: #c00;
+}
+
+.toast-info .toast-icon {
+    background: var(--primary-50);
+    color: var(--primary-600);
+}
+
+.toast-message {
+    font-size: 14px;
+    color: var(--gray-800);
+    font-weight: 500;
 }
