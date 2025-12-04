@@ -1918,208 +1918,67 @@
   <!-- BOMBAS - MONITORAMENTO E CONTROLE -->
 <!-- ========================================
      SEÇÃO: DISPOSITIVOS ESP
-     ======================================== -->
-<section id="bombas" class="content-section">
-    <!-- HEADER DA SEÇÃO -->
-    <div class="section-header">
-        <div class="header-left">
-            <div class="header-icon">
-                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <rect x="2" y="2" width="8" height="8" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
-                    <rect x="14" y="2" width="8" height="8" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
-                    <rect x="2" y="14" width="8" height="8" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
-                    <rect x="14" y="14" width="8" height="8" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-            </div>
-            <div class="header-text">
-                <h1>Dispositivos ESP</h1>
-                <p>Gerencie seus dispositivos IoT e agendamentos de irrigação</p>
-            </div>
-        </div>
-        <button class="btn-primary" onclick="openDeviceModal()">
-            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <line x1="12" y1="5" x2="12" y2="19" stroke-linecap="round"/>
-                <line x1="5" y1="12" x2="19" y2="12" stroke-linecap="round"/>
-            </svg>
-            Novo Dispositivo
-        </button>
-    </div>
-
-    <!-- ESTATÍSTICAS -->
-    <div class="stats-grid">
-        <div class="stat-card primary">
-            <div class="stat-header">
-                <div class="stat-icon">📡</div>
-                <div class="stat-info">
-                    <h3>Dispositivos Ativos</h3>
-                    <div class="stat-value" id="activeDevices">0</div>
-                </div>
-            </div>
-        </div>
-
-        <div class="stat-card success">
-            <div class="stat-header">
-                <div class="stat-icon">✅</div>
-                <div class="stat-info">
-                    <h3>Total de Dispositivos</h3>
-                    <div class="stat-value" id="totalDevices">0</div>
-                </div>
-            </div>
-        </div>
-
-        <div class="stat-card warning">
-            <div class="stat-header">
-                <div class="stat-icon">⏰</div>
-                <div class="stat-info">
-                    <h3>Agendamentos Ativos</h3>
-                    <div class="stat-value" id="activeSchedules">0</div>
-                </div>
-            </div>
-        </div>
-
-        <div class="stat-card info">
-            <div class="stat-header">
-                <div class="stat-icon">💧</div>
-                <div class="stat-info">
-                    <h3>Vazão Total (L/min)</h3>
-                    <div class="stat-value" id="totalFlow">0</div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- LAYOUT PRINCIPAL -->
-    <div class="main-layout">
-        <!-- LISTA DE DISPOSITIVOS -->
-        <div class="section-box">
-            <div class="section-title">
-                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <rect x="2" y="2" width="20" height="8" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
-                    <rect x="2" y="14" width="20" height="8" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
-                    <line x1="6" y1="6" x2="6.01" y2="6" stroke-linecap="round"/>
-                    <line x1="6" y1="18" x2="6.01" y2="18" stroke-linecap="round"/>
-                </svg>
-                Meus Dispositivos
-            </div>
-            <div class="section-content">
-                <div class="devices-list" id="devicesList">
-                    <!-- Dispositivos serão inseridos aqui via JavaScript -->
-                </div>
-            </div>
-        </div>
-
-        <!-- CONFIGURAÇÃO DO DISPOSITIVO -->
-        <div class="section-box">
-            <div class="section-title">
-                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="12" cy="12" r="3" stroke-linecap="round" stroke-linejoin="round"/>
-                    <path d="M12 1v6m0 6v6M1 12h6m6 0h6" stroke-linecap="round"/>
-                    <path d="m4.22 4.22 4.24 4.24m7.08 7.08 4.24 4.24M19.78 4.22l-4.24 4.24M9.46 9.46 5.22 5.22" stroke-linecap="round"/>
-                </svg>
-                Configuração Selecionada
-            </div>
-            <div class="section-content">
-                <div class="config-panel" id="configPanel">
-                    <div class="config-empty">
-                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <circle cx="12" cy="12" r="10" stroke-linecap="round"/>
-                            <path d="M12 16v-4m0-4h.01" stroke-linecap="round"/>
-                        </svg>
-                        <h3>Nenhum dispositivo selecionado</h3>
-                        <p>Selecione um dispositivo para configurar</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- AGENDAMENTOS DE IRRIGAÇÃO -->
-    <div class="section-box schedules-section">
-        <div class="section-content">
-            <div class="schedules-header">
-                <h2>
-                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <rect x="3" y="4" width="18" height="18" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
-                        <line x1="16" y1="2" x2="16" y2="6" stroke-linecap="round"/>
-                        <line x1="8" y1="2" x2="8" y2="6" stroke-linecap="round"/>
-                        <line x1="3" y1="10" x2="21" y2="10" stroke-linecap="round"/>
-                    </svg>
-                    Agendamentos de Irrigação
-                </h2>
-                <button class="btn-primary" onclick="openScheduleModal()">
-                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <line x1="12" y1="5" x2="12" y2="19" stroke-linecap="round"/>
-                        <line x1="5" y1="12" x2="19" y2="12" stroke-linecap="round"/>
-                    </svg>
-                    Novo Agendamento
-                </button>
-            </div>
-            <div class="schedules-grid" id="schedulesGrid">
-                <!-- Agendamentos serão inseridos aqui via JavaScript -->
-            </div>
-        </div>
-    </div>
+ <!-- Seção de Dispositivos -->
+ <section class="devices-section">
+    <h2>Dispositivos</h2>
+    <button id="addDeviceBtn">Adicionar Novo Dispositivo</button>
+    <div id="devicesGrid" class="devices-grid"></div>
 </section>
 
-<!-- MODAL DISPOSITIVO -->
-<div class="modal-backdrop" id="deviceModal">
-    <div class="modal">
-        <div class="modal-header">
-            <h2>
-                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <rect x="2" y="2" width="20" height="8" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
-                    <rect x="2" y="14" width="20" height="8" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-                <span id="deviceModalTitle">Adicionar Dispositivo</span>
-            </h2>
-            <button class="modal-close" onclick="closeDeviceModal()">
-                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <line x1="18" y1="6" x2="6" y2="18" stroke-linecap="round"/>
-                    <line x1="6" y1="6" x2="18" y2="18" stroke-linecap="round"/>
-                </svg>
-            </button>
-        </div>
-        <div class="modal-content">
-            <form class="config-form" id="deviceForm">
-                <div class="form-group">
-                    <label>
-                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke-linecap="round" stroke-linejoin="round"/>
-                            <circle cx="12" cy="7" r="4" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                        Nome do Dispositivo
-                    </label>
-                    <input type="text" class="form-input" id="deviceName" placeholder="Ex: Bomba Principal" required>
-                </div>
+<!-- Configurações do Dispositivo -->
+<section class="config-section">
+    <h2>Configurações</h2>
+    <label>Dispositivo: <select id="selectedDevice"></select></label>
+    <label>Nome: <input type="text" id="deviceName"></label>
+    <label>Fluxo de Água: <input type="number" id="waterFlow" step="0.1" min="0.1"></label>
+    <label>Limiar de Umidade: <input type="range" id="moistureThreshold" min="0" max="100" value="30"></label>
+    <span id="thresholdValue">30%</span>
+    <label><input type="checkbox" id="autoMode"> Modo Automático</label>
+    <label><input type="checkbox" id="weatherSync"> Sincronizar com Clima</label>
+    <button id="saveConfigBtn">Salvar Configurações</button>
+</section>
 
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>
-                            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <rect x="2" y="2" width="20" height="20" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
-                                <path d="M7 7h.01M7 12h.01M7 17h.01M12 7h5M12 12h5M12 17h5" stroke-linecap="round"/>
-                            </svg>
-                            ID do ESP
-                        </label>
-                        <input type="text" class="form-input" id="deviceESPId" placeholder="ESP-001" required>
-                    </div>
+<!-- Seção de Agendamentos -->
+<section class="schedules-section">
+    <h2>Agendamentos</h2>
+    <button id="addScheduleBtn">Novo Agendamento</button>
+    <div id="schedulesList"></div>
+</section>
 
-                    <div class="form-group">
-                        <label>
-                            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M22 12h-4l-3 9L9 3l-3 9H2" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
-                            Vazão (L/min)
-                        </label>
-                        <input type="number" class="form-input" id="deviceFlow" placeholder="15" min="0" step="0.1" required>
-                    </div>
-                </div>
-            </form>
+<!-- Modal de Agendamento -->
+<div id="scheduleModal" class="modal">
+    <div class="modal-content">
+        <span id="closeModal">&times;</span>
+        <h3 id="modalTitle">Novo Agendamento</h3>
+        <label>Dispositivo: <select id="scheduleDevice"></select></label>
+        <label>Início: <input type="time" id="scheduleStart"></label>
+        <label>Fim: <input type="time" id="scheduleEnd"></label>
+        <label>Dias:</label>
+        <div class="days-checkbox">
+            <label><input type="checkbox" value="0" class="day-checkbox"> Dom</label>
+            <label><input type="checkbox" value="1" class="day-checkbox"> Seg</label>
+            <label><input type="checkbox" value="2" class="day-checkbox"> Ter</label>
+            <label><input type="checkbox" value="3" class="day-checkbox"> Qua</label>
+            <label><input type="checkbox" value="4" class="day-checkbox"> Qui</label>
+            <label><input type="checkbox" value="5" class="day-checkbox"> Sex</label>
+            <label><input type="checkbox" value="6" class="day-checkbox"> Sáb</label>
         </div>
-        <div class="modal-footer">
-            <button class="btn-secondary" onclick="closeDeviceModal()">Cancelar</button>
-            <button class="btn-primary" onclick="saveDevice()">Salvar Dispositivo</button>
-        </div>
+        <label><input type="checkbox" id="scheduleActive"> Ativo</label>
+        <button id="saveScheduleBtn">Salvar</button>
+        <button id="cancelScheduleBtn">Cancelar</button>
+    </div>
+</div>
+
+<!-- Modal de Dispositivo -->
+<div id="deviceModal" class="modal">
+    <div class="modal-content">
+        <span id="closeDeviceModal">&times;</span>
+        <h3>Adicionar Dispositivo</h3>
+        <label>Nome: <input type="text" id="newDeviceName"></label>
+        <label>ID Arduino: <input type="text" id="deviceId"></label>
+        <label>Localização: <input type="text" id="deviceLocation"></label>
+        <button id="addDeviceConfirm">Adicionar Dispositivo</button>
+        <button id="cancelDeviceBtn">Cancelar</button>
     </div>
 </div>
 
@@ -2426,7 +2285,7 @@
     <!-- Toast Container -->
     <div id="toast-container" class="toast-container"></div>
      <script type="module" src="javascript/dados.js"></script>
-     <script type="module" src="javascript/pump-scheduler.js"></script>
+     <script src="js/pump-scheduler.js"></script>
      <script type="module" src="javascript/infouser.js"></script>
      <script type="module" src="javascript/ia.js"></script>
     <script type="module" src="javascript/desing.js"></script>
