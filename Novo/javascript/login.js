@@ -341,6 +341,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function redirectToHome() {
     console.log('Redirecionando para home.html...');
-    window.location.href = 'home.html';
+    window.location.href = 'dashboard.html';
   }
 });
