@@ -11011,3 +11011,452 @@ body.dark-mode .modal-footer {
     align-items: center;
     gap: 4px;
 }
+/* ============================================
+   AGENDAMENTOS DE IRRIGAÇÃO - DESIGN PREMIUM
+   ============================================ */
+
+/* Seção Principal */
+.schedules-section {
+    animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.3s backwards;
+}
+
+/* Header da Seção */
+.schedules-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    padding-bottom: 18px;
+    border-bottom: 3px solid transparent;
+    border-image: linear-gradient(90deg, var(--primary-500), var(--primary-300), transparent) 1;
+}
+
+.schedules-header h2 {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--gray-800);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    letter-spacing: -0.4px;
+}
+
+body.dark-mode .schedules-header h2 {
+    color: var(--gray-800);
+}
+
+.schedules-header h2 svg {
+    width: 28px;
+    height: 28px;
+    stroke: var(--primary-600);
+    filter: drop-shadow(0 3px 6px rgba(75, 129, 201, 0.3));
+    animation: iconFloat 3s ease-in-out infinite;
+}
+
+@keyframes iconFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
+}
+
+/* Grid de Agendamentos */
+.schedules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 24px;
+}
+
+/* Card de Agendamento - Design Premium */
+.schedule-item {
+    background: linear-gradient(135deg, 
+        rgba(255, 255, 255, 0.98) 0%, 
+        rgba(249, 250, 251, 0.95) 100%);
+    backdrop-filter: blur(30px) saturate(180%);
+    border-radius: var(--radius-xl);
+    padding: 0;
+    box-shadow: 
+        0 4px 20px rgba(0, 0, 0, 0.08),
+        0 0 0 1px rgba(255, 255, 255, 0.5);
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    overflow: hidden;
+    border: 2px solid transparent;
+}
+
+/* Efeito de brilho animado */
+.schedule-item::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(75, 129, 201, 0.08) 0%, transparent 70%);
+    transition: transform 0.8s ease;
+    transform: scale(0);
+}
+
+.schedule-item:hover::before {
+    transform: scale(1);
+}
+
+body.dark-mode .schedule-item {
+    background: linear-gradient(135deg, 
+        rgba(30, 30, 46, 0.98) 0%, 
+        rgba(30, 30, 46, 0.95) 100%);
+}
+
+.schedule-item:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 
+        0 12px 40px rgba(75, 129, 201, 0.2),
+        0 0 0 2px var(--primary-200),
+        0 0 30px rgba(75, 129, 201, 0.15);
+    border-color: var(--primary-200);
+}
+
+/* Badge de Status no Topo */
+.schedule-item::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: var(--gray-300);
+    transition: all 0.3s ease;
+}
+
+.schedule-item[data-active="true"]::after {
+    background: var(--gradient-success);
+    box-shadow: 0 2px 12px rgba(16, 185, 129, 0.4);
+}
+
+/* Header do Card */
+.schedule-info {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+/* Dispositivo */
+.schedule-device {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 16px;
+    border-bottom: 2px dashed var(--gray-200);
+}
+
+body.dark-mode .schedule-device {
+    border-bottom-color: var(--gray-300);
+}
+
+.schedule-device::before {
+    content: '💧';
+    font-size: 32px;
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--gradient-primary);
+    border-radius: var(--radius-md);
+    box-shadow: 0 4px 15px rgba(75, 129, 201, 0.3);
+    transition: transform 0.3s ease;
+}
+
+.schedule-item:hover .schedule-device::before {
+    transform: scale(1.1) rotate(-5deg);
+}
+
+.schedule-device strong {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--gray-800);
+    letter-spacing: -0.3px;
+}
+
+body.dark-mode .schedule-device strong {
+    color: var(--gray-800);
+}
+
+/* Detalhes do Agendamento */
+.schedule-details {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.schedule-details > span {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    color: var(--gray-700);
+    padding: 12px 16px;
+    background: rgba(75, 129, 201, 0.04);
+    border-radius: var(--radius-md);
+    border-left: 3px solid var(--primary-400);
+    transition: all 0.3s ease;
+}
+
+.schedule-details > span:hover {
+    background: rgba(75, 129, 201, 0.08);
+    transform: translateX(4px);
+    border-left-color: var(--primary-600);
+}
+
+body.dark-mode .schedule-details > span {
+    background: rgba(75, 129, 201, 0.08);
+    color: var(--gray-600);
+}
+
+.schedule-details > span::before {
+    content: '';
+    width: 26px;
+    height: 26px;
+    border-radius: var(--radius-sm);
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Ícones específicos para cada campo */
+.schedule-details > span:nth-child(1)::before {
+    content: '⏰';
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    font-size: 14px;
+}
+
+.schedule-details > span:nth-child(2)::before {
+    content: '⏱️';
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    font-size: 14px;
+}
+
+.schedule-details > span:nth-child(3)::before {
+    content: '📆';
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    font-size: 14px;
+}
+
+.schedule-details > span:nth-child(4)::before {
+    content: '';
+    font-size: 14px;
+}
+
+.schedule-details strong {
+    font-weight: 700;
+    color: var(--gray-800);
+    margin-right: 6px;
+}
+
+body.dark-mode .schedule-details strong {
+    color: var(--gray-700);
+}
+
+/* Badge de Status Inline */
+.schedule-details > span:last-child::before {
+    content: '✅';
+    background: var(--success-light);
+}
+
+.schedule-item[data-active="false"] .schedule-details > span:last-child::before {
+    content: '⏸️';
+    background: var(--gray-200);
+}
+
+/* Ações do Card */
+.schedule-actions {
+    display: flex;
+    gap: 10px;
+    padding: 20px 24px;
+    background: linear-gradient(135deg, 
+        rgba(249, 250, 251, 0.8) 0%, 
+        rgba(243, 244, 246, 0.9) 100%);
+    border-top: 2px solid var(--gray-200);
+}
+
+body.dark-mode .schedule-actions {
+    background: linear-gradient(135deg, 
+        rgba(50, 50, 70, 0.5) 0%, 
+        rgba(40, 40, 60, 0.6) 100%);
+    border-top-color: var(--gray-300);
+}
+
+/* Botões de Ação - Design Premium */
+.schedule-actions .btn {
+    flex: 1;
+    padding: 12px 18px;
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    border: 2px solid transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    position: relative;
+    overflow: hidden;
+    font-family: 'Inter', sans-serif;
+}
+
+/* Efeito de onda nos botões */
+.schedule-actions .btn::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s ease, height 0.6s ease;
+}
+
+.schedule-actions .btn:hover::before {
+    width: 300px;
+    height: 300px;
+}
+
+/* Botão Primário (Editar) */
+.schedule-actions .btn-primary {
+    background: var(--gradient-primary);
+    color: white;
+    box-shadow: 0 4px 14px rgba(75, 129, 201, 0.3);
+}
+
+.schedule-actions .btn-primary:hover {
+    transform: translateY(-3px) scale(1.03);
+    box-shadow: 0 8px 25px rgba(75, 129, 201, 0.4);
+}
+
+.schedule-actions .btn-primary:active {
+    transform: translateY(-1px) scale(1);
+}
+
+/* Botão Secundário (Ativar/Desativar) */
+.schedule-actions .btn-secondary {
+    background: white;
+    color: var(--gray-700);
+    border: 2px solid var(--gray-300);
+}
+
+body.dark-mode .schedule-actions .btn-secondary {
+    background: var(--gray-100);
+    color: var(--gray-700);
+}
+
+.schedule-actions .btn-secondary:hover {
+    background: var(--gray-50);
+    border-color: var(--gray-400);
+    transform: translateY(-2px);
+}
+
+body.dark-mode .schedule-actions .btn-secondary:hover {
+    background: var(--gray-200);
+}
+
+/* Botão Danger (Excluir) */
+.schedule-actions .btn-secondary[style*="dc3545"] {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    color: white;
+    border-color: transparent;
+    box-shadow: 0 4px 14px rgba(239, 68, 68, 0.3);
+}
+
+.schedule-actions .btn-secondary[style*="dc3545"]:hover {
+    transform: translateY(-3px) scale(1.03);
+    box-shadow: 0 8px 25px rgba(239, 68, 68, 0.4);
+}
+
+/* Estado Vazio */
+.schedules-grid:empty::after {
+    content: '📅 Nenhum agendamento criado\AClique em "Novo Agendamento" para começar';
+    white-space: pre-line;
+    display: block;
+    text-align: center;
+    padding: 80px 40px;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: var(--radius-xl);
+    color: var(--gray-500);
+    font-size: 16px;
+    line-height: 1.8;
+    grid-column: 1 / -1;
+    box-shadow: var(--shadow-md);
+}
+
+body.dark-mode .schedules-grid:empty::after {
+    background: rgba(30, 30, 46, 0.95);
+}
+
+/* Animações de Entrada */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.schedule-item {
+    animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.schedule-item:nth-child(1) { animation-delay: 0.05s; }
+.schedule-item:nth-child(2) { animation-delay: 0.1s; }
+.schedule-item:nth-child(3) { animation-delay: 0.15s; }
+.schedule-item:nth-child(4) { animation-delay: 0.2s; }
+.schedule-item:nth-child(5) { animation-delay: 0.25s; }
+.schedule-item:nth-child(6) { animation-delay: 0.3s; }
+
+/* Responsividade */
+@media (max-width: 1200px) {
+    .schedules-grid {
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .schedules-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .schedules-header {
+        flex-direction: column;
+        gap: 16px;
+        text-align: center;
+    }
+    
+    .schedule-actions {
+        flex-direction: column;
+    }
+    
+    .schedule-actions .btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .schedule-device {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .schedule-details > span {
+        flex-direction: column;
+        text-align: center;
+        gap: 8px;
+    }
+}
+
