@@ -936,7 +936,20 @@ window.deleteSchedule = async function(scheduleId) {
   }
 };
 
+
+
 // ============================
 // LOG FINAL
 // ============================
-console.log('✅ pump-scheduler.js carregado com sucesso');
+// ============================
+// EXPOR FUNÇÕES GLOBALMENTE
+// ============================
+window.openDeviceModal = openDeviceModal; // 👈 ADICIONE ESTA LINHA
+
+console.log('✅ pump-scheduler.js carregado - openDeviceModal exposta');
+
+// Verificar se a função existe agora
+console.log(typeof window.openDeviceModal); // Deve retornar "function"
+
+// Testar manualmente
+window.openDeviceModal();
