@@ -136,7 +136,7 @@ function setupMainEvents() {
     };
   }
   
-  // Botão adicionar dispositivo - CORRIGIDO
+  // Botão adicionar dispositivo
   const addDeviceBtn = document.getElementById('addDeviceBtn');
   if (addDeviceBtn) {
     addDeviceBtn.onclick = () => window.openDeviceModal();
@@ -306,8 +306,8 @@ function renderDevicesList() {
               <p><strong>Fluxo:</strong> ${(parseFloat(device.waterFlow) || 5.0).toFixed(1)} L/min</p>
           </div>
           <div class="device-actions">
-              <button class="device-btn primary" onclick="configureDevice('${device.id}')" title="Configurar dispositivo">
-                  ⚙️ Configurar
+              <button class="device-btn primary" onclick="window.openDeviceModalForEdit('${device.id}')" title="Editar dispositivo">
+                  ✏️ Editar
               </button>
               <button class="device-btn secondary" onclick="removeDevice('${device.id}')" title="Remover dispositivo">
                   🗑️ Remover
@@ -486,10 +486,12 @@ async function saveConfigurations() {
 
 
 // ============================
-// MODAL DISPOSITIVO - CORRIGIDO
+// MODAL DISPOSITIVO - COMPLETO COM EDIÇÃO
 // ============================
+
+// Abrir modal para ADICIONAR NOVO
 window.openDeviceModal = function() {
-  console.log('📂 Abrindo modal de dispositivo...');
+  console.log('📂 Abrindo modal para adicionar dispositivo...');
   
   const modal = document.getElementById('deviceModal');
   if (!modal) {
@@ -498,20 +500,34 @@ window.openDeviceModal = function() {
     return;
   }
   
-  // Limpar campos
+  // Elementos
   const nameField = document.getElementById('newDeviceName');
-  const idField = document.getElementById('deviceId');
+  const idInput = document.getElementById('deviceIdInput');
+  const idDisplay = document.getElementById('deviceIdDisplay');
   const locationField = document.getElementById('deviceLocation');
+  const title = document.getElementById('deviceModalTitle');
+  const confirmBtn = document.getElementById('addDeviceConfirm');
   
-  console.log('Campos encontrados:', {
-    nameField: !!nameField,
-    idField: !!idField,
-    locationField: !!locationField
-  });
+  // Grupos de campos
+  const idInputGroup = document.getElementById('deviceIdInputGroup');
+  const idDisplayGroup = document.getElementById('deviceIdDisplayGroup');
   
+  // Limpar campos
   if (nameField) nameField.value = '';
-  if (idField) idField.value = '';
+  if (idInput) idInput.value = '';
+  if (idDisplay) idDisplay.textContent = '';
   if (locationField) locationField.value = '';
+  
+  // Limpar data attributes
+  if (nameField) nameField.dataset.editingId = '';
+  
+  // MODO ADICIONAR: Mostrar input editável, esconder display
+  if (idInputGroup) idInputGroup.style.display = 'block';
+  if (idDisplayGroup) idDisplayGroup.style.display = 'none';
+  
+  // Atualizar textos
+  if (title) title.textContent = 'Adicionar Dispositivo';
+  if (confirmBtn) confirmBtn.textContent = 'Adicionar Dispositivo';
   
   modal.classList.add('active');
   
@@ -519,12 +535,69 @@ window.openDeviceModal = function() {
     if (nameField) nameField.focus();
   }, 100);
   
-  console.log('✅ Modal aberto com sucesso');
+  console.log('✅ Modal aberto (modo: adicionar)');
 };
 
 
+// Abrir modal para EDITAR EXISTENTE
+window.openDeviceModalForEdit = function(deviceId) {
+  console.log('📝 Abrindo modal para editar dispositivo:', deviceId);
+  
+  const device = userDevices.find(d => d.id === deviceId);
+  if (!device) {
+    showMessage('Dispositivo não encontrado', 'error');
+    return;
+  }
+  
+  const modal = document.getElementById('deviceModal');
+  if (!modal) return;
+  
+  // Elementos
+  const nameField = document.getElementById('newDeviceName');
+  const idInput = document.getElementById('deviceIdInput');
+  const idDisplay = document.getElementById('deviceIdDisplay');
+  const locationField = document.getElementById('deviceLocation');
+  const title = document.getElementById('deviceModalTitle');
+  const confirmBtn = document.getElementById('addDeviceConfirm');
+  
+  // Grupos de campos
+  const idInputGroup = document.getElementById('deviceIdInputGroup');
+  const idDisplayGroup = document.getElementById('deviceIdDisplayGroup');
+  
+  // Preencher campos
+  if (nameField) {
+    nameField.value = device.name || '';
+    nameField.dataset.editingId = deviceId;
+  }
+  
+  // ✅ ATUALIZAR TEXTO (textContent ao invés de value)
+  if (idDisplay) {
+    idDisplay.textContent = device.arduinoId || '';
+  }
+  
+  if (locationField) locationField.value = device.location || '';
+  
+  // MODO EDITAR: Esconder input editável, mostrar display
+  if (idInputGroup) idInputGroup.style.display = 'none';
+  if (idDisplayGroup) idDisplayGroup.style.display = 'block';
+  
+  // Atualizar textos
+  if (title) title.textContent = 'Editar Dispositivo';
+  if (confirmBtn) confirmBtn.textContent = 'Salvar Alterações';
+  
+  modal.classList.add('active');
+  
+  setTimeout(() => {
+    if (nameField) nameField.focus();
+  }, 100);
+  
+  console.log('✅ Modal aberto (modo: editar)');
+};
+
+
+// Fechar modal
 window.closeDeviceModal = function() {
-  console.log('🚪 Fechando modal de dispositivo...');
+  console.log('🚪 Fechando modal...');
   const modal = document.getElementById('deviceModal');
   if (modal) {
     modal.classList.remove('active');
@@ -532,135 +605,152 @@ window.closeDeviceModal = function() {
 };
 
 
+// Adicionar ou atualizar dispositivo
 window.addDevice = async function() {
-  console.log('➕ Adicionando dispositivo...');
+  console.log('💾 Salvando dispositivo...');
   
-  // BUSCAR CAMPOS
   const nameField = document.getElementById('newDeviceName');
-  const idField = document.getElementById('deviceId');
+  const idInput = document.getElementById('deviceIdInput');
+  const idDisplay = document.getElementById('deviceIdDisplay');
   const locationField = document.getElementById('deviceLocation');
   
-  console.log('Campos capturados:', {
-    nameField: !!nameField,
-    idField: !!idField,
-    locationField: !!locationField
-  });
+  // Verificar se está editando
+  const editingId = nameField?.dataset.editingId;
+  const isEditing = !!editingId;
   
-  // VALIDAR SE OS CAMPOS EXISTEM
-  if (!nameField) {
-    showMessage('❌ Campo "Nome" não encontrado no HTML', 'error');
-    console.error('Campo #newDeviceName não existe');
-    return;
-  }
+  // Capturar valores
+  const name = nameField?.value.trim();
+  const location = locationField?.value.trim();
   
-  if (!idField) {
-    showMessage('❌ Campo "ID do ESP" não encontrado no HTML', 'error');
-    console.error('Campo #deviceId não existe');
-    
-    // Debug: mostrar todos os inputs
-    console.log('⚠️ Todos os inputs na página:');
-    document.querySelectorAll('input').forEach((inp, i) => {
-      console.log(`  ${i}: id="${inp.id}" placeholder="${inp.placeholder}"`);
-    });
-    return;
-  }
+  // ✅ ID vem do input editável (novo) ou do TEXTO display (editando)
+  const arduinoId = isEditing 
+    ? idDisplay?.textContent.trim().toUpperCase()
+    : idInput?.value.trim().toUpperCase();
   
-  // CAPTURAR VALORES
-  const name = nameField.value.trim();
-  const arduinoId = idField.value.trim().toUpperCase();
-  const location = locationField ? locationField.value.trim() : '';
+  console.log('Modo:', isEditing ? 'EDITAR' : 'ADICIONAR');
+  console.log('Valores:', { name, arduinoId, location, editingId });
   
-  console.log('Valores capturados:', { 
-    name, 
-    arduinoId, 
-    location 
-  });
-  
-  // VALIDAÇÃO
+  // Validação
   if (!name) {
     showMessage('⚠️ Digite o nome do dispositivo', 'error');
-    nameField.focus();
+    nameField?.focus();
     return;
   }
   
   if (!arduinoId) {
-    showMessage('⚠️ Digite o ID do ESP\n\nExemplo: ESP-001', 'error');
-    idField.focus();
+    showMessage('⚠️ Digite o ID do ESP', 'error');
+    if (!isEditing) idInput?.focus();
     return;
   }
   
   if (!arduinoId.match(/^[A-Z0-9_-]+$/)) {
-    showMessage('⚠️ ID deve conter apenas letras maiúsculas, números, underscore (_) e hífen (-)', 'error');
-    idField.focus();
+    showMessage('⚠️ ID inválido. Use apenas letras maiúsculas, números, _ e -', 'error');
+    if (!isEditing) idInput?.focus();
     return;
   }
   
-  // DESABILITAR BOTÃO DURANTE PROCESSAMENTO
   const confirmBtn = document.getElementById('addDeviceConfirm');
   if (confirmBtn) {
     confirmBtn.disabled = true;
-    confirmBtn.textContent = '⏳ Adicionando...';
+    confirmBtn.textContent = isEditing ? '⏳ Salvando...' : '⏳ Adicionando...';
   }
   
   try {
-    // Verificar se ID já existe
-    const arduinoRef = ref(database, `arduinos/${arduinoId}`);
-    const arduinoSnapshot = await get(arduinoRef);
-    
-    if (arduinoSnapshot.exists()) {
-      const existingData = arduinoSnapshot.val();
-      if (existingData.userId && existingData.userId !== currentUser.userId) {
-        throw new Error(`ID "${arduinoId}" já está em uso por outro usuário`);
-      }
+    if (isEditing) {
+      // ATUALIZAR DISPOSITIVO EXISTENTE
+      await updateExistingDevice(editingId, { name, location });
+    } else {
+      // CRIAR NOVO DISPOSITIVO
+      await createNewDevice({ name, arduinoId, location });
     }
     
-    const deviceData = {
-      name: name,
-      arduinoId: arduinoId,
-      location: location || 'Não informado',
-      createdAt: new Date().toISOString(),
-      active: true,
-      waterFlow: 5.0,
-      moistureThreshold: 30,
-      autoMode: false,
-      weatherSync: false,
-      online: false
-    };
-    
-    // Salvar dispositivo
-    const userDeviceRef = ref(database, `users/${currentUser.userId}/devices`);
-    const newDeviceRef = push(userDeviceRef);
-    await set(newDeviceRef, deviceData);
-    
-    // Vincular Arduino
-    await set(arduinoRef, {
-      userId: currentUser.userId,
-      deviceName: name,
-      lastLinked: new Date().toISOString(),
-      online: false,
-      state: false,
-      firmware: "1.0.0"
-    });
-    
-    console.log('✅ Dispositivo adicionado com sucesso');
-    showMessage(`✅ Dispositivo "${name}" adicionado com sucesso!`, 'success');
-    
-    window.closeDeviceModal();
-    await loadUserDevices();
-    renderDevicesList();
-    
   } catch (error) {
-    console.error('❌ Erro ao adicionar:', error);
+    console.error('❌ Erro:', error);
     showMessage(`❌ ${error.message}`, 'error');
   } finally {
     if (confirmBtn) {
       confirmBtn.disabled = false;
-      confirmBtn.textContent = 'Adicionar Dispositivo';
+      confirmBtn.textContent = isEditing ? 'Salvar Alterações' : 'Adicionar Dispositivo';
     }
   }
 };
 
 
+// Função auxiliar: Criar novo dispositivo
+async function createNewDevice({ name, arduinoId, location }) {
+  console.log('➕ Criando novo dispositivo...');
+  
+  // Verificar se ID já existe
+  const arduinoRef = ref(database, `arduinos/${arduinoId}`);
+  const arduinoSnapshot = await get(arduinoRef);
+  
+  if (arduinoSnapshot.exists()) {
+    const existingData = arduinoSnapshot.val();
+    if (existingData.userId && existingData.userId !== currentUser.userId) {
+      throw new Error(`ID "${arduinoId}" já está em uso por outro usuário`);
+    }
+  }
+  
+  const deviceData = {
+    name: name,
+    arduinoId: arduinoId,
+    location: location || 'Não informado',
+    createdAt: new Date().toISOString(),
+    active: true,
+    waterFlow: 5.0,
+    moistureThreshold: 30,
+    autoMode: false,
+    weatherSync: false,
+    online: false
+  };
+  
+  // Salvar dispositivo
+  const userDeviceRef = ref(database, `users/${currentUser.userId}/devices`);
+  const newDeviceRef = push(userDeviceRef);
+  await set(newDeviceRef, deviceData);
+  
+  // Vincular Arduino
+  await set(arduinoRef, {
+    userId: currentUser.userId,
+    deviceName: name,
+    lastLinked: new Date().toISOString(),
+    online: false,
+    state: false,
+    firmware: "1.0.0"
+  });
+  
+  console.log('✅ Dispositivo criado com sucesso');
+  showMessage(`✅ Dispositivo "${name}" adicionado com sucesso!`, 'success');
+  
+  window.closeDeviceModal();
+  await loadUserDevices();
+  renderDevicesList();
+}
+
+
+// Função auxiliar: Atualizar dispositivo existente
+async function updateExistingDevice(deviceId, { name, location }) {
+  console.log('✏️ Atualizando dispositivo:', deviceId);
+  
+  const updates = {
+    name: name,
+    location: location || 'Não informado',
+    lastUpdated: new Date().toISOString()
+  };
+  
+  const deviceRef = ref(database, `users/${currentUser.userId}/devices/${deviceId}`);
+  await update(deviceRef, updates);
+  
+  console.log('✅ Dispositivo atualizado com sucesso');
+  showMessage(`✅ Dispositivo "${name}" atualizado com sucesso!`, 'success');
+  
+  window.closeDeviceModal();
+  await loadUserDevices();
+  renderDevicesList();
+}
+
+
+// Configurar dispositivo (mantido para compatibilidade)
 window.configureDevice = function(deviceId) {
   console.log('Configurando dispositivo:', deviceId);
   
@@ -1040,11 +1130,39 @@ window.deleteSchedule = async function(scheduleId) {
 
 
 // ============================
+// FUNÇÕES AUXILIARES
+// ============================
+
+// Copiar ID do dispositivo
+window.copyDeviceId = function() {
+  const idElement = document.getElementById('deviceIdDisplay');
+  if (!idElement) return;
+  
+  const id = idElement.textContent;
+  
+  navigator.clipboard.writeText(id).then(() => {
+    showMessage(`✅ ID "${id}" copiado!`, 'success');
+  }).catch(() => {
+    // Fallback para navegadores antigos
+    const textarea = document.createElement('textarea');
+    textarea.value = id;
+    document.body.appendChild(textarea);
+    textarea.select();
+    document.execCommand('copy');
+    document.body.removeChild(textarea);
+    showMessage(`✅ ID "${id}" copiado!`, 'success');
+  });
+};
+
+
+// ============================
 // LOG FINAL
 // ============================
 console.log('✅ pump-scheduler.js carregado com sucesso');
 console.log('✅ Funções expostas:', {
   openDeviceModal: typeof window.openDeviceModal,
+  openDeviceModalForEdit: typeof window.openDeviceModalForEdit,
   closeDeviceModal: typeof window.closeDeviceModal,
-  addDevice: typeof window.addDevice
+  addDevice: typeof window.addDevice,
+  copyDeviceId: typeof window.copyDeviceId
 });
