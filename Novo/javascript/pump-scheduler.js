@@ -450,7 +450,7 @@ async function saveConfigurations() {
 // ============================
 // MODAL DISPOSITIVO
 // ============================
-function openDeviceModal() {
+window.openDeviceModal = function() {
   console.log('Abrindo modal de dispositivo...');
   
   const modal = document.getElementById('deviceModal');
@@ -473,7 +473,7 @@ function openDeviceModal() {
   setTimeout(() => {
     if (nameField) nameField.focus();
   }, 100);
-}
+};
 
 window.closeDeviceModal = function() {
   console.log('Fechando modal de dispositivo...');
@@ -941,15 +941,4 @@ window.deleteSchedule = async function(scheduleId) {
 // ============================
 // LOG FINAL
 // ============================
-// ============================
-// EXPOR FUNÇÕES GLOBALMENTE
-// ============================
-window.openDeviceModal = openDeviceModal; // 👈 ADICIONE ESTA LINHA
-
-console.log('✅ pump-scheduler.js carregado - openDeviceModal exposta');
-
-// Verificar se a função existe agora
-console.log(typeof window.openDeviceModal); // Deve retornar "function"
-
-// Testar manualmente
-window.openDeviceModal();
+console.log('✅ pump-scheduler.js carregado com sucesso');
