@@ -2382,21 +2382,68 @@ function fecharModalDispositivo() {
 function adicionarDispositivo() {
     console.log('➕ Tentando adicionar dispositivo...');
     
-    const nome = document.getElementById('newDeviceName');
-    const id = document.getElementById('deviceId');
-    const localizacao = document.getElementById('deviceLocation');
+    // BUSCAR CAMPOS DE MÚLTIPLAS FORMAS
+    let nome = document.getElementById('newDeviceName');
+    let id = document.getElementById('deviceId');
+    let localizacao = document.getElementById('deviceLocation');
     
-    if (!nome || !id) {
-        alert('❌ Campos do formulário não encontrados!');
+    // Se não encontrou pelo ID, tentar por name
+    if (!nome) nome = document.querySelector('input[name="newDeviceName"]');
+    if (!id) id = document.querySelector('input[name="deviceId"]');
+    if (!localizacao) localizacao = document.querySelector('input[name="deviceLocation"]');
+    
+    // Se ainda não encontrou, buscar por placeholder
+    if (!id) {
+        const todosInputs = document.querySelectorAll('input[type="text"]');
+        for (let input of todosInputs) {
+            const placeholder = (input.placeholder || '').toLowerCase();
+            const label = input.previousElementSibling?.textContent.toLowerCase() || '';
+            
+            if (placeholder.includes('id') || placeholder.includes('esp') || 
+                label.includes('id do esp') || label.includes('id do dispositivo')) {
+                id = input;
+                console.log('✅ Campo ID encontrado por placeholder/label');
+                break;
+            }
+        }
+    }
+    
+    // DEBUG: Mostrar todos os campos
+    console.log('Campos encontrados:', {
+        nome: nome,
+        id: id,
+        localizacao: localizacao
+    });
+    
+    if (!nome) {
+        alert('❌ Campo "Nome" não encontrado!');
+        console.error('Campo newDeviceName não existe');
+        return;
+    }
+    
+    if (!id) {
+        alert('❌ Campo "ID do ESP" não encontrado!\n\nVerifique se o input tem id="deviceId"');
+        console.error('Campo deviceId não existe');
+        
+        // Mostrar todos os inputs
+        console.log('Todos os inputs na página:');
+        document.querySelectorAll('input').forEach((inp, i) => {
+            console.log(`  ${i}: id="${inp.id}" name="${inp.name}" placeholder="${inp.placeholder}"`);
+        });
         return;
     }
     
     const nomeValor = nome.value.trim();
-    const idValor = id.value.trim();
+    const idValor = id.value.trim().toUpperCase(); // Forçar maiúsculo
     const localizacaoValor = localizacao ? localizacao.value.trim() : '';
     
-    console.log('Valores:', { nomeValor, idValor, localizacaoValor });
+    console.log('Valores capturados:', { 
+        nomeValor, 
+        idValor, 
+        localizacaoValor 
+    });
     
+    // VALIDAÇÃO
     if (!nomeValor) {
         alert('⚠️ Digite o nome do dispositivo');
         nome.focus();
@@ -2404,31 +2451,68 @@ function adicionarDispositivo() {
     }
     
     if (!idValor) {
-        alert('⚠️ Digite o ID do dispositivo');
+        alert('⚠️ Digite o ID do ESP\n\nExemplo: ESP-001 ou CASA');
         id.focus();
         return;
     }
     
+    // Validar formato do ID
+    if (!idValor.match(/^[A-Z0-9_-]+$/)) {
+        alert('⚠️ O ID deve conter apenas:\n- Letras maiúsculas\n- Números\n- Underscore (_)\n- Hífen (-)');
+        id.focus();
+        return;
+    }
+    
+    console.log('✅ Validação OK, processando...');
+    
     // Se a função addDevice do pump-scheduler.js existir, usar ela
     if (typeof window.addDevice === 'function') {
-        console.log('Usando window.addDevice() do pump-scheduler.js');
+        console.log('Chamando window.addDevice() do pump-scheduler.js');
         window.addDevice();
     } else {
-        // Caso contrário, fazer manualmente
-        console.log('Função window.addDevice não existe, adicionando manualmente');
+        // Adicionar manualmente
+        console.log('Adicionando dispositivo manualmente');
         
-        alert(`✅ Dispositivo "${nomeValor}" será adicionado!\n\nID: ${idValor}\nLocal: ${localizacaoValor || 'Não especificado'}`);
+        const novoDispositivo = {
+            nome: nomeValor,
+            id: idValor,
+            localizacao: localizacaoValor || 'Não especificado',
+            dataCriacao: new Date().toISOString()
+        };
+        
+        console.log('Dispositivo criado:', novoDispositivo);
+        
+        // Salvar no localStorage
+        let dispositivos = JSON.parse(localStorage.getItem('aquaflux_devices') || '[]');
+        
+        // Verificar duplicata
+        const duplicado = dispositivos.find(d => d.id === idValor);
+        if (duplicado) {
+            alert(`❌ O ID "${idValor}" já está cadastrado!`);
+            id.focus();
+            return;
+        }
+        
+        dispositivos.push(novoDispositivo);
+        localStorage.setItem('aquaflux_devices', JSON.stringify(dispositivos));
+        
+        console.log('✅ Dispositivo salvo no localStorage');
+        console.log('Total de dispositivos:', dispositivos.length);
+        
+        alert(`✅ Dispositivo adicionado com sucesso!\n\nNome: ${nomeValor}\nID: ${idValor}\nLocal: ${localizacaoValor || 'Não especificado'}`);
         
         fecharModalDispositivo();
         
-        // Aqui você pode adicionar ao localStorage ou Firebase
-        console.log('Dispositivo pronto para ser salvo:', {
-            nome: nomeValor,
-            id: idValor,
-            localizacao: localizacaoValor
-        });
+        // Recarregar lista se existir função
+        if (typeof window.renderDevicesList === 'function') {
+            window.renderDevicesList();
+        }
+        if (typeof window.loadUserDevices === 'function') {
+            window.loadUserDevices();
+        }
     }
 }
+
 
 // Expor funções globalmente
 window.abrirModalDispositivo = abrirModalDispositivo;
@@ -2442,6 +2526,7 @@ console.log('Funções disponíveis:', {
     openDeviceModal: typeof window.openDeviceModal,
     closeDeviceModal: typeof window.closeDeviceModal
 });
+
 </script>
 
     <!-- ========== JAVASCRIPT ========== -->
