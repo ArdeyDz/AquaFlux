@@ -1,9 +1,9 @@
-// ia.js - Sistema de Chat com IA usando Google Gemini SDK Oficial (@google/generative-ai)
+// ia.js - Sistema de Chat com IA usando Google Gemini SDK Oficial (@google/genai)
 
-import { GoogleGenerativeAI } from "https://esm.run/@google/generative-ai";
+import { GoogleGenAI } from "https://esm.run/@google/genai";
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
-import { getDatabase, ref, get, set, push, onValue, off, remove } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+import { getDatabase, ref, get, set, remove } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
 import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check.js";
 
 const firebaseConfig = {
@@ -36,16 +36,17 @@ class TerraAIAssistant {
             return;
         }
 
+        // ⚠️ CONFIGURE SUA API KEY DO GEMINI AQUI
+        // Obtenha em: https://aistudio.google.com/app/apikey
         this.GEMINI_API_KEY = 'AIzaSyDTDGb5kHolM0fqU6wWjQNX4Adf-ycfSw0';
-
-// ✅ INICIALIZAR CLIENTE GEMINI COM SDK OFICIAL
-this.ai = new GoogleGenerativeAI(this.GEMINI_API_KEY);
-
-// ✅ USAR MODELO GEMINI-1.5-FLASH (MODELO CORRETO E ESTÁVEL)
-this.model = this.ai.getGenerativeModel({ 
-    model: 'gemini-1.5-flash'
-});
-
+        
+        // ✅ INICIALIZAR CLIENTE GEMINI COM SDK NOVO @google/genai
+        this.ai = new GoogleGenAI({
+            apiKey: this.GEMINI_API_KEY
+        });
+        
+        // ✅ MODELO GRATUITO DISPONÍVEL
+        this.MODEL_NAME = 'gemini-2.0-flash-exp';
 
         this.currentConversationId = null;
         this.conversations = [];
@@ -311,7 +312,7 @@ Qual é sua dúvida ou projeto?`;
         this.showTypingIndicator();
 
         try {
-            // 🚀 CHAMADA USANDO SDK OFICIAL @google/generative-ai
+            // 🚀 CHAMADA USANDO SDK NOVO @google/genai
             const response = await this.callGeminiAPI(message);
             this.hideTypingIndicator();
             this.addMessage('assistant', response);
@@ -322,19 +323,19 @@ Qual é sua dúvida ou projeto?`;
 
             let errorMessage = "Desculpe, ocorreu um erro ao processar sua mensagem. ";
             
-            if (error.message.includes('API_KEY_INVALID') || error.message.includes('401')) {
+            if (error.message && error.message.includes('API_KEY_INVALID') || error.message && error.message.includes('401')) {
                 errorMessage += "Sua chave API é inválida. Gere uma nova em https://aistudio.google.com/app/apikey 🔑";
-            } else if (error.message.includes('429') || error.message.includes('quota')) {
+            } else if (error.message && error.message.includes('429') || error.message && error.message.includes('quota')) {
                 errorMessage += "Limite de requisições atingido. Aguarde alguns minutos ou considere a API paga. ⏰";
             } else {
-                errorMessage += `Erro: ${error.message} 🤔`;
+                errorMessage += `Erro: ${error.message || 'Desconhecido'} 🤔`;
             }
 
             this.addMessage('assistant', errorMessage);
         }
     }
 
-    // 🎯 FUNÇÃO PRINCIPAL - USANDO SDK OFICIAL @google/generative-ai (CORRIGIDA)
+    // 🎯 FUNÇÃO PRINCIPAL - USANDO SDK NOVO @google/genai
     async callGeminiAPI(userMessage) {
         const conversation = this.conversations.find(c => c.id === this.currentConversationId);
         const messages = conversation ? conversation.messages.slice(-10) : [];
@@ -353,8 +354,9 @@ Qual é sua dúvida ou projeto?`;
         conversationContext += `\nUsuário: ${userMessage}\nTerra:`;
 
         try {
-            // ✅ USANDO SDK OFICIAL - MÉTODO CORRETO
-            const result = await this.model.generateContent({
+            // ✅ USANDO SDK NOVO - MÉTODO CORRETO
+            const response = await this.ai.models.generateContent({
+                model: this.MODEL_NAME,
                 contents: [{
                     role: 'user',
                     parts: [{ text: conversationContext }]
@@ -367,9 +369,7 @@ Qual é sua dúvida ou projeto?`;
                 }
             });
 
-            const response = result.response;
-            const text = response.text();
-            
+            const text = response.text;
             console.log('✅ Resposta recebida com sucesso');
             return text || "Desculpe, não consegui gerar uma resposta.";
             
@@ -462,8 +462,8 @@ Qual é sua dúvida ou projeto?`;
         formatted = formatted.replace(/^⚡\s(.+)/gm, '<div style="margin-left: 20px;">⚡ $1</div>');
         formatted = formatted.replace(/^🤖\s(.+)/gm, '<div style="margin-left: 20px;">🤖 $1</div>');
         formatted = formatted.replace(/^🌱\s(.+)/gm, '<div style="margin-left: 20px;">🌱 $1</div>');
-        formatted = formatted.replace(/^💧\s(.+)/gm, '<div style="margin-left: 20px;">💧 $1</div>');
         formatted = formatted.replace(/^💰\s(.+)/gm, '<div style="margin-left: 20px;">💰 $1</div>');
+        formatted = formatted.replace(/^🔬\s(.+)/gm, '<div style="margin-left: 20px;">🔬 $1</div>');
         return formatted;
     }
 
