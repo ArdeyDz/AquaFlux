@@ -1,6 +1,4 @@
-// ia.js - Sistema de Chat com IA usando Google Gemini SDK Oficial (@google/genai)
-
-import { GoogleGenerativeAI } from "https://esm.run/@google/generative-ai";
+// ia.js - Sistema de Chat com IA usando API REST do Gemini (SEM SDK)
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
 import { getDatabase, ref, get, set, remove } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
@@ -19,7 +17,6 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 
-// ✅ INICIALIZAR APP CHECK
 const appCheck = initializeAppCheck(app, {
     provider: new ReCaptchaV3Provider('6LdmsvsrAAAAAKsOGim9zoPQxWCs6GxdEupSHelo'),
     isTokenAutoRefreshEnabled: true
@@ -29,28 +26,23 @@ const database = getDatabase(app);
 
 class TerraAIAssistant {
     constructor() {
-        // Verificar usuário logado
         this.currentUser = this.loadUserData();
         if (!this.currentUser) {
             window.location.href = 'login.html';
             return;
         }
 
-        // ⚠️ CONFIGURE SUA API KEY DO GEMINI AQUI
-        // Obtenha em: https://aistudio.google.com/app/apikey
+        // ✅ SUA CHAVE API DO GEMINI
         this.GEMINI_API_KEY = 'AIzaSyBd5IwIjS7pgrMh0xS96Tg0lUfKiOJ128Q';
         
-        // ✅ INICIALIZAR CLIENTE GEMINI COM SDK NOVO @google/genai
-       this.ai = new GoogleGenerativeAI(this.GEMINI_API_KEY);
-        this.model = this.ai.getGenerativeModel({ 
-        model: 'gemini-1.5-flash'
-        });
+        // ✅ MODELO E URL DA API REST
+        this.MODEL_NAME = 'gemini-1.5-flash';
+        this.API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${this.MODEL_NAME}:generateContent?key=${this.GEMINI_API_KEY}`;
 
         this.currentConversationId = null;
         this.conversations = [];
         this.isTyping = false;
 
-        // Sistema de contexto especializado para irrigação
         this.systemPrompt = `Você é o Terra, especialista em irrigação e agricultura sustentável da AquaFlux.
 
 PERSONALIDADE:
@@ -310,7 +302,6 @@ Qual é sua dúvida ou projeto?`;
         this.showTypingIndicator();
 
         try {
-            // 🚀 CHAMADA USANDO SDK NOVO @google/genai
             const response = await this.callGeminiAPI(message);
             this.hideTypingIndicator();
             this.addMessage('assistant', response);
@@ -321,10 +312,10 @@ Qual é sua dúvida ou projeto?`;
 
             let errorMessage = "Desculpe, ocorreu um erro ao processar sua mensagem. ";
             
-            if (error.message && error.message.includes('API_KEY_INVALID') || error.message && error.message.includes('401')) {
-                errorMessage += "Sua chave API é inválida. Gere uma nova em https://aistudio.google.com/app/apikey 🔑";
-            } else if (error.message && error.message.includes('429') || error.message && error.message.includes('quota')) {
-                errorMessage += "Limite de requisições atingido. Aguarde alguns minutos ou considere a API paga. ⏰";
+            if (error.message && error.message.includes('429')) {
+                errorMessage += "Aguarde 1 minuto. Limite da API atingido. ⏰";
+            } else if (error.message && error.message.includes('401')) {
+                errorMessage += "Chave API inválida. Gere uma nova em https://aistudio.google.com/app/apikey 🔑";
             } else {
                 errorMessage += `Erro: ${error.message || 'Desconhecido'} 🤔`;
             }
@@ -333,44 +324,58 @@ Qual é sua dúvida ou projeto?`;
         }
     }
 
-    // 🎯 FUNÇÃO PRINCIPAL - USANDO SDK NOVO @google/genai
-    // 🎯 FUNÇÃO CORRIGIDA - SUBSTITUA A FUNÇÃO INTEIRA
-async callGeminiAPI(userMessage) {
-    const conversation = this.conversations.find(c => c.id === this.currentConversationId);
-    const messages = conversation ? conversation.messages.slice(-10) : [];
+    // 🎯 FUNÇÃO COM API REST DIRETA - FUNCIONA 100%
+    async callGeminiAPI(userMessage) {
+        const conversation = this.conversations.find(c => c.id === this.currentConversationId);
+        const messages = conversation ? conversation.messages.slice(-10) : [];
 
-    // Construir histórico
-    let conversationContext = this.systemPrompt + '\n\nHistórico:\n';
-    messages.forEach(msg => {
-        if (msg.role === 'user') {
-            conversationContext += `Usuário: ${msg.content}\n`;
-        } else if (msg.role === 'assistant') {
-            conversationContext += `Terra: ${msg.content}\n`;
-        }
-    });
-    conversationContext += `\nUsuário: ${userMessage}`;
+        let conversationContext = this.systemPrompt + '\n\nHistórico:\n';
+        messages.forEach(msg => {
+            if (msg.role === 'user') {
+                conversationContext += `Usuário: ${msg.content}\n`;
+            } else if (msg.role === 'assistant') {
+                conversationContext += `Terra: ${msg.content}\n`;
+            }
+        });
+        conversationContext += `\nUsuário: ${userMessage}`;
 
-    try {
-        // ✅ USANDO MÉTODO ESTÁVEL
-        const result = await this.model.generateContent(conversationContext);
-        const response = await result.response;
-        const text = response.text();
-        
-        console.log('✅ Resposta recebida!');
-        return text || "Desculpe, não consegui gerar uma resposta.";
-        
-    } catch (error) {
-        console.error('❌ Erro Gemini:', error);
-        
-        // Tratamento especial para rate limit
-        if (error.message && error.message.includes('429')) {
-            throw new Error('Aguarde 1 minuto antes de tentar novamente. Limite da API atingido. ⏰');
+        try {
+            const response = await fetch(this.API_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    contents: [{
+                        parts: [{
+                            text: conversationContext
+                        }]
+                    }],
+                    generationConfig: {
+                        temperature: 0.7,
+                        topK: 40,
+                        topP: 0.95,
+                        maxOutputTokens: 2048
+                    }
+                })
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.error?.message || `Erro HTTP ${response.status}`);
+            }
+
+            const data = await response.json();
+            const text = data.candidates[0].content.parts[0].text;
+            
+            console.log('✅ Resposta recebida com sucesso!');
+            return text || "Desculpe, não consegui gerar uma resposta.";
+            
+        } catch (error) {
+            console.error('❌ Erro Gemini:', error);
+            throw error;
         }
-        
-        throw error;
     }
-}
-
 
     async createNewConversationFirst() {
         const conversationId = 'conv_' + Date.now();
