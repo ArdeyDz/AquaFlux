@@ -1871,6 +1871,107 @@
         setTimeout(init, 100);
     });
 })();
+(function() {
+    'use strict';
+    
+    function initExpandableCards() {
+        const devicesGrid = document.getElementById('devicesGrid');
+        if (!devicesGrid) return;
+        
+        devicesGrid.addEventListener('click', function(e) {
+            const card = e.target.closest('.device-card');
+            
+            if (!card) return;
+            
+            if (e.target.tagName === 'BUTTON' || e.target.closest('button')) {
+                return;
+            }
+            
+            if (card.classList.contains('animating')) return;
+            
+            // Marcar como em animação
+            card.classList.add('animating');
+            
+            // Verificar se já está expandido
+            const isExpanded = card.classList.contains('expanded');
+            
+            // Fechar outros cards COM ANIMAÇÃO
+            const allCards = devicesGrid.querySelectorAll('.device-card');
+            allCards.forEach(c => {
+                if (c !== card && c.classList.contains('expanded')) {
+                    c.classList.add('collapsing');
+                    setTimeout(() => {
+                        c.classList.remove('expanded', 'collapsing');
+                    }, 400);
+                }
+            });
+            
+            // Toggle este card
+            if (isExpanded) {
+                // Colapsando
+                card.classList.add('collapsing');
+                setTimeout(() => {
+                    card.classList.remove('expanded', 'collapsing', 'animating');
+                }, 400);
+            } else {
+                // Expandindo
+                card.classList.add('expanded');
+                setTimeout(() => {
+                    card.classList.remove('animating');
+                }, 500);
+            }
+        });
+    }
+    
+    function initScrollIndicators() {
+        const sectionContent = document.querySelector('.section-content');
+        if (!sectionContent) return;
+        
+        function updateScrollIndicators() {
+            const scrollTop = sectionContent.scrollTop;
+            const scrollHeight = sectionContent.scrollHeight;
+            const clientHeight = sectionContent.clientHeight;
+            
+            if (scrollTop > 20) {
+                sectionContent.classList.add('scrolled');
+            } else {
+                sectionContent.classList.remove('scrolled');
+            }
+            
+            if (scrollTop + clientHeight < scrollHeight - 20) {
+                sectionContent.classList.add('has-more');
+            } else {
+                sectionContent.classList.remove('has-more');
+            }
+        }
+        
+        sectionContent.addEventListener('scroll', updateScrollIndicators);
+        updateScrollIndicators();
+        
+        setTimeout(updateScrollIndicators, 500);
+        
+        const observer = new MutationObserver(updateScrollIndicators);
+        const devicesGrid = document.getElementById('devicesGrid');
+        if (devicesGrid) {
+            observer.observe(devicesGrid, { 
+                childList: true, 
+                subtree: true 
+            });
+        }
+    }
+    
+    function init() {
+        initExpandableCards();
+        initScrollIndicators();
+    }
+    
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+})();
+
 </script>
 
 <!-- MODAL DISPOSITIVO -->

@@ -12960,3 +12960,253 @@ body.dark-mode .device-card button:last-of-type {
         transform: translateY(0);
     }
 }
+/* ========================================
+   ÍCONE DE EXPANDIR - SETA BONITA
+   ======================================== */
+
+.device-card::after {
+    content: '';
+    
+    /* GRID */
+    grid-column: 3;
+    
+    /* TAMANHO */
+    width: 36px;
+    height: 36px;
+    
+    /* ESTILO */
+    border-radius: 50%;
+    background: linear-gradient(135deg, 
+                var(--primary-500) 0%, 
+                var(--primary-600) 100%);
+    
+    /* CENTRALIZAR */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    
+    /* SETA USANDO BORDER */
+    position: relative;
+    
+    /* EFEITOS */
+    box-shadow: 0 2px 8px rgba(75, 129, 201, 0.3);
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    opacity: 0.9;
+}
+
+/* CRIAR SETA > COM PSEUDO-ELEMENTO */
+.device-card::after {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 18px;
+}
+
+.device-card:hover::after {
+    transform: translateX(3px) scale(1.08);
+    box-shadow: 0 4px 16px rgba(75, 129, 201, 0.4);
+    opacity: 1;
+    background-color: var(--primary-600);
+}
+
+.device-card:active::after {
+    transform: translateX(1px) scale(1.02);
+}
+
+/* ========================================
+   ÍCONE VIRA X QUANDO EXPANDIDO
+   ======================================== */
+
+.device-card.expanded::after {
+    position: absolute;
+    top: 30px;
+    right: 30px;
+    background-color: var(--primary-600);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6L6 18M6 6l12 12'/%3E%3C/svg%3E");
+    background-size: 16px;
+    opacity: 0.85;
+    transform: rotate(0deg);
+}
+
+.device-card.expanded:hover::after {
+    opacity: 1;
+    transform: rotate(90deg) scale(1.1);
+    background-color: var(--primary-700);
+}
+
+/* ========================================
+   ANIMAÇÕES SUAVES E ELEGANTES
+   ======================================== */
+
+/* Remover animação de entrada problemática */
+.device-card {
+    animation: none;
+    opacity: 1;
+    transform: none;
+}
+
+/* Animação de expansão suave */
+.device-card.expanded {
+    animation: smoothExpand 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes smoothExpand {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    40% {
+        transform: scale(1.02);
+    }
+    100% {
+        transform: scale(1.01);
+        opacity: 1;
+    }
+}
+
+/* Animação de colapso */
+.device-card.collapsing {
+    animation: smoothCollapse 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes smoothCollapse {
+    0% {
+        transform: scale(1.01);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* Transição suave do conteúdo */
+.device-card p,
+.device-card button {
+    transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.device-card.expanded p,
+.device-card.expanded button {
+    animation: fadeInSlide 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes fadeInSlide {
+    0% {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Hover no card minimizado - mais suave */
+.device-card:hover {
+    transform: translateX(4px);
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Animação da borda lateral */
+.device-card::before {
+    transition: height 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ========================================
+   TRANSIÇÕES DO BADGE
+   ======================================== */
+
+.device-card > span:first-of-type {
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.device-card:hover > span:first-of-type {
+    transform: scale(1.05);
+}
+
+/* ========================================
+   TRANSIÇÕES DO NOME
+   ======================================== */
+
+.device-card h3,
+.device-card h4 {
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.device-card:hover h3,
+.device-card:hover h4 {
+    transform: translateX(3px);
+}
+
+/* ========================================
+   LOADING STATE (OPCIONAL)
+   ======================================== */
+
+.device-card.animating {
+    pointer-events: none;
+    position: relative;
+}
+
+.device-card.animating::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.1);
+    z-index: 100;
+    pointer-events: none;
+}
+
+/* ========================================
+   REMOVER ANIMAÇÕES ANTIGAS
+   ======================================== */
+
+/* Remover delays de entrada */
+.device-card:nth-child(1),
+.device-card:nth-child(2),
+.device-card:nth-child(3),
+.device-card:nth-child(4),
+.device-card:nth-child(5) {
+    animation-delay: 0s !important;
+}
+
+/* ========================================
+   EFEITO DE BOUNCE NOS BOTÕES
+   ======================================== */
+
+.device-card.expanded button:hover {
+    animation: gentleBounce 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes gentleBounce {
+    0%, 100% {
+        transform: translateY(-3px);
+    }
+    50% {
+        transform: translateY(-6px);
+    }
+}
+
+.device-card.expanded button:active {
+    transform: translateY(-1px) scale(0.98);
+    transition: all 0.1s ease;
+}
+
+/* ========================================
+   TRANSIÇÃO SUAVE DO SCROLL
+   ======================================== */
+
+.device-card.expanded {
+    scroll-behavior: smooth;
+}
+
+/* ========================================
+   MICROINTERAÇÃO NO HOVER DOS PARÁGRAFOS
+   ======================================== */
+
+.device-card.expanded p {
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.device-card.expanded p:hover {
+    transform: translateY(-4px) translateX(2px);
+}
