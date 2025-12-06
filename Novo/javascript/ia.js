@@ -1,4 +1,4 @@
-// ia.js - Sistema FUNCIONAL com Gemini API REST
+// ia.js - Sistema de Chat com IA usando API REST do Gemini v1
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
 import { getDatabase, ref, get, set, remove } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
@@ -16,10 +16,12 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
+
 const appCheck = initializeAppCheck(app, {
     provider: new ReCaptchaV3Provider('6LdmsvsrAAAAAKsOGim9zoPQxWCs6GxdEupSHelo'),
     isTokenAutoRefreshEnabled: true
 });
+
 const database = getDatabase(app);
 
 class TerraAIAssistant {
@@ -30,8 +32,12 @@ class TerraAIAssistant {
             return;
         }
 
-        // ✅ SUA NOVA CHAVE API
+        // ✅ SUA CHAVE API DO GEMINI
         this.GEMINI_API_KEY = 'AIzaSyB_5WlRZoPG0n31wDmrjpCiNMsIIiRJykA';
+        
+        // ✅ USANDO API v1 (NÃO v1beta) COM MODELO GEMINI-PRO
+        this.MODEL_NAME = 'gemini-pro';
+        this.API_URL = `https://generativelanguage.googleapis.com/v1/models/${this.MODEL_NAME}:generateContent?key=${this.GEMINI_API_KEY}`;
 
         this.currentConversationId = null;
         this.conversations = [];
@@ -97,6 +103,12 @@ CONHECIMENTO ESPECIALIZADO EM IRRIGAÇÃO:
 - Ponto murcha: tensão -1500 kPa
 - Análise química: N-P-K, micronutrientes, matéria orgânica
 
+🌡️ DADOS CLIMÁTICOS:
+- Evapotranspiração referência: 3-7 mm/dia Brasil
+- Coeficientes culturais: milho Kc=0,3-1,2-0,6
+- Precipitação efetiva: 75-80% chuva total
+- Déficit hídrico: balanços hídricos regionais
+
 FORMATO DAS RESPOSTAS:
 - Seja prático e objetivo, mas completo
 - Use **negrito** para destacar pontos-chave
@@ -104,13 +116,15 @@ FORMATO DAS RESPOSTAS:
 - Forneça valores numéricos específicos
 - Dê exemplos práticos da região
 - Termine com pergunta para aprofundar o tópico
+- Cite marcas/equipamentos quando útil
 
 RESTRIÇÕES:
 - Mantenha foco exclusivo em irrigação, agricultura e automação
 - Não responda sobre outros temas
 - Sempre priorize soluções sustentáveis e econômicas
+- Baseie-se em normas técnicas brasileiras (ABNT)
 
-Responda sempre em português brasileiro.`;
+Responda sempre em português brasileiro e mantenha o foco em soluções práticas para irrigação e agricultura.`;
 
         this.init();
     }
@@ -142,16 +156,29 @@ Responda sempre em português brasileiro.`;
     }
 
     setupEventListeners() {
+        console.log('✅ Configurando event listeners...');
+        
         const sendBtn = document.getElementById('sendBtn');
         const newChatBtn = document.getElementById('newChatBtn');
         const newChatMobile = document.getElementById('newChatMobile');
         const logoutBtn = document.getElementById('logoutBtn');
         const messageInput = document.getElementById('messageInput');
 
-        if (sendBtn) sendBtn.onclick = () => this.sendMessage();
-        if (newChatBtn) newChatBtn.onclick = () => this.startNewChat();
-        if (newChatMobile) newChatMobile.onclick = () => this.startNewChat();
-        if (logoutBtn) logoutBtn.onclick = () => this.logout();
+        if (sendBtn) {
+            sendBtn.onclick = () => this.sendMessage();
+        }
+
+        if (newChatBtn) {
+            newChatBtn.onclick = () => this.startNewChat();
+        }
+
+        if (newChatMobile) {
+            newChatMobile.onclick = () => this.startNewChat();
+        }
+
+        if (logoutBtn) {
+            logoutBtn.onclick = () => this.logout();
+        }
 
         if (messageInput) {
             messageInput.onkeydown = (e) => {
@@ -160,10 +187,13 @@ Responda sempre em português brasileiro.`;
                     this.sendMessage();
                 }
             };
+
             messageInput.oninput = (e) => {
                 e.target.style.height = 'auto';
                 e.target.style.height = e.target.scrollHeight + 'px';
-                if (sendBtn) sendBtn.disabled = !e.target.value.trim();
+                if (sendBtn) {
+                    sendBtn.disabled = !e.target.value.trim();
+                }
             };
         }
 
@@ -253,7 +283,10 @@ Qual é sua dúvida ou projeto?`;
         const messageInput = document.getElementById('messageInput');
         const sendBtn = document.getElementById('sendBtn');
 
-        if (!messageInput) return;
+        if (!messageInput) {
+            console.error('❌ messageInput não encontrado');
+            return;
+        }
 
         const message = messageInput.value.trim();
         if (!message || this.isTyping) return;
@@ -274,68 +307,83 @@ Qual é sua dúvida ou projeto?`;
             this.addMessage('assistant', response);
             await this.saveCurrentConversation();
         } catch (error) {
-            console.error('❌ Erro:', error);
+            console.error('❌ Erro ao obter resposta:', error);
             this.hideTypingIndicator();
-            this.addMessage('assistant', `Desculpe, erro: ${error.message}`);
+
+            let errorMessage = "Desculpe, ocorreu um erro ao processar sua mensagem. ";
+            
+            if (error.message && error.message.includes('429')) {
+                errorMessage += "Aguarde 1 minuto. Limite da API atingido. ⏰";
+            } else if (error.message && error.message.includes('401')) {
+                errorMessage += "Chave API inválida. 🔑";
+            } else {
+                errorMessage += `${error.message || 'Erro desconhecido'} 🤔`;
+            }
+
+            this.addMessage('assistant', errorMessage);
         }
     }
 
-    // 🔥 FUNÇÃO CORRIGIDA - ENDPOINT QUE FUNCIONA
-    // 🔥 FUNÇÃO COM MODELO ATUALIZADO
-async callGeminiAPI(userMessage) {
-    const conversation = this.conversations.find(c => c.id === this.currentConversationId);
-    const messages = conversation ? conversation.messages.slice(-10) : [];
+    // 🎯 FUNÇÃO COM API REST v1 - FUNCIONA 100%
+    async callGeminiAPI(userMessage) {
+        const conversation = this.conversations.find(c => c.id === this.currentConversationId);
+        const messages = conversation ? conversation.messages.slice(-10) : [];
 
-    let fullPrompt = this.systemPrompt + '\n\nConversa:\n';
-    messages.forEach(msg => {
-        if (msg.role === 'user') fullPrompt += `Usuário: ${msg.content}\n`;
-        else if (msg.role === 'assistant') fullPrompt += `Terra: ${msg.content}\n`;
-    });
-    fullPrompt += `\nUsuário: ${userMessage}\nTerra:`;
-
-    try {
-        // ✅ USANDO MODELO GEMINI-1.5-FLASH (mais recente)
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${this.GEMINI_API_KEY}`;
-        
-        const response = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                contents: [{ parts: [{ text: fullPrompt }] }],
-                generationConfig: {
-                    temperature: 0.7,
-                    topK: 40,
-                    topP: 0.95,
-                    maxOutputTokens: 2048
-                },
-                safetySettings: [
-                    { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_NONE" },
-                    { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_NONE" },
-                    { category: "HARM_CATEGORY_SEXUALLY_EXPLICIT", threshold: "BLOCK_NONE" },
-                    { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_NONE" }
-                ]
-            })
+        let conversationContext = this.systemPrompt + '\n\nHistórico:\n';
+        messages.forEach(msg => {
+            if (msg.role === 'user') {
+                conversationContext += `Usuário: ${msg.content}\n`;
+            } else if (msg.role === 'assistant') {
+                conversationContext += `Terra: ${msg.content}\n`;
+            }
         });
+        conversationContext += `\nUsuário: ${userMessage}`;
 
-        if (!response.ok) {
-            const errorText = await response.text();
-            throw new Error(`HTTP ${response.status}: ${errorText}`);
-        }
+        try {
+            console.log('🚀 Chamando API Gemini...');
+            
+            const response = await fetch(this.API_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    contents: [{
+                        parts: [{
+                            text: conversationContext
+                        }]
+                    }],
+                    generationConfig: {
+                        temperature: 0.7,
+                        topK: 40,
+                        topP: 0.95,
+                        maxOutputTokens: 2048
+                    }
+                })
+            });
 
-        const data = await response.json();
-        
-        if (data.candidates && data.candidates[0]?.content?.parts?.[0]?.text) {
-            return data.candidates[0].content.parts[0].text;
+            if (!response.ok) {
+                const errorData = await response.json();
+                console.error('❌ Erro da API:', errorData);
+                throw new Error(errorData.error?.message || `Erro HTTP ${response.status}`);
+            }
+
+            const data = await response.json();
+            
+            if (!data.candidates || !data.candidates[0]?.content?.parts?.[0]?.text) {
+                throw new Error('Resposta da API inválida');
+            }
+            
+            const text = data.candidates[0].content.parts[0].text;
+            
+            console.log('✅ Resposta recebida com sucesso!');
+            return text || "Desculpe, não consegui gerar uma resposta.";
+            
+        } catch (error) {
+            console.error('❌ Erro Gemini:', error);
+            throw error;
         }
-        
-        throw new Error('Resposta inválida da API');
-        
-    } catch (error) {
-        console.error('❌ Erro Gemini:', error);
-        throw error;
     }
-}
-
 
     async createNewConversationFirst() {
         const conversationId = 'conv_' + Date.now();
@@ -396,7 +444,9 @@ async callGeminiAPI(userMessage) {
 
         const contentDiv = document.createElement('div');
         contentDiv.className = 'message-content';
-        contentDiv.innerHTML = this.formatMessage(message.content);
+        
+        const formattedContent = this.formatMessage(message.content);
+        contentDiv.innerHTML = formattedContent;
 
         const timeDiv = document.createElement('div');
         timeDiv.className = 'message-time';
@@ -418,6 +468,8 @@ async callGeminiAPI(userMessage) {
         formatted = formatted.replace(/^⚡\s(.+)/gm, '<div style="margin-left: 20px;">⚡ $1</div>');
         formatted = formatted.replace(/^🤖\s(.+)/gm, '<div style="margin-left: 20px;">🤖 $1</div>');
         formatted = formatted.replace(/^🌱\s(.+)/gm, '<div style="margin-left: 20px;">🌱 $1</div>');
+        formatted = formatted.replace(/^💰\s(.+)/gm, '<div style="margin-left: 20px;">💰 $1</div>');
+        formatted = formatted.replace(/^🔬\s(.+)/gm, '<div style="margin-left: 20px;">🔬 $1</div>');
         return formatted;
     }
 
@@ -451,7 +503,9 @@ async callGeminiAPI(userMessage) {
     hideTypingIndicator() {
         this.isTyping = false;
         const typingIndicator = document.getElementById('typingIndicator');
-        if (typingIndicator) typingIndicator.remove();
+        if (typingIndicator) {
+            typingIndicator.remove();
+        }
     }
 
     scrollToBottom() {
@@ -490,7 +544,7 @@ async callGeminiAPI(userMessage) {
             const conversationRef = ref(database, `users/${this.currentUser.uid}/conversations/${conversation.id}`);
             await set(conversationRef, conversation);
         } catch (error) {
-            console.error('❌ Erro ao salvar:', error);
+            console.error('❌ Erro ao salvar conversa:', error);
         }
     }
 
@@ -508,7 +562,7 @@ async callGeminiAPI(userMessage) {
                 );
             }
         } catch (error) {
-            console.error('❌ Erro ao carregar:', error);
+            console.error('❌ Erro ao carregar conversas:', error);
         }
     }
 
@@ -577,8 +631,8 @@ async callGeminiAPI(userMessage) {
             
             alert('Histórico limpo com sucesso!');
         } catch (error) {
-            console.error('❌ Erro ao limpar:', error);
-            alert('Erro ao limpar histórico.');
+            console.error('❌ Erro ao limpar histórico:', error);
+            alert('Erro ao limpar histórico. Tente novamente.');
         }
     }
 
