@@ -12385,7 +12385,7 @@ body.dark-mode .device-card button:last-of-type {
     pointer-events: none;
 }
     /* ========================================
-   CARD MINIMIZADO - DESIGN PREMIUM
+   CARD MINIMIZADO - COMPACTO E ELEGANTE
    ======================================== */
 
 .device-card {
@@ -12393,17 +12393,20 @@ body.dark-mode .device-card button:last-of-type {
                 rgba(255, 255, 255, 0.98) 0%, 
                 rgba(249, 250, 251, 0.95) 100%);
     border: 2px solid rgba(75, 129, 201, 0.08);
-    border-radius: 18px;
-    padding: 22px 28px;
-    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    border-radius: 16px;
+    padding: 16px 20px;
+    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     cursor: pointer;
     position: relative;
     overflow: hidden;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04),
-                0 1px 3px rgba(0, 0, 0, 0.02);
-    min-height: 80px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    /* LAYOUT HORIZONTAL */
     display: flex;
     align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 58px;
+    max-height: 58px;
 }
 
 body.dark-mode .device-card {
@@ -12413,271 +12416,255 @@ body.dark-mode .device-card {
     border-color: rgba(122, 164, 214, 0.12);
 }
 
-/* Efeito de brilho sutil no fundo */
-.device-card::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: radial-gradient(circle at top right, 
-                rgba(75, 129, 201, 0.05) 0%, 
-                transparent 60%);
-    opacity: 0;
-    transition: opacity 0.4s ease;
-    pointer-events: none;
-}
-
-.device-card:hover::before {
-    opacity: 1;
-}
-
 /* Borda lateral animada */
-.device-card::after {
+.device-card::before {
     content: '';
     position: absolute;
     left: 0;
     top: 50%;
     transform: translateY(-50%);
-    width: 5px;
+    width: 4px;
     height: 0;
     background: linear-gradient(180deg, 
                 var(--primary-500) 0%, 
                 var(--primary-700) 100%);
-    border-radius: 0 10px 10px 0;
-    transition: height 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-    box-shadow: 2px 0 8px rgba(75, 129, 201, 0.3);
+    border-radius: 0 8px 8px 0;
+    transition: height 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 2px 0 12px rgba(75, 129, 201, 0.4);
 }
 
-.device-card:hover::after {
-    height: 70%;
+.device-card:hover::before {
+    height: 80%;
 }
 
-/* Hover state - Elegante */
+/* Hover state */
 .device-card:hover {
-    transform: translateX(8px) translateY(-2px);
+    transform: translateX(6px);
     border-color: rgba(75, 129, 201, 0.2);
-    box-shadow: 0 8px 32px rgba(75, 129, 201, 0.15),
-                0 4px 16px rgba(0, 0, 0, 0.08),
-                inset 0 1px 0 rgba(255, 255, 255, 0.5);
-}
-
-body.dark-mode .device-card:hover {
-    box-shadow: 0 8px 32px rgba(122, 164, 214, 0.2),
-                0 4px 16px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 4px 20px rgba(75, 129, 201, 0.12),
+                0 2px 8px rgba(0, 0, 0, 0.06);
 }
 
 /* ========================================
-   NOME DO DISPOSITIVO - SUPER DESTAQUE
+   NOME DO DISPOSITIVO - SUPER BONITO
    ======================================== */
 
 .device-card h3,
 .device-card h4 {
-    font-size: 22px !important;
-    font-weight: 900 !important;
+    /* LAYOUT */
+    flex: 1;
     margin: 0 !important;
     padding: 0 !important;
-    padding-right: 180px !important;
-    letter-spacing: -0.6px !important;
-    line-height: 1.3 !important;
-    background: linear-gradient(135deg, 
-                var(--primary-700) 0%, 
-                var(--primary-500) 50%,
-                var(--primary-600) 100%);
+    
+    /* TIPOGRAFIA */
+    font-size: 19px !important;
+    font-weight: 900 !important;
+    letter-spacing: -0.5px !important;
+    line-height: 1.2 !important;
+    
+    /* GRADIENTE ANIMADO */
+    background: linear-gradient(120deg, 
+                #1e40af 0%,
+                #3b82f6 25%,
+                #60a5fa 50%,
+                #3b82f6 75%,
+                #1e40af 100%);
+    background-size: 200% auto;
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
-    background-size: 200% 200%;
-    animation: gradientShift 3s ease infinite;
-    transition: all 0.4s ease;
-    max-height: none !important;
-    opacity: 1 !important;
-    flex-shrink: 0;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-    filter: drop-shadow(0 2px 4px rgba(75, 129, 201, 0.1));
+    animation: shimmerText 3s linear infinite;
+    
+    /* SOMBRA E EFEITOS */
+    filter: drop-shadow(0 2px 8px rgba(59, 130, 246, 0.15));
+    
+    /* TRANSIÇÃO */
+    transition: all 0.35s ease;
+    
+    /* TRUNCAR TEXTO LONGO */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
 }
 
-@keyframes gradientShift {
-    0%, 100% {
+@keyframes shimmerText {
+    0% {
         background-position: 0% 50%;
     }
-    50% {
-        background-position: 100% 50%;
+    100% {
+        background-position: 200% 50%;
     }
 }
 
 body.dark-mode .device-card h3,
 body.dark-mode .device-card h4 {
-    background: linear-gradient(135deg, 
-                var(--primary-400) 0%, 
-                var(--primary-300) 50%,
-                var(--primary-500) 100%);
+    background: linear-gradient(120deg, 
+                #60a5fa 0%,
+                #93c5fd 25%,
+                #bfdbfe 50%,
+                #93c5fd 75%,
+                #60a5fa 100%);
+    background-size: 200% auto;
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
-    background-size: 200% 200%;
 }
 
 .device-card:hover h3,
 .device-card:hover h4 {
-    letter-spacing: -0.4px !important;
-    filter: drop-shadow(0 4px 8px rgba(75, 129, 201, 0.2));
+    filter: drop-shadow(0 4px 12px rgba(59, 130, 246, 0.3));
+    transform: translateX(2px);
 }
 
 /* ========================================
-   BADGE DE STATUS - ELEGANTE
+   BADGE DE STATUS - NA MESMA LINHA
    ======================================== */
 
 .device-card > span:first-of-type {
-    position: absolute !important;
-    top: 50% !important;
-    right: 50px !important;
-    transform: translateY(-50%) !important;
+    /* POSICIONAMENTO */
+    position: relative !important;
+    top: auto !important;
+    right: auto !important;
+    transform: none !important;
+    
+    /* LAYOUT */
     display: inline-flex !important;
     align-items: center;
-    gap: 9px;
-    padding: 10px 18px !important;
-    border-radius: 24px;
-    font-size: 11px !important;
+    gap: 7px;
+    padding: 7px 14px !important;
+    flex-shrink: 0;
+    
+    /* ESTILO */
+    border-radius: 20px;
+    font-size: 10px !important;
     font-weight: 800 !important;
-    letter-spacing: 1.2px;
+    letter-spacing: 1px;
     text-transform: uppercase;
     white-space: nowrap;
-    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12),
-                inset 0 1px 0 rgba(255, 255, 255, 0.5);
-    z-index: 2;
+    
+    /* EFEITOS */
+    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    backdrop-filter: blur(8px);
+    
+    /* SEMPRE VISÍVEL */
     max-height: none !important;
     opacity: 1 !important;
     margin: 0 !important;
-    backdrop-filter: blur(10px);
+    z-index: 2;
 }
 
 .device-card:hover > span:first-of-type {
-    transform: translateY(-50%) scale(1.08) !important;
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.15),
-                inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 
-/* Status ONLINE - Verde vibrante */
+/* Status ONLINE */
 .device-card > span:contains("ONLINE"),
 .device-card > span[class*="online"],
 .device-card span.online {
     background: linear-gradient(135deg, 
-                rgba(16, 185, 129, 0.95) 0%, 
-                rgba(5, 150, 105, 0.95) 100%);
+                #10b981 0%, 
+                #059669 100%);
     color: white;
-    border: 2px solid rgba(16, 185, 129, 0.3);
+    border: 1.5px solid rgba(16, 185, 129, 0.4);
 }
 
-/* Status OFFLINE - Vermelho vibrante */
+/* Status OFFLINE */
 .device-card > span:contains("OFFLINE"),
 .device-card > span[class*="offline"],
 .device-card span.offline {
     background: linear-gradient(135deg, 
-                rgba(239, 68, 68, 0.95) 0%, 
-                rgba(220, 38, 38, 0.95) 100%);
+                #ef4444 0%, 
+                #dc2626 100%);
     color: white;
-    border: 2px solid rgba(239, 68, 68, 0.3);
+    border: 1.5px solid rgba(239, 68, 68, 0.4);
 }
 
-/* Ponto pulsante dentro do badge */
+/* Ponto indicador */
 .device-card span:first-of-type::before {
     content: '';
-    width: 9px;
-    height: 9px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
     background: white;
     box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7);
-    animation: pulseStatus 2s infinite;
 }
 
-@keyframes pulseStatus {
+/* Animação pulsante no ONLINE */
+.device-card span.online::before,
+.device-card > span:contains("ONLINE")::before {
+    animation: pulseGlow 2s infinite;
+}
+
+@keyframes pulseGlow {
     0% {
         box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7);
     }
     70% {
-        box-shadow: 0 0 0 6px rgba(255, 255, 255, 0);
+        box-shadow: 0 0 0 5px rgba(255, 255, 255, 0);
     }
     100% {
         box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
     }
 }
 
-/* Parar animação no offline */
 .device-card span.offline::before {
     animation: none;
-    opacity: 0.7;
+    opacity: 0.8;
 }
 
 /* ========================================
-   INDICADOR DE CLIQUE - SETA
+   ÍCONE DE EXPANDIR - NA DIREITA
    ======================================== */
 
-/* Remover seta antiga e criar uma nova melhor */
-.device-card .expand-indicator {
-    position: absolute;
-    top: 50%;
-    right: 18px;
-    transform: translateY(-50%);
-    width: 32px;
-    height: 32px;
+.device-card::after {
+    content: '';
+    /* POSICIONAMENTO */
+    position: relative;
+    flex-shrink: 0;
+    
+    /* TAMANHO */
+    width: 28px;
+    height: 28px;
+    
+    /* ESTILO */
     border-radius: 50%;
     background: linear-gradient(135deg, 
                 var(--primary-500) 0%, 
                 var(--primary-600) 100%);
+    
+    /* ÍCONE (seta) */
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-    box-shadow: 0 2px 8px rgba(75, 129, 201, 0.25);
-    opacity: 0.8;
+    
+    /* EFEITOS */
+    box-shadow: 0 2px 8px rgba(75, 129, 201, 0.3);
+    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity: 0.9;
+    
+    /* Criar seta com gradiente */
+    background-image: linear-gradient(135deg, 
+                      var(--primary-500) 0%, 
+                      var(--primary-600) 100%),
+                      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='9 18 15 12 9 6'%3E%3C/polyline%3E%3C/svg%3E");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover, 14px;
 }
 
-/* Se não tiver a classe, usar pseudo-elemento */
-.device-card:not(.has-indicator)::after {
-    content: '›';
-    position: absolute;
-    top: 50%;
-    right: 18px;
-    transform: translateY(-50%);
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, 
-                var(--primary-500) 0%, 
-                var(--primary-600) 100%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 24px;
-    font-weight: 700;
-    color: white;
-    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-    box-shadow: 0 2px 8px rgba(75, 129, 201, 0.25);
-    opacity: 0.8;
-    line-height: 32px;
-    text-align: center;
-}
-
-.device-card:hover:not(.has-indicator)::after,
-.device-card:hover .expand-indicator {
-    opacity: 1;
-    transform: translateY(-50%) scale(1.15);
+.device-card:hover::after {
+    transform: scale(1.15);
     box-shadow: 0 4px 16px rgba(75, 129, 201, 0.4);
-    background: linear-gradient(135deg, 
-                var(--primary-600) 0%, 
-                var(--primary-700) 100%);
+    opacity: 1;
 }
 
-/* ========================================
-   EFEITO DE CLICK
-   ======================================== */
-
-.device-card:active:not(.expanded) {
-    transform: translateX(6px) translateY(0px) scale(0.98);
-    box-shadow: 0 4px 16px rgba(75, 129, 201, 0.1);
+.device-card:active::after {
+    transform: scale(1.05);
 }
 
 /* ========================================
@@ -12686,6 +12673,7 @@ body.dark-mode .device-card h4 {
 
 .device-card p,
 .device-card button {
+    display: none;
     max-height: 0;
     opacity: 0;
     overflow: hidden;
@@ -12696,11 +12684,22 @@ body.dark-mode .device-card h4 {
 }
 
 /* ========================================
-   CARD EXPANDIDO (mantém como estava)
+   CARD EXPANDIDO
    ======================================== */
 
 .device-card.expanded {
+    /* LAYOUT VERTICAL */
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 20px;
+    
+    /* TAMANHO */
+    min-height: auto;
+    max-height: 600px;
     padding: 28px 30px;
+    
+    /* ESTILO */
     border-color: var(--primary-400);
     background: linear-gradient(135deg, 
                 rgba(239, 246, 255, 0.98) 0%, 
@@ -12709,20 +12708,7 @@ body.dark-mode .device-card h4 {
                 0 4px 16px rgba(0, 0, 0, 0.08);
     transform: scale(1.01);
     cursor: default;
-    max-height: 600px;
     overflow-y: auto;
-    align-items: flex-start;
-}
-
-.device-card.expanded::before {
-    opacity: 1;
-}
-
-.device-card.expanded::after {
-    height: 95% !important;
-    left: 0;
-    top: 50%;
-    transform: translateY(-50%) !important;
 }
 
 body.dark-mode .device-card.expanded {
@@ -12732,8 +12718,27 @@ body.dark-mode .device-card.expanded {
     border-color: var(--primary-500);
 }
 
+/* Header do card expandido */
+.device-card.expanded h3,
+.device-card.expanded h4 {
+    font-size: 24px !important;
+    margin-bottom: 4px !important;
+    white-space: normal;
+    max-width: 100%;
+}
+
+.device-card.expanded > span:first-of-type {
+    position: absolute !important;
+    top: 28px !important;
+    right: 70px !important;
+    padding: 10px 18px !important;
+    font-size: 12px !important;
+}
+
+/* Mostrar conteúdo */
 .device-card.expanded p,
 .device-card.expanded button {
+    display: block;
     max-height: 200px;
     opacity: 1;
     padding: 14px 16px;
@@ -12742,36 +12747,56 @@ body.dark-mode .device-card.expanded {
 }
 
 .device-card.expanded button {
+    display: inline-flex;
     padding: 14px 22px;
     margin-right: 10px;
     margin-top: 10px;
-    display: inline-flex;
 }
 
-.device-card.expanded h3,
-.device-card.expanded h4 {
-    font-size: 24px !important;
-    margin-bottom: 8px !important;
-    animation: none;
+/* Borda lateral expandida */
+.device-card.expanded::before {
+    height: 95%;
 }
 
-.device-card.expanded > span:first-of-type {
-    top: 24px !important;
-    right: 70px !important;
-    transform: translateY(0) !important;
-    padding: 10px 20px !important;
-    font-size: 12px !important;
-}
-
-/* Esconder seta quando expandido */
+/* Ícone vira X */
 .device-card.expanded::after {
-    content: '×';
-    font-size: 28px;
-    opacity: 0.5;
+    background-image: linear-gradient(135deg, 
+                      var(--primary-600) 0%, 
+                      var(--primary-700) 100%),
+                      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='18' y1='6' x2='6' y2='18'%3E%3C/line%3E%3Cline x1='6' y1='6' x2='18' y2='18'%3E%3C/line%3E%3C/svg%3E");
+    position: absolute;
+    top: 28px;
+    right: 28px;
 }
 
-.device-card.expanded:hover::after {
-    opacity: 0.8;
+/* ========================================
+   ESTILOS DOS ELEMENTOS INTERNOS
+   ======================================== */
+
+.device-card p {
+    background: white;
+    border-radius: 12px;
+    border: 2px solid var(--gray-100);
+    font-size: 13px;
+    color: var(--gray-600);
+    transition: all 0.3s ease;
+}
+
+body.dark-mode .device-card p {
+    background: var(--gray-100);
+    border-color: var(--gray-300);
+}
+
+.device-card button:first-of-type {
+    background: linear-gradient(135deg, var(--primary-500) 0%, var(--primary-700) 100%);
+    color: white;
+    box-shadow: 0 4px 16px rgba(75, 129, 201, 0.35);
+}
+
+.device-card button:last-of-type {
+    background: white;
+    color: var(--error);
+    border: 2px solid var(--error-light) !important;
 }
 
 /* ========================================
@@ -12780,40 +12805,46 @@ body.dark-mode .device-card.expanded {
 
 @media (max-width: 768px) {
     .device-card {
-        padding: 18px 20px;
+        padding: 14px 16px;
+        min-height: 52px;
+        max-height: 52px;
+        gap: 12px;
     }
     
     .device-card h3,
     .device-card h4 {
-        font-size: 18px !important;
-        padding-right: 150px !important;
+        font-size: 16px !important;
     }
     
     .device-card > span:first-of-type {
-        font-size: 10px !important;
-        padding: 8px 14px !important;
-        right: 45px !important;
+        font-size: 9px !important;
+        padding: 6px 12px !important;
+        gap: 5px;
     }
     
-    .device-card:not(.has-indicator)::after {
-        width: 28px;
-        height: 28px;
-        font-size: 20px;
-        right: 14px;
+    .device-card > span:first-of-type::before {
+        width: 6px;
+        height: 6px;
+    }
+    
+    .device-card::after {
+        width: 24px;
+        height: 24px;
+        background-size: cover, 12px;
     }
 }
 
 /* ========================================
-   ANIMAÇÃO
+   ANIMAÇÕES
    ======================================== */
 
 .device-card.expanded {
-    animation: expandIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    animation: expandCard 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@keyframes expandIn {
+@keyframes expandCard {
     from {
-        opacity: 0.8;
+        opacity: 0.9;
         transform: scale(0.98);
     }
     to {
@@ -12824,25 +12855,4 @@ body.dark-mode .device-card.expanded {
 
 .device-card.animating {
     pointer-events: none;
-}
-
-/* Loading shimmer effect (opcional - para quando carregar) */
-@keyframes shimmer {
-    0% {
-        background-position: -1000px 0;
-    }
-    100% {
-        background-position: 1000px 0;
-    }
-}
-
-.device-card.loading {
-    background: linear-gradient(
-        90deg,
-        rgba(249, 250, 251, 0.9) 0px,
-        rgba(239, 246, 255, 0.95) 40px,
-        rgba(249, 250, 251, 0.9) 80px
-    );
-    background-size: 1000px 100%;
-    animation: shimmer 2s infinite linear;
 }
