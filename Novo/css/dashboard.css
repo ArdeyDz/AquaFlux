@@ -12857,7 +12857,7 @@ body.dark-mode .device-card p {
     pointer-events: none;
 }
 /* ========================================
-   CARD MINIMIZADO - ESPAÇADO E CENTRALIZADO
+   CARD MINIMIZADO - COM MAIS ESPAÇO
    ======================================== */
 
 .device-card {
@@ -12873,13 +12873,13 @@ body.dark-mode .device-card p {
     overflow: hidden;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
     
-    /* LAYOUT HORIZONTAL COM ESPAÇAMENTO */
+    /* LAYOUT HORIZONTAL */
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 24px;
+    gap: 32px; /* Aumentado */
     
-    /* ALTURA COMPACTA */
+    /* ALTURA */
     min-height: 64px;
     max-height: 64px;
 }
@@ -12921,7 +12921,7 @@ body.dark-mode .device-card {
 }
 
 /* ========================================
-   NOME DO DISPOSITIVO - BONITO E CENTRALIZADO
+   NOME DO DISPOSITIVO - COM MAIS ESPAÇO À DIREITA
    ======================================== */
 
 .device-card h3,
@@ -12930,6 +12930,7 @@ body.dark-mode .device-card {
     flex: 1;
     margin: 0 !important;
     padding: 0 !important;
+    padding-right: 20px !important; /* Espaço adicional */
     display: flex;
     align-items: center;
     
@@ -12995,7 +12996,7 @@ body.dark-mode .device-card h4 {
 }
 
 /* ========================================
-   BADGE DE STATUS - BEM ESPAÇADO
+   BADGE DE STATUS - MAIS DISTANTE
    ======================================== */
 
 .device-card > span:first-of-type {
@@ -13005,13 +13006,14 @@ body.dark-mode .device-card h4 {
     right: auto !important;
     transform: none !important;
     
-    /* LAYOUT - CENTRALIZADO */
+    /* LAYOUT */
     display: inline-flex !important;
     align-items: center;
     justify-content: center;
     gap: 8px;
     padding: 9px 16px !important;
     flex-shrink: 0;
+    margin-left: auto; /* Empurra para a direita */
     
     /* ESTILO */
     border-radius: 20px;
@@ -13030,7 +13032,7 @@ body.dark-mode .device-card h4 {
     /* SEMPRE VISÍVEL */
     max-height: none !important;
     opacity: 1 !important;
-    margin: 0 !important;
+    margin-right: 0 !important;
     z-index: 2;
 }
 
@@ -13097,11 +13099,11 @@ body.dark-mode .device-card h4 {
 }
 
 /* ========================================
-   ÍCONE DE EXPANDIR - SIMPLES E BONITO
+   ÍCONE DE EXPANDIR - SVG CHEVRON >
    ======================================== */
 
 .device-card::after {
-    content: '›';
+    content: '';
     
     /* POSICIONAMENTO */
     position: relative;
@@ -13117,16 +13119,18 @@ body.dark-mode .device-card h4 {
                 var(--primary-500) 0%, 
                 var(--primary-600) 100%);
     
-    /* CENTRALIZAR O CONTEÚDO */
+    /* CENTRALIZAR */
     display: flex;
     align-items: center;
     justify-content: center;
     
-    /* TIPOGRAFIA */
-    font-size: 26px;
-    font-weight: 700;
-    color: white;
-    line-height: 1;
+    /* SVG CHEVRON */
+    background-image: 
+        linear-gradient(135deg, var(--primary-500) 0%, var(--primary-600) 100%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='9 18 15 12 9 6'%3E%3C/polyline%3E%3C/svg%3E");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover, 16px;
     
     /* EFEITOS */
     box-shadow: 0 3px 12px rgba(75, 129, 201, 0.35);
@@ -13135,12 +13139,15 @@ body.dark-mode .device-card h4 {
 }
 
 .device-card:hover::after {
-    transform: scale(1.12);
+    transform: scale(1.12) translateX(2px);
     box-shadow: 0 5px 20px rgba(75, 129, 201, 0.45);
     opacity: 1;
-    background: linear-gradient(135deg, 
-                var(--primary-600) 0%, 
-                var(--primary-700) 100%);
+    background: 
+        linear-gradient(135deg, var(--primary-600) 0%, var(--primary-700) 100%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='9 18 15 12 9 6'%3E%3C/polyline%3E%3C/svg%3E");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover, 16px;
 }
 
 .device-card:active::after {
@@ -13241,14 +13248,15 @@ body.dark-mode .device-card.expanded {
 
 /* Ícone vira X quando expandido */
 .device-card.expanded::after {
-    content: '×';
-    font-size: 32px;
     position: absolute;
     top: 30px;
     right: 30px;
-    background: linear-gradient(135deg, 
-                var(--primary-600) 0%, 
-                var(--primary-700) 100%);
+    background: 
+        linear-gradient(135deg, var(--primary-600) 0%, var(--primary-700) 100%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='18' y1='6' x2='6' y2='18'%3E%3C/line%3E%3Cline x1='6' y1='6' x2='18' y2='18'%3E%3C/line%3E%3C/svg%3E");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover, 18px;
     opacity: 0.8;
 }
 
@@ -13346,12 +13354,13 @@ body.dark-mode .device-card button:last-of-type {
         padding: 16px 20px;
         min-height: 58px;
         max-height: 58px;
-        gap: 16px;
+        gap: 20px;
     }
     
     .device-card h3,
     .device-card h4 {
         font-size: 17px !important;
+        padding-right: 12px !important;
     }
     
     .device-card > span:first-of-type {
@@ -13363,7 +13372,7 @@ body.dark-mode .device-card button:last-of-type {
     .device-card::after {
         width: 32px;
         height: 32px;
-        font-size: 22px;
+        background-size: cover, 14px;
     }
     
     .device-card.expanded button {
