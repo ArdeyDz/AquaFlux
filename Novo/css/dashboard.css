@@ -1,5 +1,5 @@
   /* ========================================
-           VARIÁVEIS E SISTEMA DE CORES
+           VARIÃVEIS E SISTEMA DE CORES
            ======================================== */
 
         :root {
@@ -2191,7 +2191,7 @@
         }
 
         /* ========================================
-           CONFIGURAÇÕES
+           CONFIGURAÃ‡Ã•ES
            ======================================== */
 
         .theme-section {
@@ -2410,7 +2410,7 @@
         }
 
         /* ========================================
-           ANIMAÇÕES
+           ANIMAÃ‡Ã•ES
            ======================================== */
 
         @keyframes fadeIn {
@@ -2706,10 +2706,10 @@
         /* ========================================
    DADOS - REDESIGN COMPLETO
 /* ========================================
-   SEÇÃO DADOS - ESTILOS COMPLETOS
+   SEÃ‡ÃƒO DADOS - ESTILOS COMPLETOS
    ======================================== */
 
-/* Header da seção de dados */
+/* Header da seÃ§Ã£o de dados */
 .data-header {
             flex-wrap: wrap;
     gap: 20px;
@@ -5522,7 +5522,7 @@ body.dark-mode .info-row label {
             color: var(--gray-500);
 }
 
-/* Input Wrapper com ícones */
+/* Input Wrapper com Ã­cones */
 
 .input-wrapper {
             position: relative;
@@ -6283,7 +6283,7 @@ body.dark-mode .password-strength {
 }
 
 .password-strength.weak .strength-text::before {
-            content: '⚠️ Fraca - ';
+            content: 'âš ï¸ Fraca - ';
 }
 
 .password-strength.medium .strength-text {
@@ -6291,7 +6291,7 @@ body.dark-mode .password-strength {
 }
 
 .password-strength.medium .strength-text::before {
-            content: '⚡ Média - ';
+            content: 'âš¡ MÃ©dia - ';
 }
 
 .password-strength.strong .strength-text {
@@ -6299,7 +6299,7 @@ body.dark-mode .password-strength {
 }
 
 .password-strength.strong .strength-text::before {
-            content: '✓ Forte - ';
+            content: 'âœ“ Forte - ';
 }
 
 /* Support Info */
@@ -7989,7 +7989,7 @@ body.dark-mode .modal-footer {
     }
 }
 /* ========================================
-   ANIMAÇÕES EXTRAS
+   ANIMAÃ‡Ã•ES EXTRAS
    ======================================== */
 
 @keyframes pulse {
@@ -8074,7 +8074,7 @@ body.dark-mode .modal-footer {
 .input-wrapper select {
             will-change: transform;
 }
-/* Botão de Remover Avatar */
+/* BotÃ£o de Remover Avatar */
 
 .remove-avatar-btn {
             position: absolute;
@@ -8124,7 +8124,7 @@ body.dark-mode .modal-footer {
     background-position: center;
     background-repeat: no-repeat;
 }/* ========================================
-   SEÇÃO DE DISPOSITIVOS ESP - OTIMIZADO
+   SEÃ‡ÃƒO DE DISPOSITIVOS ESP - OTIMIZADO
    ======================================== */
 
 .section-header {
@@ -8252,7 +8252,7 @@ body.dark-mode .section-header {
             transform: rotate(90deg);
 }
 
-/* Estatísticas Otimizadas */
+/* EstatÃ­sticas Otimizadas */
 .stats-grid {
             display: grid;
     grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -8704,7 +8704,7 @@ body.dark-mode .metric-value {
             color: var(--primary-500);
 }
 
-/* Configuração do Dispositivo */
+/* ConfiguraÃ§Ã£o do Dispositivo */
 .config-panel {
             display: flex;
     flex-direction: column;
@@ -8903,15 +8903,15 @@ body.dark-mode .form-input {
             transform: translateY(-1px) scale(0.98);
 }
 /* ============================================
-   AGENDAMENTOS DE IRRIGAÇÃO - REDESIGN PREMIUM
+   AGENDAMENTOS DE IRRIGAÃ‡ÃƒO - REDESIGN PREMIUM
    ============================================ */
 
-/* Seção Principal */
+/* SeÃ§Ã£o Principal */
 .schedules-section {
     animation: fadeInUp 0.5s ease-out;
 }
 
-/* Header da Seção */
+/* Header da SeÃ§Ã£o */
 .schedules-header {
     display: flex;
     align-items: center;
@@ -9000,7 +9000,7 @@ body.dark-mode .schedule-item {
     padding: 24px;
 }
 
-/* Seção do Dispositivo */
+/* SeÃ§Ã£o do Dispositivo */
 .schedule-device {
     display: flex;
     align-items: center;
@@ -9014,7 +9014,7 @@ body.dark-mode .schedule-device {
     border-bottom-color: rgba(255, 255, 255, 0.08);
 }
 
-/* Ícone do Dispositivo */
+/* Ãcone do Dispositivo */
 .schedule-device::before {
     content: '';
     width: 56px;
@@ -9077,7 +9077,7 @@ body.dark-mode .schedule-details > span:hover {
     background: rgba(75, 129, 201, 0.12);
 }
 
-/* Ícones dos Detalhes */
+/* Ãcones dos Detalhes */
 .schedule-details > span::before {
     content: '';
     width: 20px;
@@ -9089,22 +9089,22 @@ body.dark-mode .schedule-details > span:hover {
     opacity: 0.7;
 }
 
-/* Ícone Início */
+/* Ãcone InÃ­cio */
 .schedule-details > span:nth-child(1)::before {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2310b981' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpolyline points='12 6 12 12 16 14'/%3E%3C/svg%3E");
 }
 
-/* Ícone Fim */
+/* Ãcone Fim */
 .schedule-details > span:nth-child(2)::before {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ef4444' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpolyline points='12 6 12 12 8 10'/%3E%3C/svg%3E");
 }
 
-/* Ícone Dias */
+/* Ãcone Dias */
 .schedule-details > span:nth-child(3)::before {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233b82f6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2' ry='2'/%3E%3Cline x1='16' y1='2' x2='16' y2='6'/%3E%3Cline x1='8' y1='2' x2='8' y2='6'/%3E%3Cline x1='3' y1='10' x2='21' y2='10'/%3E%3C/svg%3E");
 }
 
-/* Ícone Status */
+/* Ãcone Status */
 .schedule-details > span:nth-child(4) {
     font-weight: 600;
 }
@@ -9127,7 +9127,7 @@ body.dark-mode .schedule-details strong {
     color: var(--gray-200);
 }
 
-/* Seção de Ações */
+/* SeÃ§Ã£o de AÃ§Ãµes */
 .schedule-actions {
     display: flex;
     gap: 8px;
@@ -9141,7 +9141,7 @@ body.dark-mode .schedule-actions {
     border-top-color: rgba(255, 255, 255, 0.06);
 }
 
-/* Botões de Ação */
+/* BotÃµes de AÃ§Ã£o */
 .schedule-actions .btn {
     flex: 1;
     padding: 10px 16px;
@@ -9158,7 +9158,7 @@ body.dark-mode .schedule-actions {
     font-family: 'Inter', sans-serif;
 }
 
-/* Botão Editar */
+/* BotÃ£o Editar */
 .schedule-actions .btn-primary {
     background: var(--primary-600);
     color: white;
@@ -9174,7 +9174,7 @@ body.dark-mode .schedule-actions {
     transform: translateY(0);
 }
 
-/* Botão Ativar/Desativar */
+/* BotÃ£o Ativar/Desativar */
 .schedule-actions .btn-secondary {
     background: white;
     color: var(--gray-700);
@@ -9197,7 +9197,7 @@ body.dark-mode .schedule-actions .btn-secondary:hover {
     background: rgba(255, 255, 255, 0.12);
 }
 
-/* Botão Excluir */
+/* BotÃ£o Excluir */
 .schedule-actions .btn-secondary[style*="dc3545"],
 .schedule-actions .btn-secondary[style*="#dc3545"] {
     background: #ef4444;
@@ -9212,7 +9212,7 @@ body.dark-mode .schedule-actions .btn-secondary:hover {
     box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
 }
 
-/* Ícones SVG nos botões */
+/* Ãcones SVG nos botÃµes */
 .schedule-actions .btn svg {
     width: 14px;
     height: 14px;
@@ -9256,7 +9256,7 @@ body.dark-mode .no-schedules-message h3 {
     color: var(--gray-500);
 }
 
-/* Animações */
+/* AnimaÃ§Ãµes */
 @keyframes fadeInUp {
     from {
         opacity: 0;
@@ -9518,7 +9518,7 @@ body.dark-mode .btn-secondary:hover {
     width: 0;
 }
 
-/* Estilizar o label como botão */
+/* Estilizar o label como botÃ£o */
 .day-checkbox {
     position: relative;
     display: block;
@@ -9575,7 +9575,7 @@ body.dark-mode .btn-secondary:hover {
     box-shadow: 0 8px 25px rgba(75, 129, 201, 0.4);
 }
 
-/* Animação de pulso para dias ativos */
+/* AnimaÃ§Ã£o de pulso para dias ativos */
 .day-checkbox:has(input[type="checkbox"]:checked) {
     animation: pulseDay 2s ease-in-out infinite;
 }
@@ -9591,7 +9591,7 @@ body.dark-mode .btn-secondary:hover {
 
 /* Check mark animado */
 .day-checkbox:has(input[type="checkbox"]:checked)::after {
-    content: '✓';
+    content: 'âœ“';
     position: absolute;
     top: 4px;
     right: 4px;
@@ -9748,9 +9748,9 @@ body.dark-mode .day-checkbox:has(input[type="checkbox"]:checked) {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
-/* Ícone dentro da bolinha */
+/* Ãcone dentro da bolinha */
 .schedule-toggle::after {
-    content: '✕';
+    content: 'âœ•';
     position: absolute;
     left: 40px;
     top: 50%;
@@ -9762,7 +9762,7 @@ body.dark-mode .day-checkbox:has(input[type="checkbox"]:checked) {
 }
 
 .schedule-active-checkbox input[type="checkbox"]:checked ~ .schedule-toggle::after {
-    content: '✓';
+    content: 'âœ“';
     left: 10px;
     color: white;
     animation: checkBounce 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
@@ -9798,7 +9798,7 @@ body.dark-mode .day-checkbox:has(input[type="checkbox"]:checked) {
     line-height: 1.4;
 }
 
-/* Ícone ao lado do texto */
+/* Ãcone ao lado do texto */
 .schedule-icon {
     width: 20px;
     height: 20px;
@@ -9885,7 +9885,7 @@ body.dark-mode .status-badge.inactive {
 }
 
 /* ========================================
-   VARIAÇÃO: DESIGN MAIS COMPACTO
+   VARIAÃ‡ÃƒO: DESIGN MAIS COMPACTO
    ======================================== */
 
 .schedule-active-compact {
@@ -9937,11 +9937,11 @@ body.dark-mode .status-badge.inactive {
     }
     
     .status-badge {
-        display: none; /* Esconde em mobile para economizar espaço */
+        display: none; /* Esconde em mobile para economizar espaÃ§o */
     }
 }
 /* ========================================
-   CORREÇÃO: CHECKBOX AGENDAMENTO ATIVO
+   CORREÃ‡ÃƒO: CHECKBOX AGENDAMENTO ATIVO
    ======================================== */
 
 /* Container do checkbox - sem fundo branco */
@@ -10032,9 +10032,9 @@ input[type="checkbox"] {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
-/* Ícone X no toggle (desativado) */
+/* Ãcone X no toggle (desativado) */
 .custom-toggle::after {
-    content: '✕';
+    content: 'âœ•';
     position: absolute;
     right: 8px;
     top: 50%;
@@ -10055,7 +10055,7 @@ input[type="checkbox"] {
 }
 
 .schedule-active-container.active .custom-toggle::after {
-    content: '✓';
+    content: 'âœ“';
     left: 8px;
     right: auto;
     color: white;
@@ -10153,7 +10153,7 @@ body.dark-mode .schedule-status-badge.inactive {
 }
 
 /* ========================================
-   VARIAÇÃO: DIAS COM BADGE DE NÚMERO
+   VARIAÃ‡ÃƒO: DIAS COM BADGE DE NÃšMERO
    ======================================== */
 
 .weekday-btn .day-number {
@@ -10227,7 +10227,7 @@ body.dark-mode .weekday-btn:hover {
             transform: scale(0.95);
 }
 
-/* Animações Adicionais */
+/* AnimaÃ§Ãµes Adicionais */
 @keyframes slideInRight {
             from {
             transform: translateX(100%);
@@ -10307,7 +10307,7 @@ body.dark-mode .weekday-btn:hover {
     }
 }
 /* ========================================
-   SEÇÃO DE DISPOSITIVOS ESP - OTIMIZADO
+   SEÃ‡ÃƒO DE DISPOSITIVOS ESP - OTIMIZADO
    ======================================== */
 
 .section-header {
@@ -10378,7 +10378,7 @@ body.dark-mode .section-header {
 
 /* Resto do CSS que eu mandei antes... cole TODO o CSS otimizado aqui */
 /* ========================================
-   SEÇÃO DE DISPOSITIVOS ESP - CONTEXTO
+   SEÃ‡ÃƒO DE DISPOSITIVOS ESP - CONTEXTO
    ======================================== */
 
 .esp-page .section-header {
@@ -10782,7 +10782,7 @@ body.dark-mode .form-group select {
 }
 
 .day-checkbox:has(input:checked)::after {
-    content: '✓';
+    content: 'âœ“';
     position: absolute;
     top: 4px;
     right: 4px;
@@ -10861,7 +10861,7 @@ body.dark-mode .form-group select {
 }
 
 .custom-toggle::after {
-    content: '✕';
+    content: 'âœ•';
     position: absolute;
     right: 8px;
     top: 50%;
@@ -10880,7 +10880,7 @@ body.dark-mode .form-group select {
 }
 
 .schedule-active-container.active .custom-toggle::after {
-    content: '✓';
+    content: 'âœ“';
     left: 8px;
     right: auto;
     color: white;
@@ -11050,7 +11050,7 @@ body.dark-mode .modal-footer {
     color: var(--gray-800);
     font-weight: 500;
 }
-/* Estilo para exibição de informação */
+/* Estilo para exibiÃ§Ã£o de informaÃ§Ã£o */
 .info-display-box {
     display: flex;
     align-items: center;
@@ -11090,15 +11090,15 @@ body.dark-mode .modal-footer {
     gap: 4px;
 }
 /* ============================================
-   AGENDAMENTOS DE IRRIGAÇÃO - DESIGN PREMIUM
+   AGENDAMENTOS DE IRRIGAÃ‡ÃƒO - DESIGN PREMIUM
    ============================================ */
 
-/* Seção Principal */
+/* SeÃ§Ã£o Principal */
 .schedules-section {
     animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.3s backwards;
 }
 
-/* Header da Seção */
+/* Header da SeÃ§Ã£o */
 .schedules-header {
     display: flex;
     align-items: center;
@@ -11231,7 +11231,7 @@ body.dark-mode .schedule-device {
 }
 
 .schedule-device::before {
-    content: '💧';
+    content: 'ðŸ’§';
     font-size: 32px;
     width: 50px;
     height: 50px;
@@ -11303,21 +11303,21 @@ body.dark-mode .schedule-details > span {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
-/* Ícones específicos para cada campo */
+/* Ãcones especÃ­ficos para cada campo */
 .schedule-details > span:nth-child(1)::before {
-    content: '⏰';
+    content: 'â°';
     background: linear-gradient(135deg, #10b981 0%, #059669 100%);
     font-size: 14px;
 }
 
 .schedule-details > span:nth-child(2)::before {
-    content: '⏱️';
+    content: 'â±ï¸';
     background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
     font-size: 14px;
 }
 
 .schedule-details > span:nth-child(3)::before {
-    content: '📆';
+    content: 'ðŸ“†';
     background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
     font-size: 14px;
 }
@@ -11339,16 +11339,16 @@ body.dark-mode .schedule-details strong {
 
 /* Badge de Status Inline */
 .schedule-details > span:last-child::before {
-    content: '✅';
+    content: 'âœ…';
     background: var(--success-light);
 }
 
 .schedule-item[data-active="false"] .schedule-details > span:last-child::before {
-    content: '⏸️';
+    content: 'â¸ï¸';
     background: var(--gray-200);
 }
 
-/* Ações do Card */
+/* AÃ§Ãµes do Card */
 .schedule-actions {
     display: flex;
     gap: 10px;
@@ -11366,7 +11366,7 @@ body.dark-mode .schedule-actions {
     border-top-color: var(--gray-300);
 }
 
-/* Botões de Ação - Design Premium */
+/* BotÃµes de AÃ§Ã£o - Design Premium */
 .schedule-actions .btn {
     flex: 1;
     padding: 12px 18px;
@@ -11385,7 +11385,7 @@ body.dark-mode .schedule-actions {
     font-family: 'Inter', sans-serif;
 }
 
-/* Efeito de onda nos botões */
+/* Efeito de onda nos botÃµes */
 .schedule-actions .btn::before {
     content: '';
     position: absolute;
@@ -11404,7 +11404,7 @@ body.dark-mode .schedule-actions {
     height: 300px;
 }
 
-/* Botão Primário (Editar) */
+/* BotÃ£o PrimÃ¡rio (Editar) */
 .schedule-actions .btn-primary {
     background: var(--gradient-primary);
     color: white;
@@ -11420,7 +11420,7 @@ body.dark-mode .schedule-actions {
     transform: translateY(-1px) scale(1);
 }
 
-/* Botão Secundário (Ativar/Desativar) */
+/* BotÃ£o SecundÃ¡rio (Ativar/Desativar) */
 .schedule-actions .btn-secondary {
     background: white;
     color: var(--gray-700);
@@ -11442,7 +11442,7 @@ body.dark-mode .schedule-actions .btn-secondary:hover {
     background: var(--gray-200);
 }
 
-/* Botão Danger (Excluir) */
+/* BotÃ£o Danger (Excluir) */
 .schedule-actions .btn-secondary[style*="dc3545"] {
     background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
     color: white;
@@ -11457,7 +11457,7 @@ body.dark-mode .schedule-actions .btn-secondary:hover {
 
 /* Estado Vazio */
 .schedules-grid:empty::after {
-    content: '📅 Nenhum agendamento criado\AClique em "Novo Agendamento" para começar';
+    content: 'ðŸ“… Nenhum agendamento criado\AClique em "Novo Agendamento" para comeÃ§ar';
     white-space: pre-line;
     display: block;
     text-align: center;
@@ -11475,7 +11475,7 @@ body.dark-mode .schedules-grid:empty::after {
     background: rgba(30, 30, 46, 0.95);
 }
 
-/* Animações de Entrada */
+/* AnimaÃ§Ãµes de Entrada */
 @keyframes fadeInUp {
     from {
         opacity: 0;
@@ -11539,15 +11539,15 @@ body.dark-mode .schedules-grid:empty::after {
 }
 
 /* ============================================
-   AGENDAMENTOS DE IRRIGAÇÃO - DESIGN PREMIUM COM SVG
+   AGENDAMENTOS DE IRRIGAÃ‡ÃƒO - DESIGN PREMIUM COM SVG
    ============================================ */
 
-/* Seção Principal */
+/* SeÃ§Ã£o Principal */
 .schedules-section {
     animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.3s backwards;
 }
 
-/* Header da Seção */
+/* Header da SeÃ§Ã£o */
 .schedules-header {
     display: flex;
     align-items: center;
@@ -11680,7 +11680,7 @@ body.dark-mode .schedule-device {
     border-bottom-color: var(--gray-300);
 }
 
-/* Ícone SVG do dispositivo */
+/* Ãcone SVG do dispositivo */
 .schedule-device::before {
     content: '';
     width: 50px;
@@ -11716,7 +11716,7 @@ body.dark-mode .schedule-device strong {
     color: var(--gray-800);
 }
 
-/* Ícone SVG inline no título do dispositivo */
+/* Ãcone SVG inline no tÃ­tulo do dispositivo */
 .schedule-device strong::before {
     content: '';
     width: 22px;
@@ -11774,25 +11774,25 @@ body.dark-mode .schedule-details > span {
     background-repeat: no-repeat;
 }
 
-/* Ícone SVG - Hora de Início (Relógio Verde) */
+/* Ãcone SVG - Hora de InÃ­cio (RelÃ³gio Verde) */
 .schedule-details > span:nth-child(1)::before {
     background-color: #10b981;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpolyline points='12 6 12 12 16 14'/%3E%3C/svg%3E");
 }
 
-/* Ícone SVG - Hora de Término (Cronômetro Laranja) */
+/* Ãcone SVG - Hora de TÃ©rmino (CronÃ´metro Laranja) */
 .schedule-details > span:nth-child(2)::before {
     background-color: #f59e0b;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='10' y1='2' x2='14' y2='2'/%3E%3Cline x1='12' y1='14' x2='15' y2='11'/%3E%3Ccircle cx='12' cy='14' r='8'/%3E%3C/svg%3E");
 }
 
-/* Ícone SVG - Dias da Semana (Calendário Azul) */
+/* Ãcone SVG - Dias da Semana (CalendÃ¡rio Azul) */
 .schedule-details > span:nth-child(3)::before {
     background-color: #3b82f6;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2' ry='2'/%3E%3Cline x1='16' y1='2' x2='16' y2='6'/%3E%3Cline x1='8' y1='2' x2='8' y2='6'/%3E%3Cline x1='3' y1='10' x2='21' y2='10'/%3E%3C/svg%3E");
 }
 
-/* Ícone SVG - Status (Check/Pause) */
+/* Ãcone SVG - Status (Check/Pause) */
 .schedule-details > span:nth-child(4)::before {
     background-color: #10b981;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
@@ -11814,7 +11814,7 @@ body.dark-mode .schedule-details strong {
     color: var(--gray-700);
 }
 
-/* Ações do Card */
+/* AÃ§Ãµes do Card */
 .schedule-actions {
     display: flex;
     gap: 10px;
@@ -11832,7 +11832,7 @@ body.dark-mode .schedule-actions {
     border-top-color: var(--gray-300);
 }
 
-/* Botões de Ação - Design Premium */
+/* BotÃµes de AÃ§Ã£o - Design Premium */
 .schedule-actions .btn {
     flex: 1;
     padding: 12px 18px;
@@ -11851,7 +11851,7 @@ body.dark-mode .schedule-actions {
     font-family: 'Inter', sans-serif;
 }
 
-/* Efeito de onda nos botões */
+/* Efeito de onda nos botÃµes */
 .schedule-actions .btn::before {
     content: '';
     position: absolute;
@@ -11870,7 +11870,7 @@ body.dark-mode .schedule-actions {
     height: 300px;
 }
 
-/* Ícones SVG nos botões */
+/* Ãcones SVG nos botÃµes */
 .schedule-actions .btn svg {
     width: 16px;
     height: 16px;
@@ -11882,7 +11882,7 @@ body.dark-mode .schedule-actions {
     transform: scale(1.15);
 }
 
-/* Botão Primário (Editar) */
+/* BotÃ£o PrimÃ¡rio (Editar) */
 .schedule-actions .btn-primary {
     background: var(--gradient-primary);
     color: white;
@@ -11898,7 +11898,7 @@ body.dark-mode .schedule-actions {
     transform: translateY(-1px) scale(1);
 }
 
-/* Botão Secundário (Ativar/Desativar) */
+/* BotÃ£o SecundÃ¡rio (Ativar/Desativar) */
 .schedule-actions .btn-secondary {
     background: white;
     color: var(--gray-700);
@@ -11920,7 +11920,7 @@ body.dark-mode .schedule-actions .btn-secondary:hover {
     background: var(--gray-200);
 }
 
-/* Botão Danger (Excluir) */
+/* BotÃ£o Danger (Excluir) */
 .schedule-actions .btn-secondary[style*="dc3545"],
 .schedule-actions .btn-secondary[style*="#dc3545"] {
     background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
@@ -11955,7 +11955,7 @@ body.dark-mode .schedule-actions .btn-secondary:hover {
 }
 
 .schedules-grid:empty::after {
-    content: 'Nenhum agendamento criado\AClique em "Novo Agendamento" para começar';
+    content: 'Nenhum agendamento criado\AClique em "Novo Agendamento" para comeÃ§ar';
     white-space: pre-line;
     color: var(--gray-500);
 }
@@ -11964,7 +11964,7 @@ body.dark-mode .schedules-grid:empty::after {
     background-color: rgba(30, 30, 46, 0.95);
 }
 
-/* Animações de Entrada */
+/* AnimaÃ§Ãµes de Entrada */
 @keyframes fadeInUp {
     from {
         opacity: 0;
