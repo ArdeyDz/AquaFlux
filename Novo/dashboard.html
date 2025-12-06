@@ -1798,6 +1798,99 @@
         initExpandableCards();
     }
 })();
+// Adicionar ao JavaScript existente
+(function() {
+    'use strict';
+    
+    function initExpandableCards() {
+        const devicesGrid = document.getElementById('devicesGrid');
+        if (!devicesGrid) return;
+        
+        devicesGrid.addEventListener('click', function(e) {
+            const card = e.target.closest('.device-card');
+            if (!card) return;
+            
+            if (e.target.closest('button')) {
+                e.stopPropagation();
+                return;
+            }
+            
+            if (card.classList.contains('animating')) return;
+            
+            card.classList.add('animating');
+            
+            const allCards = devicesGrid.querySelectorAll('.device-card');
+            allCards.forEach(c => {
+                if (c !== card) c.classList.remove('expanded');
+            });
+            
+            card.classList.toggle('expanded');
+            
+            setTimeout(() => {
+                card.classList.remove('animating');
+            }, 400);
+        });
+    }
+    
+    // ========================================
+    // DETECTAR SCROLL E MOSTRAR INDICADORES
+    // ========================================
+    
+    function initScrollIndicators() {
+        const sectionContent = document.querySelector('.section-content');
+        if (!sectionContent) return;
+        
+        function updateScrollIndicators() {
+            const scrollTop = sectionContent.scrollTop;
+            const scrollHeight = sectionContent.scrollHeight;
+            const clientHeight = sectionContent.clientHeight;
+            
+            // Adicionar classe quando rolar para baixo
+            if (scrollTop > 20) {
+                sectionContent.classList.add('scrolled');
+            } else {
+                sectionContent.classList.remove('scrolled');
+            }
+            
+            // Adicionar classe quando há mais conteúdo abaixo
+            if (scrollTop + clientHeight < scrollHeight - 20) {
+                sectionContent.classList.add('has-more');
+            } else {
+                sectionContent.classList.remove('has-more');
+            }
+        }
+        
+        sectionContent.addEventListener('scroll', updateScrollIndicators);
+        
+        // Verificar inicialmente
+        updateScrollIndicators();
+        
+        // Verificar novamente após carregar dispositivos
+        setTimeout(updateScrollIndicators, 500);
+        
+        // Observar mudanças no conteúdo
+        const observer = new MutationObserver(updateScrollIndicators);
+        const devicesGrid = document.getElementById('devicesGrid');
+        if (devicesGrid) {
+            observer.observe(devicesGrid, { childList: true, subtree: true });
+        }
+    }
+    
+    // ========================================
+    // INICIALIZAR TUDO
+    // ========================================
+    
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function() {
+            initExpandableCards();
+            initScrollIndicators();
+        });
+    } else {
+        initExpandableCards();
+        initScrollIndicators();
+    }
+})();
+
 </script>
 
 <!-- MODAL DISPOSITIVO -->

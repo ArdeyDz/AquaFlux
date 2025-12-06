@@ -12396,3 +12396,244 @@ body.dark-mode .device-card button:last-of-type {
 .device-card.animating {
     pointer-events: none;
 }
+/* ========================================
+   CORREÇÃO: LIMITAR ALTURA DOS DISPOSITIVOS
+   ======================================== */
+
+/* Container da seção de dispositivos */
+.section-box {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(239, 246, 255, 0.95) 100%);
+    backdrop-filter: blur(15px);
+    border-radius: 24px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+    border: 1px solid rgba(75, 129, 201, 0.12);
+    overflow: hidden;
+    margin-bottom: 30px;
+    /* IMPORTANTE: Altura máxima para não ocupar tudo */
+    max-height: calc(100vh - 200px);
+    display: flex;
+    flex-direction: column;
+}
+
+body.dark-mode .section-box {
+    background: linear-gradient(135deg, rgba(30, 30, 46, 0.98) 0%, rgba(39, 39, 60, 0.95) 100%);
+    border-color: rgba(122, 164, 214, 0.15);
+}
+
+/* Título fixo no topo */
+.section-title {
+    background: linear-gradient(135deg, var(--primary-600) 0%, var(--primary-500) 100%);
+    color: white;
+    padding: 24px 32px;
+    font-size: 20px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    flex-shrink: 0;
+}
+
+/* Conteúdo com scroll */
+.section-content {
+    padding: 32px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    flex: 1;
+    min-height: 0;
+}
+
+/* ========================================
+   LISTA DE DISPOSITIVOS COM SCROLL
+   ======================================== */
+
+.devices-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    /* Sem altura máxima aqui - o pai controla */
+    padding-right: 8px;
+}
+
+/* Scrollbar estilizada para o conteúdo */
+.section-content::-webkit-scrollbar {
+    width: 12px;
+}
+
+.section-content::-webkit-scrollbar-track {
+    background: linear-gradient(180deg, var(--gray-50) 0%, var(--gray-100) 100%);
+    border-radius: 10px;
+    margin: 8px 0;
+}
+
+.section-content::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, var(--primary-400) 0%, var(--primary-600) 100%);
+    border-radius: 10px;
+    border: 2px solid var(--gray-50);
+    transition: all 0.3s ease;
+}
+
+.section-content::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, var(--primary-500) 0%, var(--primary-700) 100%);
+    cursor: pointer;
+}
+
+body.dark-mode .section-content::-webkit-scrollbar-track {
+    background: linear-gradient(180deg, var(--gray-200) 0%, var(--gray-300) 100%);
+}
+
+body.dark-mode .section-content::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, var(--primary-500) 0%, var(--primary-700) 100%);
+    border-color: var(--gray-200);
+}
+
+/* Firefox */
+.section-content {
+    scrollbar-width: thin;
+    scrollbar-color: var(--primary-500) var(--gray-100);
+    scroll-behavior: smooth;
+}
+
+/* ========================================
+   INDICADOR VISUAL DE SCROLL
+   ======================================== */
+
+/* Sombra no topo quando rolar */
+.section-content::before {
+    content: '';
+    position: sticky;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 30px;
+    background: linear-gradient(to bottom, rgba(239, 246, 255, 0.95) 0%, transparent 100%);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    z-index: 5;
+    margin: -32px -32px 0 -32px;
+}
+
+body.dark-mode .section-content::before {
+    background: linear-gradient(to bottom, rgba(30, 30, 46, 0.95) 0%, transparent 100%);
+}
+
+.section-content.scrolled::before {
+    opacity: 1;
+}
+
+/* Sombra no final quando há mais conteúdo */
+.section-content::after {
+    content: '';
+    position: sticky;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 30px;
+    background: linear-gradient(to top, rgba(239, 246, 255, 0.95) 0%, transparent 100%);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    z-index: 5;
+    margin: 0 -32px -32px -32px;
+}
+
+body.dark-mode .section-content::after {
+    background: linear-gradient(to top, rgba(30, 30, 46, 0.95) 0%, transparent 100%);
+}
+
+.section-content.has-more::after {
+    opacity: 1;
+}
+
+/* ========================================
+   LAYOUT PRINCIPAL - GARANTIR VISIBILIDADE
+   ======================================== */
+
+.main-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 30px;
+    margin-bottom: 30px;
+}
+
+/* Se houver duas seções lado a lado */
+@media (min-width: 1200px) {
+    .main-layout {
+        grid-template-columns: 1fr 1fr;
+    }
+    
+    .section-box {
+        max-height: calc(100vh - 250px);
+    }
+}
+
+/* ========================================
+   CARD DO DISPOSITIVO - AJUSTES
+   ======================================== */
+
+.device-card {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(249, 250, 251, 0.9) 100%);
+    border: 2px solid transparent;
+    border-radius: 16px;
+    padding: 18px 24px;
+    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    /* Flex-shrink para não expandir demais */
+    flex-shrink: 0;
+}
+
+.device-card.expanded {
+    /* Não deixar o card expandido ocupar toda a tela */
+    max-height: 500px;
+    overflow-y: auto;
+}
+
+/* ========================================
+   RESPONSIVIDADE
+   ======================================== */
+
+@media (max-width: 768px) {
+    .section-box {
+        max-height: calc(100vh - 150px);
+    }
+    
+    .section-content {
+        padding: 20px;
+    }
+    
+    .device-card.expanded {
+        max-height: 450px;
+    }
+}
+
+@media (max-width: 480px) {
+    .section-box {
+        max-height: calc(100vh - 120px);
+    }
+    
+    .section-title {
+        padding: 18px 20px;
+        font-size: 18px;
+    }
+}
+
+/* ========================================
+   ESTADO VAZIO - CENTRALIZADO
+   ======================================== */
+
+.devices-list:empty::after {
+    content: 'Nenhum dispositivo cadastrado';
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 200px;
+    color: var(--gray-400);
+    font-size: 14px;
+    font-weight: 600;
+}
