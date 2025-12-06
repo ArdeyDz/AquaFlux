@@ -33,7 +33,7 @@ class TerraAIAssistant {
         }
 
         // ✅ SUA CHAVE API DO GEMINI
-        this.GEMINI_API_KEY = 'AIzaSyCP6hDrte17JhhGIvazdPkv5bwDMgj1Arg';
+        this.GEMINI_API_KEY = 'AIzaSyCz15brDhjGXdlhq1Citjs9qvJCf1rhhrU';
         
         // ✅ USANDO API v1 (NÃO v1beta) COM MODELO GEMINI-PRO
         this.MODEL_NAME = 'gemini-pro';
