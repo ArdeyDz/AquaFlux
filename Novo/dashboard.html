@@ -1759,24 +1759,45 @@
     </div>
 </section>
 
-<script>document.addEventListener('DOMContentLoaded', function() {
-    const deviceCards = document.querySelectorAll('.device-card');
+<script>(function() {
+    'use strict';
     
-    deviceCards.forEach(card => {
-        card.addEventListener('click', function(e) {
-            // Não expandir se clicar nos botões
-            if (e.target.closest('button')) return;
+    function initExpandableCards() {
+        const devicesGrid = document.getElementById('devicesGrid');
+        if (!devicesGrid) return;
+        
+        devicesGrid.addEventListener('click', function(e) {
+            const card = e.target.closest('.device-card');
+            if (!card) return;
             
-            // Fechar outros cards
-            deviceCards.forEach(c => {
+            if (e.target.closest('button')) {
+                e.stopPropagation();
+                return;
+            }
+            
+            if (card.classList.contains('animating')) return;
+            
+            card.classList.add('animating');
+            
+            const allCards = devicesGrid.querySelectorAll('.device-card');
+            allCards.forEach(c => {
                 if (c !== card) c.classList.remove('expanded');
             });
             
-            // Toggle do card clicado
             card.classList.toggle('expanded');
+            
+            setTimeout(() => {
+                card.classList.remove('animating');
+            }, 400);
         });
-    });
-});
+    }
+    
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initExpandableCards);
+    } else {
+        initExpandableCards();
+    }
+})();
 </script>
 
 <!-- MODAL DISPOSITIVO -->
