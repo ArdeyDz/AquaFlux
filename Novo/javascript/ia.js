@@ -1,4 +1,4 @@
-// ia.js - Sistema de Chat com IA usando API REST do Gemini (SEM SDK)
+// ia.js - Sistema de Chat com IA usando API REST do Gemini v1
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
 import { getDatabase, ref, get, set, remove } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
@@ -35,9 +35,9 @@ class TerraAIAssistant {
         // ✅ SUA CHAVE API DO GEMINI
         this.GEMINI_API_KEY = 'AIzaSyBd5IwIjS7pgrMh0xS96Tg0lUfKiOJ128Q';
         
-        // ✅ MODELO E URL DA API REST
-        this.MODEL_NAME = 'gemini-1.5-flash';
-        this.API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${this.MODEL_NAME}:generateContent?key=${this.GEMINI_API_KEY}`;
+        // ✅ USANDO API v1 (NÃO v1beta) COM MODELO GEMINI-PRO
+        this.MODEL_NAME = 'gemini-pro';
+        this.API_URL = `https://generativelanguage.googleapis.com/v1/models/${this.MODEL_NAME}:generateContent?key=${this.GEMINI_API_KEY}`;
 
         this.currentConversationId = null;
         this.conversations = [];
@@ -315,16 +315,16 @@ Qual é sua dúvida ou projeto?`;
             if (error.message && error.message.includes('429')) {
                 errorMessage += "Aguarde 1 minuto. Limite da API atingido. ⏰";
             } else if (error.message && error.message.includes('401')) {
-                errorMessage += "Chave API inválida. Gere uma nova em https://aistudio.google.com/app/apikey 🔑";
+                errorMessage += "Chave API inválida. 🔑";
             } else {
-                errorMessage += `Erro: ${error.message || 'Desconhecido'} 🤔`;
+                errorMessage += `${error.message || 'Erro desconhecido'} 🤔`;
             }
 
             this.addMessage('assistant', errorMessage);
         }
     }
 
-    // 🎯 FUNÇÃO COM API REST DIRETA - FUNCIONA 100%
+    // 🎯 FUNÇÃO COM API REST v1 - FUNCIONA 100%
     async callGeminiAPI(userMessage) {
         const conversation = this.conversations.find(c => c.id === this.currentConversationId);
         const messages = conversation ? conversation.messages.slice(-10) : [];
@@ -340,6 +340,8 @@ Qual é sua dúvida ou projeto?`;
         conversationContext += `\nUsuário: ${userMessage}`;
 
         try {
+            console.log('🚀 Chamando API Gemini...');
+            
             const response = await fetch(this.API_URL, {
                 method: 'POST',
                 headers: {
@@ -362,10 +364,16 @@ Qual é sua dúvida ou projeto?`;
 
             if (!response.ok) {
                 const errorData = await response.json();
+                console.error('❌ Erro da API:', errorData);
                 throw new Error(errorData.error?.message || `Erro HTTP ${response.status}`);
             }
 
             const data = await response.json();
+            
+            if (!data.candidates || !data.candidates[0]?.content?.parts?.[0]?.text) {
+                throw new Error('Resposta da API inválida');
+            }
+            
             const text = data.candidates[0].content.parts[0].text;
             
             console.log('✅ Resposta recebida com sucesso!');
