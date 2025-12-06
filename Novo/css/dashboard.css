@@ -12045,7 +12045,7 @@ body.dark-mode .schedules-grid:empty::after {
     background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(249, 250, 251, 0.9) 100%);
     border: 2px solid transparent;
     border-radius: 16px;
-    padding: 18px 24px;
+    padding: 9px 12px;
     transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     cursor: pointer;
     position: relative;
