@@ -36,17 +36,18 @@ class TerraAIAssistant {
             return;
         }
 
-        // ⚠️ CONFIGURE SUA API KEY DO GEMINI AQUI
-        // Obtenha em: https://aistudio.google.com/app/apikey
-        this.GEMINI_API_KEY = 'AIzaSyDTDGb5kHolM0fqU6wWjQNX4Adf-ycfSw0';
-        
-        // ✅ INICIALIZAR CLIENTE GEMINI COM SDK OFICIAL
-        this.ai = new GoogleGenerativeAI(this.GEMINI_API_KEY);
-        
-        // ✅ CRIAR INSTÂNCIA DO MODELO
-        this.model = this.ai.getGenerativeModel({ 
-            model: 'gemini-1.5-flash'  // Modelo correto e gratuito
-        });
+       // ⚠️ CONFIGURE SUA API KEY DO GEMINI AQUI
+// Obtenha em: https://aistudio.google.com/app/apikey
+this.GEMINI_API_KEY = 'AIzaSyDTDGb5kHolM0fqU6wWjQNX4Adf-ycfSw0';
+
+// ✅ INICIALIZAR CLIENTE GEMINI COM SDK OFICIAL
+this.ai = new GoogleGenerativeAI(this.GEMINI_API_KEY);
+
+// ✅ CRIAR INSTÂNCIA DO MODELO - USAR GEMINI-PRO (GRATUITO E ESTÁVEL)
+this.model = this.ai.getGenerativeModel({ 
+    model: 'gemini-pro'
+});
+
 
         this.currentConversationId = null;
         this.conversations = [];
