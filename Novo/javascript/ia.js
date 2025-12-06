@@ -1,6 +1,6 @@
 // ia.js - Sistema de Chat com IA usando Google Gemini SDK Oficial (@google/genai)
 
-import { GoogleGenAI } from "https://esm.run/@google/genai";
+import { GoogleGenerativeAI } from "https://esm.run/@google/generative-ai";
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
 import { getDatabase, ref, get, set, remove } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
@@ -38,15 +38,13 @@ class TerraAIAssistant {
 
         // ⚠️ CONFIGURE SUA API KEY DO GEMINI AQUI
         // Obtenha em: https://aistudio.google.com/app/apikey
-        this.GEMINI_API_KEY = 'AIzaSyDTDGb5kHolM0fqU6wWjQNX4Adf-ycfSw0';
+        this.GEMINI_API_KEY = 'AIzaSyBd5IwIjS7pgrMh0xS96Tg0lUfKiOJ128Q';
         
         // ✅ INICIALIZAR CLIENTE GEMINI COM SDK NOVO @google/genai
-        this.ai = new GoogleGenAI({
-            apiKey: this.GEMINI_API_KEY
+       this.ai = new GoogleGenerativeAI(this.GEMINI_API_KEY);
+        this.model = this.ai.getGenerativeModel({ 
+        model: 'gemini-1.5-flash'
         });
-        
-        // ✅ MODELO GRATUITO DISPONÍVEL
-        this.MODEL_NAME = 'gemini-1.5-flash';
 
         this.currentConversationId = null;
         this.conversations = [];
