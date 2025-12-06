@@ -1093,6 +1093,34 @@ window.deleteSchedule = async function(scheduleId) {
   }
 };
 
+// Adicionar funcionalidade de expansão aos cards
+document.addEventListener('DOMContentLoaded', function() {
+    const deviceCards = document.querySelectorAll('.device-card');
+    
+    deviceCards.forEach(card => {
+        card.addEventListener('click', function(e) {
+            // Não expandir se clicar nos botões
+            if (e.target.closest('button')) return;
+            
+            // Fechar outros cards
+            deviceCards.forEach(c => {
+                if (c !== card) c.classList.remove('expanded');
+            });
+            
+            // Toggle do card clicado
+            card.classList.toggle('expanded');
+            
+            // Scroll suave para o card expandido
+            if (card.classList.contains('expanded')) {
+                setTimeout(() => {
+                    card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }, 100);
+            }
+        });
+    });
+});
+
+
 
 // ============================
 // LOG FINAL
