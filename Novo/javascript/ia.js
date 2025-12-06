@@ -46,7 +46,7 @@ class TerraAIAssistant {
         });
         
         // ✅ MODELO GRATUITO DISPONÍVEL
-        this.MODEL_NAME = 'gemini-2.0-flash-exp';
+        this.MODEL_NAME = 'gemini-1.5-flash';
 
         this.currentConversationId = null;
         this.conversations = [];
@@ -336,48 +336,43 @@ Qual é sua dúvida ou projeto?`;
     }
 
     // 🎯 FUNÇÃO PRINCIPAL - USANDO SDK NOVO @google/genai
-    async callGeminiAPI(userMessage) {
-        const conversation = this.conversations.find(c => c.id === this.currentConversationId);
-        const messages = conversation ? conversation.messages.slice(-10) : [];
+    // 🎯 FUNÇÃO CORRIGIDA - SUBSTITUA A FUNÇÃO INTEIRA
+async callGeminiAPI(userMessage) {
+    const conversation = this.conversations.find(c => c.id === this.currentConversationId);
+    const messages = conversation ? conversation.messages.slice(-10) : [];
 
-        // Construir histórico para o contexto
-        let conversationContext = this.systemPrompt + '\n\nHistórico da conversa:\n';
-        
-        messages.forEach(msg => {
-            if (msg.role === 'user') {
-                conversationContext += `Usuário: ${msg.content}\n`;
-            } else if (msg.role === 'assistant') {
-                conversationContext += `Terra: ${msg.content}\n`;
-            }
-        });
-        
-        conversationContext += `\nUsuário: ${userMessage}\nTerra:`;
-
-        try {
-            // ✅ USANDO SDK NOVO - MÉTODO CORRETO
-            const response = await this.ai.models.generateContent({
-                model: this.MODEL_NAME,
-                contents: [{
-                    role: 'user',
-                    parts: [{ text: conversationContext }]
-                }],
-                generationConfig: {
-                    temperature: 0.7,
-                    topK: 40,
-                    topP: 0.95,
-                    maxOutputTokens: 2048
-                }
-            });
-
-            const text = response.text;
-            console.log('✅ Resposta recebida com sucesso');
-            return text || "Desculpe, não consegui gerar uma resposta.";
-            
-        } catch (error) {
-            console.error('❌ Erro na chamada Gemini:', error);
-            throw error;
+    // Construir histórico
+    let conversationContext = this.systemPrompt + '\n\nHistórico:\n';
+    messages.forEach(msg => {
+        if (msg.role === 'user') {
+            conversationContext += `Usuário: ${msg.content}\n`;
+        } else if (msg.role === 'assistant') {
+            conversationContext += `Terra: ${msg.content}\n`;
         }
+    });
+    conversationContext += `\nUsuário: ${userMessage}`;
+
+    try {
+        // ✅ USANDO MÉTODO ESTÁVEL
+        const result = await this.model.generateContent(conversationContext);
+        const response = await result.response;
+        const text = response.text();
+        
+        console.log('✅ Resposta recebida!');
+        return text || "Desculpe, não consegui gerar uma resposta.";
+        
+    } catch (error) {
+        console.error('❌ Erro Gemini:', error);
+        
+        // Tratamento especial para rate limit
+        if (error.message && error.message.includes('429')) {
+            throw new Error('Aguarde 1 minuto antes de tentar novamente. Limite da API atingido. ⏰');
+        }
+        
+        throw error;
     }
+}
+
 
     async createNewConversationFirst() {
         const conversationId = 'conv_' + Date.now();
