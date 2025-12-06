@@ -12027,376 +12027,6 @@ body.dark-mode .schedules-grid:empty::after {
     }
 }
 /* ========================================
-   CARDS MINIMALISTAS COM EXPANSÃO PURA EM CSS
-   SEM ALTERAR HTML!
-   ======================================== */
-
-/* Container dos dispositivos */
-.devices-list {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-}
-
-/* ========================================
-   CARD MINIMIZADO - SÓ TÍTULO E STATUS
-   ======================================== */
-
-.device-card {
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(249, 250, 251, 0.9) 100%);
-    border: 2px solid transparent;
-    border-radius: 16px;
-    padding: 18px 24px;
-    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-    cursor: pointer;
-    position: relative;
-    overflow: hidden;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-}
-
-body.dark-mode .device-card {
-    background: linear-gradient(135deg, rgba(39, 39, 50, 0.95) 0%, rgba(30, 30, 46, 0.9) 100%);
-}
-
-/* Esconder tudo exceto h3 e span quando minimizado */
-.device-card > *:not(h3):not(h4) {
-    max-height: 0;
-    opacity: 0;
-    overflow: hidden;
-    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-    pointer-events: none;
-}
-
-/* Mostrar status sempre */
-.device-card > span {
-    max-height: 50px;
-    opacity: 1;
-    pointer-events: auto;
-}
-
-/* Efeito hover no card minimizado */
-.device-card:hover {
-    transform: translateX(6px);
-    border-color: rgba(75, 129, 201, 0.3);
-    box-shadow: 0 4px 16px rgba(75, 129, 201, 0.12),
-                0 2px 8px rgba(0, 0, 0, 0.06);
-}
-
-/* Barra lateral */
-.device-card::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 4px;
-    background: linear-gradient(180deg, var(--primary-400) 0%, var(--primary-600) 100%);
-    opacity: 0;
-    transition: opacity 0.3s ease;
-}
-
-.device-card:hover::before {
-    opacity: 1;
-}
-
-/* Seta indicadora */
-.device-card::after {
-    content: '›';
-    position: absolute;
-    top: 50%;
-    right: 24px;
-    transform: translateY(-50%);
-    font-size: 28px;
-    font-weight: 600;
-    color: var(--primary-500);
-    transition: all 0.35s ease;
-    opacity: 0.4;
-    pointer-events: none;
-}
-
-.device-card:hover::after {
-    opacity: 0.8;
-    right: 20px;
-}
-
-/* ========================================
-   NOME DO DISPOSITIVO - DESTAQUE
-   ======================================== */
-
-.device-card h3,
-.device-card h4 {
-    font-size: 20px !important;
-    font-weight: 900 !important;
-    color: var(--gray-800) !important;
-    margin: 0 !important;
-    letter-spacing: -0.5px !important;
-    line-height: 1.2 !important;
-    padding-right: 150px !important;
-    background: linear-gradient(135deg, var(--gray-800) 0%, var(--primary-700) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    transition: all 0.3s ease;
-}
-
-body.dark-mode .device-card h3,
-body.dark-mode .device-card h4 {
-    background: linear-gradient(135deg, var(--gray-800) 0%, var(--primary-400) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-}
-
-.device-card:hover h3,
-.device-card:hover h4 {
-    background: linear-gradient(135deg, var(--primary-600) 0%, var(--primary-500) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-}
-
-/* Badge de status - sempre visível */
-.device-card > span {
-    position: absolute !important;
-    top: 20px !important;
-    right: 60px !important;
-    display: inline-flex !important;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 16px;
-    border-radius: 20px;
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    white-space: nowrap;
-    transition: all 0.3s ease;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-    z-index: 2;
-}
-
-/* Status online */
-.device-card > span:contains("ONLINE"),
-.device-card > span[class*="online"] {
-    background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
-    color: #065f46;
-    border: 2px solid #6ee7b7;
-}
-
-/* Status offline */
-.device-card > span:contains("OFFLINE"),
-.device-card > span[class*="offline"] {
-    background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
-    color: #991b1b;
-    border: 2px solid #fca5a5;
-}
-
-/* ========================================
-   CARD EXPANDIDO - CLASSE .expanded
-   ======================================== */
-
-.device-card.expanded {
-    padding: 28px 30px;
-    border-color: var(--primary-400);
-    background: linear-gradient(135deg, 
-                rgba(239, 246, 255, 0.98) 0%, 
-                rgba(219, 234, 254, 0.95) 100%);
-    box-shadow: 0 12px 40px rgba(75, 129, 201, 0.2),
-                0 4px 16px rgba(0, 0, 0, 0.08);
-    transform: scale(1.01);
-    cursor: default;
-}
-
-body.dark-mode .device-card.expanded {
-    background: linear-gradient(135deg, 
-                rgba(75, 129, 201, 0.18) 0%, 
-                rgba(75, 129, 201, 0.1) 100%);
-    border-color: var(--primary-500);
-}
-
-/* Mostrar todo o conteúdo quando expandido */
-.device-card.expanded > *:not(h3):not(h4) {
-    max-height: 1000px;
-    opacity: 1;
-    margin-top: 20px;
-    pointer-events: auto;
-}
-
-.device-card.expanded > p:first-of-type {
-    margin-top: 12px;
-}
-
-/* Nome maior quando expandido */
-.device-card.expanded h3,
-.device-card.expanded h4 {
-    font-size: 24px !important;
-    margin-bottom: 8px !important;
-}
-
-/* Status reposicionado */
-.device-card.expanded > span {
-    top: 24px !important;
-    right: 70px !important;
-    padding: 10px 20px !important;
-    font-size: 12px !important;
-}
-
-/* Seta rotacionada */
-.device-card.expanded::before {
-    opacity: 1;
-    width: 5px;
-}
-
-.device-card.expanded::after {
-    transform: translateY(-50%) rotate(90deg);
-    opacity: 1;
-}
-
-/* ========================================
-   ESTILO DOS ELEMENTOS INTERNOS
-   ======================================== */
-
-/* Parágrafos (ID, Local, Fluxo) */
-.device-card p {
-    background: white;
-    padding: 14px 16px;
-    border-radius: 12px;
-    border: 2px solid var(--gray-100);
-    font-size: 13px;
-    color: var(--gray-600);
-    transition: all 0.3s ease;
-    position: relative;
-    overflow: hidden;
-}
-
-body.dark-mode .device-card p {
-    background: var(--gray-100);
-    border-color: var(--gray-300);
-}
-
-.device-card p::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle, var(--primary-50) 0%, transparent 70%);
-    opacity: 0;
-    transition: opacity 0.3s ease;
-}
-
-.device-card p:hover {
-    transform: translateY(-3px);
-    border-color: var(--primary-300);
-    box-shadow: 0 8px 20px rgba(75, 129, 201, 0.15);
-}
-
-.device-card p:hover::before {
-    opacity: 1;
-}
-
-/* Botões */
-.device-card button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    padding: 14px 22px;
-    border-radius: 12px;
-    font-size: 14px;
-    font-weight: 700;
-    letter-spacing: 0.3px;
-    cursor: pointer;
-    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-    border: none;
-    margin-right: 10px;
-    margin-top: 10px;
-}
-
-/* Botão Configurar */
-.device-card button:first-of-type {
-    background: linear-gradient(135deg, var(--primary-500) 0%, var(--primary-700) 100%);
-    color: white;
-    box-shadow: 0 4px 16px rgba(75, 129, 201, 0.35);
-}
-
-.device-card button:first-of-type:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 24px rgba(75, 129, 201, 0.45);
-}
-
-/* Botão Remover */
-.device-card button:last-of-type {
-    background: white;
-    color: var(--error);
-    border: 2px solid var(--error-light);
-    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.15);
-}
-
-body.dark-mode .device-card button:last-of-type {
-    background: var(--gray-100);
-}
-
-.device-card button:last-of-type:hover {
-    background: var(--error);
-    color: white;
-    border-color: var(--error);
-    transform: translateY(-3px);
-    box-shadow: 0 8px 24px rgba(239, 68, 68, 0.4);
-    animation: shake 0.5s ease;
-}
-
-@keyframes shake {
-    0%, 100% { transform: translateY(-3px) translateX(0); }
-    25% { transform: translateY(-3px) translateX(-4px); }
-    75% { transform: translateY(-3px) translateX(4px); }
-}
-
-/* ========================================
-   RESPONSIVIDADE
-   ======================================== */
-
-@media (max-width: 768px) {
-    .device-card h3,
-    .device-card h4 {
-        font-size: 18px !important;
-        padding-right: 130px !important;
-    }
-    
-    .device-card > span {
-        font-size: 10px !important;
-        padding: 6px 12px !important;
-        right: 50px !important;
-    }
-    
-    .device-card button {
-        width: 100%;
-        margin-right: 0;
-    }
-}
-
-/* ========================================
-   ANIMAÇÃO DE ENTRADA
-   ======================================== */
-
-.device-card.expanded {
-    animation: expandIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@keyframes expandIn {
-    from {
-        opacity: 0.8;
-        transform: scale(0.98);
-    }
-    to {
-        opacity: 1;
-        transform: scale(1.01);
-    }
-}
-
-/* Prevenir clique durante animação */
-.device-card.animating {
-    pointer-events: none;
-}
-/* ========================================
    CORREÇÃO: LIMITAR ALTURA DOS DISPOSITIVOS
    ======================================== */
 
@@ -12636,4 +12266,362 @@ body.dark-mode .section-content::after {
     color: var(--gray-400);
     font-size: 14px;
     font-weight: 600;
+}
+/* ========================================
+   CARDS MINIMALISTAS - CORRIGIDO
+   ======================================== */
+
+.devices-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-right: 8px;
+}
+
+/* ========================================
+   CARD MINIMIZADO - MOSTRAR SÓ NOME E STATUS
+   ======================================== */
+
+.device-card {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(249, 250, 251, 0.9) 100%);
+    border: 2px solid transparent;
+    border-radius: 16px;
+    padding: 18px 24px;
+    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    min-height: 70px;
+    display: flex;
+    flex-direction: column;
+}
+
+body.dark-mode .device-card {
+    background: linear-gradient(135deg, rgba(39, 39, 50, 0.95) 0%, rgba(30, 30, 46, 0.9) 100%);
+}
+
+/* ESCONDER todos os elementos por padrão (exceto nome) */
+.device-card p,
+.device-card button {
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    margin: 0;
+    padding: 0;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+}
+
+/* MOSTRAR SEMPRE o nome (h3/h4) */
+.device-card h3,
+.device-card h4 {
+    font-size: 20px !important;
+    font-weight: 900 !important;
+    color: var(--gray-800) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    padding-right: 150px !important;
+    letter-spacing: -0.5px !important;
+    line-height: 1.2 !important;
+    background: linear-gradient(135deg, var(--gray-800) 0%, var(--primary-700) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    transition: all 0.3s ease;
+    max-height: none !important;
+    opacity: 1 !important;
+    flex-shrink: 0;
+}
+
+body.dark-mode .device-card h3,
+body.dark-mode .device-card h4 {
+    background: linear-gradient(135deg, var(--gray-800) 0%, var(--primary-400) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.device-card:hover h3,
+.device-card:hover h4 {
+    background: linear-gradient(135deg, var(--primary-600) 0%, var(--primary-500) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* MOSTRAR SEMPRE o status (primeiro span) */
+.device-card > span:first-of-type {
+    position: absolute !important;
+    top: 18px !important;
+    right: 60px !important;
+    display: inline-flex !important;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px !important;
+    border-radius: 20px;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    z-index: 2;
+    max-height: none !important;
+    opacity: 1 !important;
+    margin: 0 !important;
+}
+
+/* Hover no card minimizado */
+.device-card:hover {
+    transform: translateX(6px);
+    border-color: rgba(75, 129, 201, 0.3);
+    box-shadow: 0 4px 16px rgba(75, 129, 201, 0.12),
+                0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+/* Barra lateral */
+.device-card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: linear-gradient(180deg, var(--primary-400) 0%, var(--primary-600) 100%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.device-card:hover::before {
+    opacity: 1;
+}
+
+/* Seta indicadora */
+.device-card::after {
+    content: '›';
+    position: absolute;
+    top: 50%;
+    right: 24px;
+    transform: translateY(-50%);
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--primary-500);
+    transition: all 0.35s ease;
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+.device-card:hover::after {
+    opacity: 0.8;
+    right: 20px;
+}
+
+/* ========================================
+   CARD EXPANDIDO
+   ======================================== */
+
+.device-card.expanded {
+    padding: 28px 30px;
+    border-color: var(--primary-400);
+    background: linear-gradient(135deg, 
+                rgba(239, 246, 255, 0.98) 0%, 
+                rgba(219, 234, 254, 0.95) 100%);
+    box-shadow: 0 12px 40px rgba(75, 129, 201, 0.2),
+                0 4px 16px rgba(0, 0, 0, 0.08);
+    transform: scale(1.01);
+    cursor: default;
+    max-height: 600px;
+    overflow-y: auto;
+}
+
+body.dark-mode .device-card.expanded {
+    background: linear-gradient(135deg, 
+                rgba(75, 129, 201, 0.18) 0%, 
+                rgba(75, 129, 201, 0.1) 100%);
+    border-color: var(--primary-500);
+}
+
+/* MOSTRAR todo o conteúdo quando expandido */
+.device-card.expanded p,
+.device-card.expanded button {
+    max-height: 200px;
+    opacity: 1;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    pointer-events: auto;
+}
+
+.device-card.expanded button {
+    padding: 14px 22px;
+    margin-right: 10px;
+    margin-top: 10px;
+    display: inline-flex;
+}
+
+/* Nome maior quando expandido */
+.device-card.expanded h3,
+.device-card.expanded h4 {
+    font-size: 24px !important;
+    margin-bottom: 8px !important;
+}
+
+/* Status reposicionado quando expandido */
+.device-card.expanded > span:first-of-type {
+    top: 24px !important;
+    right: 70px !important;
+    padding: 10px 20px !important;
+    font-size: 12px !important;
+}
+
+/* Seta rotacionada quando expandido */
+.device-card.expanded::before {
+    opacity: 1;
+    width: 5px;
+}
+
+.device-card.expanded::after {
+    transform: translateY(-50%) rotate(90deg);
+    opacity: 1;
+}
+
+/* ========================================
+   ESTILO DOS PARÁGRAFOS (INFO)
+   ======================================== */
+
+.device-card p {
+    background: white;
+    border-radius: 12px;
+    border: 2px solid var(--gray-100);
+    font-size: 13px;
+    color: var(--gray-600);
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+body.dark-mode .device-card p {
+    background: var(--gray-100);
+    border-color: var(--gray-300);
+}
+
+.device-card.expanded p::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle, var(--primary-50) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.device-card.expanded p:hover {
+    transform: translateY(-3px);
+    border-color: var(--primary-300);
+    box-shadow: 0 8px 20px rgba(75, 129, 201, 0.15);
+}
+
+.device-card.expanded p:hover::before {
+    opacity: 1;
+}
+
+/* ========================================
+   BOTÕES
+   ======================================== */
+
+.device-card button {
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    border: none;
+}
+
+/* Botão Configurar */
+.device-card button:first-of-type {
+    background: linear-gradient(135deg, var(--primary-500) 0%, var(--primary-700) 100%);
+    color: white;
+    box-shadow: 0 4px 16px rgba(75, 129, 201, 0.35);
+}
+
+.device-card.expanded button:first-of-type:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(75, 129, 201, 0.45);
+}
+
+/* Botão Remover */
+.device-card button:last-of-type {
+    background: white;
+    color: var(--error);
+    border: 2px solid var(--error-light) !important;
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.15);
+}
+
+body.dark-mode .device-card button:last-of-type {
+    background: var(--gray-100);
+}
+
+.device-card.expanded button:last-of-type:hover {
+    background: var(--error);
+    color: white;
+    border-color: var(--error) !important;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(239, 68, 68, 0.4);
+    animation: shake 0.5s ease;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateY(-3px) translateX(0); }
+    25% { transform: translateY(-3px) translateX(-4px); }
+    75% { transform: translateY(-3px) translateX(4px); }
+}
+
+/* ========================================
+   RESPONSIVIDADE
+   ======================================== */
+
+@media (max-width: 768px) {
+    .device-card h3,
+    .device-card h4 {
+        font-size: 18px !important;
+        padding-right: 130px !important;
+    }
+    
+    .device-card > span:first-of-type {
+        font-size: 10px !important;
+        padding: 6px 12px !important;
+        right: 50px !important;
+    }
+    
+    .device-card.expanded button {
+        width: 100%;
+        margin-right: 0;
+    }
+}
+
+/* ========================================
+   ANIMAÇÃO
+   ======================================== */
+
+.device-card.expanded {
+    animation: expandIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes expandIn {
+    from {
+        opacity: 0.8;
+        transform: scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1.01);
+    }
+}
+
+.device-card.animating {
+    pointer-events: none;
 }
