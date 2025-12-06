@@ -1,7 +1,9 @@
-// ia.js - Sistema de Chat com IA usando Google Gemini SDK Oficial (@google/genai)
+// ia.js - Sistema de Chat com IA usando Google Gemini SDK Oficial (@google/generative-ai)
+
 import { GoogleGenerativeAI } from "https://esm.run/@google/generative-ai";
+
 import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
-import { getDatabase, ref, get, set, push, onValue, off } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+import { getDatabase, ref, get, set, push, onValue, off, remove } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
 import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check.js";
 
 const firebaseConfig = {
@@ -24,6 +26,7 @@ const appCheck = initializeAppCheck(app, {
 });
 
 const database = getDatabase(app);
+
 class TerraAIAssistant {
     constructor() {
         // Verificar usuário logado
@@ -40,9 +43,11 @@ class TerraAIAssistant {
         // ✅ INICIALIZAR CLIENTE GEMINI COM SDK OFICIAL
         this.ai = new GoogleGenerativeAI(this.GEMINI_API_KEY);
         
-        // ✅ MODELO GRATUITO DISPONÍVEL - gemini-2.5-flash
-        this.MODEL_NAME = 'gemini-2.5-flash';
-        
+        // ✅ CRIAR INSTÂNCIA DO MODELO
+        this.model = this.ai.getGenerativeModel({ 
+            model: 'gemini-1.5-flash'  // Modelo correto e gratuito
+        });
+
         this.currentConversationId = null;
         this.conversations = [];
         this.isTyping = false;
@@ -58,6 +63,7 @@ PERSONALIDADE:
 - Linguagem clara e acessível, mas tecnicamente precisa
 
 CONHECIMENTO ESPECIALIZADO EM IRRIGAÇÃO:
+
 🌊 SISTEMAS DE IRRIGAÇÃO:
 - Gotejamento: 2-8 L/h por gotejador, eficiência 90-95%
 - Microaspersão: 20-200 L/h por aspersor, raio 2-6m
@@ -160,7 +166,7 @@ Responda sempre em português brasileiro e mantenha o foco em soluções prátic
     }
 
     setupEventListeners() {
-        console.log('Configurando event listeners...');
+        console.log('✅ Configurando event listeners...');
         
         const sendBtn = document.getElementById('sendBtn');
         const newChatBtn = document.getElementById('newChatBtn');
@@ -191,11 +197,10 @@ Responda sempre em português brasileiro e mantenha o foco em soluções prátic
                     this.sendMessage();
                 }
             };
-            
+
             messageInput.oninput = (e) => {
                 e.target.style.height = 'auto';
                 e.target.style.height = e.target.scrollHeight + 'px';
-                
                 if (sendBtn) {
                     sendBtn.disabled = !e.target.value.trim();
                 }
@@ -221,7 +226,7 @@ Responda sempre em português brasileiro e mantenha o foco em soluções prátic
         if (userName && this.currentUser) {
             userName.textContent = this.currentUser.nome || 'Usuário';
         }
-        
+
         const welcomeScreen = document.getElementById('welcomeScreen');
         const messagesContainer = document.getElementById('messagesContainer');
         
@@ -265,7 +270,7 @@ Qual é sua dúvida ou projeto?`;
     async createNewConversationWithMessage(botMessage) {
         const conversationId = 'conv_' + Date.now();
         this.currentConversationId = conversationId;
-        
+
         const newConversation = {
             id: conversationId,
             title: 'Nova conversa',
@@ -287,9 +292,9 @@ Qual é sua dúvida ou projeto?`;
     async sendMessage() {
         const messageInput = document.getElementById('messageInput');
         const sendBtn = document.getElementById('sendBtn');
-        
+
         if (!messageInput) {
-            console.error('messageInput não encontrado');
+            console.error('❌ messageInput não encontrado');
             return;
         }
 
@@ -307,16 +312,15 @@ Qual é sua dúvida ou projeto?`;
         this.showTypingIndicator();
 
         try {
-            // 🚀 CHAMADA USANDO SDK OFICIAL @google/genai
+            // 🚀 CHAMADA USANDO SDK OFICIAL @google/generative-ai
             const response = await this.callGeminiAPI(message);
-            
             this.hideTypingIndicator();
             this.addMessage('assistant', response);
             await this.saveCurrentConversation();
         } catch (error) {
-            console.error('Erro ao obter resposta:', error);
+            console.error('❌ Erro ao obter resposta:', error);
             this.hideTypingIndicator();
-            
+
             let errorMessage = "Desculpe, ocorreu um erro ao processar sua mensagem. ";
             
             if (error.message.includes('API_KEY_INVALID') || error.message.includes('401')) {
@@ -326,18 +330,19 @@ Qual é sua dúvida ou projeto?`;
             } else {
                 errorMessage += `Erro: ${error.message} 🤔`;
             }
-            
+
             this.addMessage('assistant', errorMessage);
         }
     }
 
-    // 🎯 FUNÇÃO PRINCIPAL - USANDO SDK OFICIAL @google/genai
+    // 🎯 FUNÇÃO PRINCIPAL - USANDO SDK OFICIAL @google/generative-ai (CORRIGIDA)
     async callGeminiAPI(userMessage) {
         const conversation = this.conversations.find(c => c.id === this.currentConversationId);
         const messages = conversation ? conversation.messages.slice(-10) : [];
 
         // Construir histórico para o contexto
         let conversationContext = this.systemPrompt + '\n\nHistórico da conversa:\n';
+        
         messages.forEach(msg => {
             if (msg.role === 'user') {
                 conversationContext += `Usuário: ${msg.content}\n`;
@@ -345,25 +350,29 @@ Qual é sua dúvida ou projeto?`;
                 conversationContext += `Terra: ${msg.content}\n`;
             }
         });
+        
         conversationContext += `\nUsuário: ${userMessage}\nTerra:`;
 
         try {
-            // ✅ USANDO SDK OFICIAL - MÉTODO generateContent
-            const response = await this.ai.models.generateContent({
-                model: this.MODEL_NAME,
-                contents: conversationContext,
-                config: {
+            // ✅ USANDO SDK OFICIAL - MÉTODO CORRETO
+            const result = await this.model.generateContent({
+                contents: [{
+                    role: 'user',
+                    parts: [{ text: conversationContext }]
+                }],
+                generationConfig: {
                     temperature: 0.7,
                     topK: 40,
                     topP: 0.95,
-                    maxOutputTokens: 2048,
+                    maxOutputTokens: 2048
                 }
             });
 
-            console.log('✅ Resposta recebida:', response);
+            const response = result.response;
+            const text = response.text();
             
-            // ✅ EXTRAIR TEXTO DA RESPOSTA
-            return response.text || "Desculpe, não consegui gerar uma resposta.";
+            console.log('✅ Resposta recebida com sucesso');
+            return text || "Desculpe, não consegui gerar uma resposta.";
             
         } catch (error) {
             console.error('❌ Erro na chamada Gemini:', error);
@@ -374,7 +383,7 @@ Qual é sua dúvida ou projeto?`;
     async createNewConversationFirst() {
         const conversationId = 'conv_' + Date.now();
         this.currentConversationId = conversationId;
-        
+
         const newConversation = {
             id: conversationId,
             title: 'Nova conversa',
@@ -452,11 +461,10 @@ Qual é sua dúvida ou projeto?`;
         formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
         formatted = formatted.replace(/^💧\s(.+)/gm, '<div style="margin-left: 20px;">💧 $1</div>');
         formatted = formatted.replace(/^⚡\s(.+)/gm, '<div style="margin-left: 20px;">⚡ $1</div>');
-        formatted = formatted.replace(/^🌱\s(.+)/gm, '<div style="margin-left: 20px;">🌱 $1</div>');
         formatted = formatted.replace(/^🤖\s(.+)/gm, '<div style="margin-left: 20px;">🤖 $1</div>');
-        formatted = formatted.replace(/^📊\s(.+)/gm, '<div style="margin-left: 20px;">📊 $1</div>');
-        formatted = formatted.replace(/^💡\s(.+)/gm, '<div style="margin-left: 20px;">💡 $1</div>');
-        
+        formatted = formatted.replace(/^🌱\s(.+)/gm, '<div style="margin-left: 20px;">🌱 $1</div>');
+        formatted = formatted.replace(/^💧\s(.+)/gm, '<div style="margin-left: 20px;">💧 $1</div>');
+        formatted = formatted.replace(/^💰\s(.+)/gm, '<div style="margin-left: 20px;">💰 $1</div>');
         return formatted;
     }
 
@@ -475,13 +483,11 @@ Qual é sua dúvida ou projeto?`;
 
         const contentDiv = document.createElement('div');
         contentDiv.className = 'message-content';
-        contentDiv.innerHTML = `
-            <div class="typing-dots">
-                <span class="typing-dot"></span>
-                <span class="typing-dot"></span>
-                <span class="typing-dot"></span>
-            </div>
-        `;
+        contentDiv.innerHTML = `<div class="typing-dots">
+            <span class="typing-dot"></span>
+            <span class="typing-dot"></span>
+            <span class="typing-dot"></span>
+        </div>`;
 
         typingDiv.appendChild(avatar);
         typingDiv.appendChild(contentDiv);
@@ -507,12 +513,11 @@ Qual é sua dúvida ou projeto?`;
     showConversation() {
         const welcomeScreen = document.getElementById('welcomeScreen');
         const messagesContainer = document.getElementById('messagesContainer');
-        
+
         if (welcomeScreen) welcomeScreen.style.display = 'none';
-        if (messagesContainer) {
-            messagesContainer.style.display = 'block';
-            messagesContainer.innerHTML = '';
-        }
+        if (messagesContainer) messagesContainer.style.display = 'block';
+
+        messagesContainer.innerHTML = '';
 
         const conversation = this.conversations.find(c => c.id === this.currentConversationId);
         if (conversation && conversation.messages) {
@@ -529,12 +534,12 @@ Qual é sua dúvida ou projeto?`;
 
     async saveConversationToFirebase(conversation) {
         if (!this.currentUser || !this.currentUser.uid) return;
-        
+
         try {
             const conversationRef = ref(database, `users/${this.currentUser.uid}/conversations/${conversation.id}`);
             await set(conversationRef, conversation);
         } catch (error) {
-            console.error('Erro ao salvar conversa:', error);
+            console.error('❌ Erro ao salvar conversa:', error);
         }
     }
 
@@ -544,7 +549,7 @@ Qual é sua dúvida ou projeto?`;
         try {
             const conversationsRef = ref(database, `users/${this.currentUser.uid}/conversations`);
             const snapshot = await get(conversationsRef);
-            
+
             if (snapshot.exists()) {
                 const data = snapshot.val();
                 this.conversations = Object.values(data).sort((a, b) => 
@@ -552,7 +557,7 @@ Qual é sua dúvida ou projeto?`;
                 );
             }
         } catch (error) {
-            console.error('Erro ao carregar conversas:', error);
+            console.error('❌ Erro ao carregar conversas:', error);
         }
     }
 
@@ -566,6 +571,7 @@ Qual é sua dúvida ou projeto?`;
         }
 
         conversationsList.innerHTML = '';
+
         this.conversations.forEach(conversation => {
             const conversationDiv = document.createElement('div');
             conversationDiv.className = `conversation-item ${conversation.id === this.currentConversationId ? 'active' : ''}`;
@@ -574,13 +580,13 @@ Qual é sua dúvida ou projeto?`;
                 <div class="conversation-title">${conversation.title}</div>
                 <div class="conversation-preview">${new Date(conversation.updatedAt).toLocaleDateString('pt-BR')}</div>
             `;
-            
+
             conversationDiv.onclick = () => {
                 this.currentConversationId = conversation.id;
                 this.showConversation();
                 this.updateConversationsList();
             };
-            
+
             conversationsList.appendChild(conversationDiv);
         });
     }
@@ -612,7 +618,7 @@ Qual é sua dúvida ou projeto?`;
                 const conversationsRef = ref(database, `users/${this.currentUser.uid}/conversations`);
                 await remove(conversationsRef);
             }
-            
+
             this.conversations = [];
             this.currentConversationId = null;
             this.updateConversationsList();
@@ -620,7 +626,7 @@ Qual é sua dúvida ou projeto?`;
             
             alert('Histórico limpo com sucesso!');
         } catch (error) {
-            console.error('Erro ao limpar histórico:', error);
+            console.error('❌ Erro ao limpar histórico:', error);
             alert('Erro ao limpar histórico. Tente novamente.');
         }
     }
