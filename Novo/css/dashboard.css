@@ -12292,7 +12292,7 @@ body.dark-mode .section-content::after {
     position: relative;
     overflow: hidden;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-    min-height: 70px;
+    min-height: 50px;
     display: flex;
     flex-direction: column;
 }
