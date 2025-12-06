@@ -1762,45 +1762,9 @@
 <script>(function() {
     'use strict';
     
-    function initExpandableCards() {
-        const devicesGrid = document.getElementById('devicesGrid');
-        if (!devicesGrid) return;
-        
-        devicesGrid.addEventListener('click', function(e) {
-            const card = e.target.closest('.device-card');
-            if (!card) return;
-            
-            if (e.target.closest('button')) {
-                e.stopPropagation();
-                return;
-            }
-            
-            if (card.classList.contains('animating')) return;
-            
-            card.classList.add('animating');
-            
-            const allCards = devicesGrid.querySelectorAll('.device-card');
-            allCards.forEach(c => {
-                if (c !== card) c.classList.remove('expanded');
-            });
-            
-            card.classList.toggle('expanded');
-            
-            setTimeout(() => {
-                card.classList.remove('animating');
-            }, 400);
-        });
-    }
-    
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initExpandableCards);
-    } else {
-        initExpandableCards();
-    }
-})();
-// Adicionar ao JavaScript existente
-(function() {
-    'use strict';
+    // ========================================
+    // EXPANDIR/MINIMIZAR CARDS - CORRIGIDO
+    // ========================================
     
     function initExpandableCards() {
         const devicesGrid = document.getElementById('devicesGrid');
@@ -1808,24 +1772,33 @@
         
         devicesGrid.addEventListener('click', function(e) {
             const card = e.target.closest('.device-card');
+            
+            // Se não clicou em um card, retornar
             if (!card) return;
             
-            if (e.target.closest('button')) {
-                e.stopPropagation();
+            // Se clicou em um botão, não fazer nada
+            if (e.target.tagName === 'BUTTON' || e.target.closest('button')) {
                 return;
             }
             
+            // Prevenir cliques durante animação
             if (card.classList.contains('animating')) return;
             
+            // Marcar como em animação
             card.classList.add('animating');
             
+            // Fechar outros cards
             const allCards = devicesGrid.querySelectorAll('.device-card');
             allCards.forEach(c => {
-                if (c !== card) c.classList.remove('expanded');
+                if (c !== card) {
+                    c.classList.remove('expanded');
+                }
             });
             
+            // Toggle este card
             card.classList.toggle('expanded');
             
+            // Remover flag após animação
             setTimeout(() => {
                 card.classList.remove('animating');
             }, 400);
@@ -1833,7 +1806,7 @@
     }
     
     // ========================================
-    // DETECTAR SCROLL E MOSTRAR INDICADORES
+    // INDICADORES DE SCROLL
     // ========================================
     
     function initScrollIndicators() {
@@ -1845,14 +1818,14 @@
             const scrollHeight = sectionContent.scrollHeight;
             const clientHeight = sectionContent.clientHeight;
             
-            // Adicionar classe quando rolar para baixo
+            // Sombra superior
             if (scrollTop > 20) {
                 sectionContent.classList.add('scrolled');
             } else {
                 sectionContent.classList.remove('scrolled');
             }
             
-            // Adicionar classe quando há mais conteúdo abaixo
+            // Sombra inferior
             if (scrollTop + clientHeight < scrollHeight - 20) {
                 sectionContent.classList.add('has-more');
             } else {
@@ -1861,36 +1834,43 @@
         }
         
         sectionContent.addEventListener('scroll', updateScrollIndicators);
-        
-        // Verificar inicialmente
         updateScrollIndicators();
         
-        // Verificar novamente após carregar dispositivos
+        // Verificar após carregar dispositivos
         setTimeout(updateScrollIndicators, 500);
         
-        // Observar mudanças no conteúdo
+        // Observar mudanças
         const observer = new MutationObserver(updateScrollIndicators);
         const devicesGrid = document.getElementById('devicesGrid');
         if (devicesGrid) {
-            observer.observe(devicesGrid, { childList: true, subtree: true });
+            observer.observe(devicesGrid, { 
+                childList: true, 
+                subtree: true 
+            });
         }
     }
     
     // ========================================
-    // INICIALIZAR TUDO
+    // INICIALIZAR QUANDO O DOM ESTIVER PRONTO
     // ========================================
     
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', function() {
-            initExpandableCards();
-            initScrollIndicators();
-        });
-    } else {
+    function init() {
+        console.log('Inicializando cards expansíveis...');
         initExpandableCards();
         initScrollIndicators();
     }
+    
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+    
+    // Se houver conflito com outro JS, tente também:
+    window.addEventListener('load', function() {
+        setTimeout(init, 100);
+    });
 })();
-
 </script>
 
 <!-- MODAL DISPOSITIVO -->
