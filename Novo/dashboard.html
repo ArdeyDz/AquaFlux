@@ -1820,25 +1820,6 @@
     </div>
 </div>
 
-<script>document.addEventListener('DOMContentLoaded', function() {
-    const deviceCards = document.querySelectorAll('.device-card');
-    
-    deviceCards.forEach(card => {
-        card.addEventListener('click', function(e) {
-            // Não expandir se clicar nos botões
-            if (e.target.closest('button')) return;
-            
-            // Fechar outros cards
-            deviceCards.forEach(c => {
-                if (c !== card) c.classList.remove('expanded');
-            });
-            
-            // Toggle do card clicado
-            card.classList.toggle('expanded');
-        });
-    });
-});
-</script>
 
 <!-- MODAL AGENDAMENTO -->
 <div class="modal-overlay" id="scheduleModal">
