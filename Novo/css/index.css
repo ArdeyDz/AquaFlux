@@ -217,6 +217,7 @@ nav {
   margin-top: -275px;
   text-transform: uppercase;
   letter-spacing: clamp(2px, 1vw, 8px);
+   -webkit-background-clip: text;
 }
 
 .subtitle {
