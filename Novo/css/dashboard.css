@@ -12481,25 +12481,220 @@ body.dark-mode .device-card h4 {
     transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
     pointer-events: none;
 }
+/* ========================================
+   CARD EXPANDIDO - INFORMAÇÕES IGUAIS
+   ======================================== */
+
+.device-card.expanded p {
+    background: white;
+    border-radius: 12px;
+    border: 2px solid var(--gray-100);
+    font-size: 14px;
+    color: var(--gray-700);
+    transition: all 0.3s ease;
+    position: relative;
+    line-height: 1.6;
+    
+    /* TAMANHO IGUAL PARA TODOS */
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    font-weight: 500;
+}
+
+body.dark-mode .device-card.expanded p {
+    background: var(--gray-100);
+    border-color: var(--gray-300);
+    color: var(--gray-800);
+}
+
+/* Labels dentro dos parágrafos */
+.device-card.expanded p strong {
+    font-weight: 700;
+    color: var(--primary-600);
+    margin-right: 8px;
+}
+
+body.dark-mode .device-card.expanded p strong {
+    color: var(--primary-500);
+}
 
 /* ========================================
-   CARD EXPANDIDO - LAYOUT VERTICAL
+   BOTÕES COM ÍCONES SVG BONITOS
+   ======================================== */
+
+.device-card button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    border: none;
+    position: relative;
+}
+
+/* Botão Configurar com ícone SVG */
+.device-card button:first-of-type {
+    background: linear-gradient(135deg, var(--primary-500) 0%, var(--primary-700) 100%);
+    color: white;
+    box-shadow: 0 4px 16px rgba(75, 129, 201, 0.35);
+}
+
+/* Ícone de engrenagem (configurar) */
+.device-card button:first-of-type::before {
+    content: '';
+    width: 18px;
+    height: 18px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M12 1v6m0 6v6M1 12h6m6 0h6'/%3E%3Cpath d='m4.93 4.93 4.24 4.24m5.66 5.66 4.24 4.24M19.07 4.93l-4.24 4.24m-5.66 5.66-4.24 4.24'/%3E%3C/svg%3E");
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+.device-card.expanded button:first-of-type:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(75, 129, 201, 0.45);
+    background: linear-gradient(135deg, var(--primary-600) 0%, var(--primary-800) 100%);
+}
+
+.device-card.expanded button:first-of-type:active {
+    transform: translateY(-1px);
+}
+
+/* Botão Remover com ícone SVG */
+.device-card button:last-of-type {
+    background: white;
+    color: var(--error);
+    border: 2px solid var(--error-light) !important;
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.15);
+}
+
+/* Ícone de lixeira */
+.device-card button:last-of-type::before {
+    content: '';
+    width: 18px;
+    height: 18px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ef4444' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2m3 0v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6h14z'/%3E%3Cline x1='10' y1='11' x2='10' y2='17'/%3E%3Cline x1='14' y1='11' x2='14' y2='17'/%3E%3C/svg%3E");
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+body.dark-mode .device-card button:last-of-type {
+    background: var(--gray-100);
+}
+
+.device-card.expanded button:last-of-type:hover {
+    background: var(--error);
+    color: white;
+    border-color: var(--error) !important;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(239, 68, 68, 0.4);
+}
+
+/* Ícone de lixeira branco quando hover */
+.device-card.expanded button:last-of-type:hover::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2m3 0v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6h14z'/%3E%3Cline x1='10' y1='11' x2='10' y2='17'/%3E%3Cline x1='14' y1='11' x2='14' y2='17'/%3E%3C/svg%3E");
+}
+
+.device-card.expanded button:last-of-type:active {
+    transform: translateY(-1px);
+}
+
+/* ========================================
+   BADGE OFFLINE - CENTRALIZADO NO TOPO
+   ======================================== */
+
+.device-card.expanded > span:first-of-type {
+    position: absolute !important;
+    top: 28px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    right: auto !important;
+    padding: 10px 18px !important;
+    font-size: 12px !important;
+    z-index: 10;
+}
+
+/* ========================================
+   ÍCONE CORRETO - CHEVRON > ROTACIONADO
+   ======================================== */
+
+.device-card::after {
+    content: '';
+    grid-column: 3;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, 
+                var(--primary-500) 0%, 
+                var(--primary-600) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    position: relative;
+    box-shadow: 0 2px 8px rgba(75, 129, 201, 0.3);
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    opacity: 0.9;
+    
+    /* CHEVRON > */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 18px;
+}
+
+.device-card:hover::after {
+    transform: translateX(3px) scale(1.08);
+    box-shadow: 0 4px 16px rgba(75, 129, 201, 0.4);
+    opacity: 1;
+}
+
+.device-card:active::after {
+    transform: translateX(1px) scale(1.02);
+}
+
+/* QUANDO EXPANDIDO: ROTACIONA 90° (VIRA PARA BAIXO ∨) */
+.device-card.expanded::after {
+    position: absolute;
+    top: 28px;
+    right: 28px;
+    transform: rotate(90deg);
+    background-color: var(--primary-600);
+    opacity: 0.85;
+    /* MANTÉM O MESMO CHEVRON > */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E");
+    background-size: 16px;
+}
+
+.device-card.expanded:hover::after {
+    opacity: 1;
+    transform: rotate(90deg) scale(1.1);
+    background-color: var(--primary-700);
+}
+
+/* ========================================
+   LAYOUT DO CARD EXPANDIDO - MELHORADO
    ======================================== */
 
 .device-card.expanded {
-    /* MUDAR PARA FLEX VERTICAL */
-    display: flex;
+    display: flex !important;
     flex-direction: column;
     align-items: stretch;
     justify-content: flex-start;
-    gap: 20px;
-    
-    /* TAMANHO */
+    gap: 16px;
+    padding-top: 70px; /* Espaço para o badge centralizado */
     min-height: auto;
     max-height: 650px;
-    padding: 28px 30px;
-    
-    /* ESTILO */
+    padding-left: 30px;
+    padding-right: 30px;
+    padding-bottom: 28px;
     border-color: var(--primary-400);
     background: linear-gradient(135deg, 
                 rgba(239, 246, 255, 0.98) 0%, 
@@ -12518,581 +12713,77 @@ body.dark-mode .device-card.expanded {
     border-color: var(--primary-500);
 }
 
-/* Scrollbar do card expandido */
-.device-card.expanded::-webkit-scrollbar {
-    width: 8px;
-}
-
-.device-card.expanded::-webkit-scrollbar-track {
-    background: rgba(0, 0, 0, 0.05);
-    border-radius: 10px;
-}
-
-.device-card.expanded::-webkit-scrollbar-thumb {
-    background: var(--primary-400);
-    border-radius: 10px;
-}
-
-.device-card.expanded::-webkit-scrollbar-thumb:hover {
-    background: var(--primary-500);
-}
-
 /* Nome expandido */
 .device-card.expanded h3,
 .device-card.expanded h4 {
-    font-size: 24px !important;
-    margin-bottom: 4px !important;
+    font-size: 26px !important;
+    margin-bottom: 20px !important;
     white-space: normal;
-    max-width: calc(100% - 150px);
-    animation: none; /* Parar animação shimmer */
+    max-width: 100%;
+    text-align: center;
+    animation: none;
+    padding-right: 0 !important;
 }
 
-/* Status reposicionado */
-.device-card.expanded > span:first-of-type {
-    position: absolute !important;
-    top: 30px !important;
-    right: 80px !important;
-    padding: 10px 18px !important;
-    font-size: 12px !important;
-}
-
-/* Borda lateral expandida */
-.device-card.expanded::before {
-    height: 95%;
-}
-
-/* Ícone vira X quando expandido */
-.device-card.expanded::after {
-    position: absolute;
-    top: 30px;
-    right: 30px;
-    background: 
-        linear-gradient(135deg, var(--primary-600) 0%, var(--primary-700) 100%),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='18' y1='6' x2='6' y2='18'%3E%3C/line%3E%3Cline x1='6' y1='6' x2='18' y2='18'%3E%3C/line%3E%3C/svg%3E");
-    background-position: center;
-    background-repeat: no-repeat;
-    background-size: cover, 18px;
-    opacity: 0.8;
-}
-
-.device-card.expanded:hover::after {
-    opacity: 1;
-    transform: rotate(90deg) scale(1.1);
-}
-
-/* Mostrar conteúdo */
-.device-card.expanded p,
-.device-card.expanded button {
+/* Container das informações (ID, Local, Fluxo) */
+.device-card.expanded > p {
     display: block;
-    max-height: 200px;
-    opacity: 1;
-    padding: 14px 18px;
-    margin-bottom: 12px;
-    pointer-events: auto;
 }
 
-.device-card.expanded button {
+/* Container dos botões */
+.device-card.expanded > button {
     display: inline-flex;
-    padding: 14px 22px;
-    margin-right: 10px;
-    margin-top: 10px;
 }
 
 /* ========================================
-   ESTILOS DOS ELEMENTOS INTERNOS
+   GRID PARA AS INFORMAÇÕES (OPCIONAL)
    ======================================== */
 
-/* Parágrafos (ID, Local, Fluxo) */
-.device-card p {
-    background: white;
-    border-radius: 12px;
-    border: 2px solid var(--gray-100);
-    font-size: 13px;
-    color: var(--gray-600);
-    transition: all 0.3s ease;
-    position: relative;
-    line-height: 1.5;
-}
-
-body.dark-mode .device-card p {
-    background: var(--gray-100);
-    border-color: var(--gray-300);
-    color: var(--gray-800);
-}
-
-.device-card.expanded p::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle at top left, var(--primary-50) 0%, transparent 70%);
-    opacity: 0;
-    transition: opacity 0.3s ease;
-    border-radius: 12px;
-}
-
-.device-card.expanded p:hover {
-    transform: translateY(-3px);
-    border-color: var(--primary-300);
-    box-shadow: 0 8px 20px rgba(75, 129, 201, 0.15);
-}
-
-.device-card.expanded p:hover::before {
-    opacity: 1;
-}
-
-/* Botões */
-.device-card button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    border-radius: 12px;
-    font-size: 14px;
-    font-weight: 700;
-    letter-spacing: 0.3px;
-    cursor: pointer;
-    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-    border: none;
-}
-
-/* Botão Configurar/Editar */
-.device-card button:first-of-type {
-    background: linear-gradient(135deg, var(--primary-500) 0%, var(--primary-700) 100%);
-    color: white;
-    box-shadow: 0 4px 16px rgba(75, 129, 201, 0.35);
-}
-
-.device-card.expanded button:first-of-type:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 24px rgba(75, 129, 201, 0.45);
-    background: linear-gradient(135deg, var(--primary-600) 0%, var(--primary-800) 100%);
-}
-
-.device-card.expanded button:first-of-type:active {
-    transform: translateY(-1px);
-}
-
-/* Botão Remover/Excluir */
-.device-card button:last-of-type {
-    background: white;
-    color: var(--error);
-    border: 2px solid var(--error-light) !important;
-    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.15);
-}
-
-body.dark-mode .device-card button:last-of-type {
-    background: var(--gray-100);
-}
-
-.device-card.expanded button:last-of-type:hover {
-    background: var(--error);
-    color: white;
-    border-color: var(--error) !important;
-    transform: translateY(-3px);
-    box-shadow: 0 8px 24px rgba(239, 68, 68, 0.4);
-    animation: shakeButton 0.5s ease;
-}
-
-@keyframes shakeButton {
-    0%, 100% { transform: translateY(-3px) translateX(0); }
-    25% { transform: translateY(-3px) translateX(-3px); }
-    75% { transform: translateY(-3px) translateX(3px); }
-}
-
-.device-card.expanded button:last-of-type:active {
-    transform: translateY(-1px);
+/* Se quiser deixar ID, Local e Fluxo lado a lado em telas grandes */
+@media (min-width: 768px) {
+    .device-card.expanded {
+        display: grid !important;
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto 1fr auto;
+        gap: 16px;
+    }
+    
+    /* Container para as 3 informações */
+    .device-card.expanded > p {
+        grid-column: 1;
+    }
+    
+    /* Botões ficam no final */
+    .device-card.expanded > button {
+        grid-column: 1;
+    }
 }
 
 /* ========================================
    RESPONSIVIDADE
    ======================================== */
 
-@media (max-width: 1200px) {
-    .section-box {
-        max-height: calc(100vh - 180px);
-    }
-}
-
 @media (max-width: 768px) {
-    .section-box {
-        max-height: calc(100vh - 150px);
+    .device-card.expanded {
+        padding-top: 65px;
     }
     
-    .section-content {
-        padding: 20px;
+    .device-card.expanded > span:first-of-type {
+        top: 22px !important;
+        font-size: 11px !important;
+        padding: 8px 15px !important;
     }
     
-    .device-card {
-        grid-template-columns: 1fr auto auto;
-        padding: 16px 20px;
-        min-height: 58px;
-        max-height: 58px;
-        gap: 20px;
-    }
-    
-    .device-card h3,
-    .device-card h4 {
-        font-size: 17px !important;
-    }
-    
-    .device-card > span:first-of-type {
-        font-size: 10px !important;
-        padding: 7px 14px !important;
-        gap: 6px;
-    }
-    
-    .device-card > span:first-of-type::before {
-        width: 7px;
-        height: 7px;
-    }
-    
-    .device-card::after {
+    .device-card.expanded::after {
+        top: 22px;
+        right: 22px;
         width: 32px;
         height: 32px;
-        background-size: cover, 14px;
-    }
-    
-    .device-card.expanded {
-        max-height: 500px;
+        background-size: 14px;
     }
     
     .device-card.expanded button {
         width: 100%;
         margin-right: 0;
     }
-}
-
-@media (max-width: 480px) {
-    .section-box {
-        max-height: calc(100vh - 120px);
-    }
-    
-    .section-title {
-        padding: 18px 20px;
-        font-size: 18px;
-    }
-    
-    .device-card {
-        gap: 16px;
-        padding: 14px 18px;
-    }
-    
-    .device-card h3,
-    .device-card h4 {
-        font-size: 16px !important;
-    }
-}
-
-/* ========================================
-   ANIMAÇÕES
-   ======================================== */
-
-.device-card.expanded {
-    animation: expandCard 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@keyframes expandCard {
-    from {
-        opacity: 0.9;
-        transform: scale(0.98);
-    }
-    to {
-        opacity: 1;
-        transform: scale(1.01);
-    }
-}
-
-.device-card.animating {
-    pointer-events: none;
-}
-
-/* Animação de entrada dos cards */
-.device-card {
-    animation: fadeInUp 0.5s ease forwards;
-    opacity: 0;
-}
-
-.device-card:nth-child(1) { animation-delay: 0.05s; }
-.device-card:nth-child(2) { animation-delay: 0.1s; }
-.device-card:nth-child(3) { animation-delay: 0.15s; }
-.device-card:nth-child(4) { animation-delay: 0.2s; }
-.device-card:nth-child(5) { animation-delay: 0.25s; }
-
-@keyframes fadeInUp {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-/* ========================================
-   ESTADO VAZIO
-   ======================================== */
-
-.devices-list:empty::after {
-    content: 'Nenhum dispositivo cadastrado';
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 200px;
-    color: var(--gray-400);
-    font-size: 14px;
-    font-weight: 600;
-}
-/* ========================================
-   ÍCONE DE EXPANDIR - SVG SIMPLES E FUNCIONAL
-   ======================================== */
-/* ========================================
-   ÍCONE DE EXPANDIR - SETA BONITA
-   ======================================== */
-
-.device-card::after {
-    content: '';
-    
-    /* GRID */
-    grid-column: 3;
-    
-    /* TAMANHO */
-    width: 36px;
-    height: 36px;
-    
-    /* ESTILO */
-    border-radius: 50%;
-    background: linear-gradient(135deg, 
-                var(--primary-500) 0%, 
-                var(--primary-600) 100%);
-    
-    /* CENTRALIZAR */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    
-    /* SETA USANDO BORDER */
-    position: relative;
-    
-    /* EFEITOS */
-    box-shadow: 0 2px 8px rgba(75, 129, 201, 0.3);
-    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-    opacity: 0.9;
-}
-
-/* CRIAR SETA > COM PSEUDO-ELEMENTO */
-.device-card::after {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: 18px;
-}
-
-.device-card:hover::after {
-    transform: translateX(3px) scale(1.08);
-    box-shadow: 0 4px 16px rgba(75, 129, 201, 0.4);
-    opacity: 1;
-    background-color: var(--primary-600);
-}
-
-.device-card:active::after {
-    transform: translateX(1px) scale(1.02);
-}
-
-/* ========================================
-   ÍCONE VIRA X QUANDO EXPANDIDO
-   ======================================== */
-
-.device-card.expanded::after {
-    position: absolute;
-    top: 30px;
-    right: 30px;
-    background-color: var(--primary-600);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6L6 18M6 6l12 12'/%3E%3C/svg%3E");
-    background-size: 16px;
-    opacity: 0.85;
-    transform: rotate(0deg);
-}
-
-.device-card.expanded:hover::after {
-    opacity: 1;
-    transform: rotate(90deg) scale(1.1);
-    background-color: var(--primary-700);
-}
-
-/* ========================================
-   ANIMAÇÕES SUAVES E ELEGANTES
-   ======================================== */
-
-/* Remover animação de entrada problemática */
-.device-card {
-    animation: none;
-    opacity: 1;
-    transform: none;
-}
-
-/* Animação de expansão suave */
-.device-card.expanded {
-    animation: smoothExpand 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-}
-
-@keyframes smoothExpand {
-    0% {
-        transform: scale(1);
-        opacity: 1;
-    }
-    40% {
-        transform: scale(1.02);
-    }
-    100% {
-        transform: scale(1.01);
-        opacity: 1;
-    }
-}
-
-/* Animação de colapso */
-.device-card.collapsing {
-    animation: smoothCollapse 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-}
-
-@keyframes smoothCollapse {
-    0% {
-        transform: scale(1.01);
-    }
-    100% {
-        transform: scale(1);
-    }
-}
-
-/* Transição suave do conteúdo */
-.device-card p,
-.device-card button {
-    transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.device-card.expanded p,
-.device-card.expanded button {
-    animation: fadeInSlide 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-}
-
-@keyframes fadeInSlide {
-    0% {
-        opacity: 0;
-        transform: translateY(-10px);
-    }
-    100% {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-/* Hover no card minimizado - mais suave */
-.device-card:hover {
-    transform: translateX(4px);
-    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-/* Animação da borda lateral */
-.device-card::before {
-    transition: height 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-/* ========================================
-   TRANSIÇÕES DO BADGE
-   ======================================== */
-
-.device-card > span:first-of-type {
-    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.device-card:hover > span:first-of-type {
-    transform: scale(1.05);
-}
-
-/* ========================================
-   TRANSIÇÕES DO NOME
-   ======================================== */
-
-.device-card h3,
-.device-card h4 {
-    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.device-card:hover h3,
-.device-card:hover h4 {
-    transform: translateX(3px);
-}
-
-/* ========================================
-   LOADING STATE (OPCIONAL)
-   ======================================== */
-
-.device-card.animating {
-    pointer-events: none;
-    position: relative;
-}
-
-.device-card.animating::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: rgba(255, 255, 255, 0.1);
-    z-index: 100;
-    pointer-events: none;
-}
-
-/* ========================================
-   REMOVER ANIMAÇÕES ANTIGAS
-   ======================================== */
-
-/* Remover delays de entrada */
-.device-card:nth-child(1),
-.device-card:nth-child(2),
-.device-card:nth-child(3),
-.device-card:nth-child(4),
-.device-card:nth-child(5) {
-    animation-delay: 0s !important;
-}
-
-/* ========================================
-   EFEITO DE BOUNCE NOS BOTÕES
-   ======================================== */
-
-.device-card.expanded button:hover {
-    animation: gentleBounce 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-@keyframes gentleBounce {
-    0%, 100% {
-        transform: translateY(-3px);
-    }
-    50% {
-        transform: translateY(-6px);
-    }
-}
-
-.device-card.expanded button:active {
-    transform: translateY(-1px) scale(0.98);
-    transition: all 0.1s ease;
-}
-
-/* ========================================
-   TRANSIÇÃO SUAVE DO SCROLL
-   ======================================== */
-
-.device-card.expanded {
-    scroll-behavior: smooth;
-}
-
-/* ========================================
-   MICROINTERAÇÃO NO HOVER DOS PARÁGRAFOS
-   ======================================== */
-
-.device-card.expanded p {
-    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.device-card.expanded p:hover {
-    transform: translateY(-4px) translateX(2px);
 }
