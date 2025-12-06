@@ -31,7 +31,7 @@ class TerraAIAssistant {
         }
 
         // ✅ SUA NOVA CHAVE API
-        this.GEMINI_API_KEY = 'AIzaSyCz15brDhjGXdIhq1Citjs9qvJCf1trhrtU';
+        this.GEMINI_API_KEY = 'AIzaSyB_5WlRZoPG0n31wDmrjpCiNMsIIiRJykA';
 
         this.currentConversationId = null;
         this.conversations = [];
