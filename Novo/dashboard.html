@@ -1912,6 +1912,25 @@
     
     <span class="schedule-status-badge inactive">Inativo</span>
 </div>
+<script>document.addEventListener('DOMContentLoaded', function() {
+    const deviceCards = document.querySelectorAll('.device-card');
+    
+    deviceCards.forEach(card => {
+        card.addEventListener('click', function(e) {
+            // Não expandir se clicar nos botões
+            if (e.target.closest('button')) return;
+            
+            // Fechar outros cards
+            deviceCards.forEach(c => {
+                if (c !== card) c.classList.remove('expanded');
+            });
+            
+            // Toggle do card clicado
+            card.classList.toggle('expanded');
+        });
+    });
+});
+</script>
 <script>function toggleScheduleActive(container) {
     const checkbox = container.querySelector('#schedule-active');
     const badge = container.querySelector('.schedule-status-badge');
