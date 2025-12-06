@@ -281,59 +281,61 @@ Qual é sua dúvida ou projeto?`;
     }
 
     // 🔥 FUNÇÃO CORRIGIDA - ENDPOINT QUE FUNCIONA
-    async callGeminiAPI(userMessage) {
-        const conversation = this.conversations.find(c => c.id === this.currentConversationId);
-        const messages = conversation ? conversation.messages.slice(-10) : [];
+    // 🔥 FUNÇÃO COM MODELO ATUALIZADO
+async callGeminiAPI(userMessage) {
+    const conversation = this.conversations.find(c => c.id === this.currentConversationId);
+    const messages = conversation ? conversation.messages.slice(-10) : [];
 
-        let fullPrompt = this.systemPrompt + '\n\nConversa:\n';
-        messages.forEach(msg => {
-            if (msg.role === 'user') fullPrompt += `Usuário: ${msg.content}\n`;
-            else if (msg.role === 'assistant') fullPrompt += `Terra: ${msg.content}\n`;
+    let fullPrompt = this.systemPrompt + '\n\nConversa:\n';
+    messages.forEach(msg => {
+        if (msg.role === 'user') fullPrompt += `Usuário: ${msg.content}\n`;
+        else if (msg.role === 'assistant') fullPrompt += `Terra: ${msg.content}\n`;
+    });
+    fullPrompt += `\nUsuário: ${userMessage}\nTerra:`;
+
+    try {
+        // ✅ USANDO MODELO GEMINI-1.5-FLASH (mais recente)
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${this.GEMINI_API_KEY}`;
+        
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                contents: [{ parts: [{ text: fullPrompt }] }],
+                generationConfig: {
+                    temperature: 0.7,
+                    topK: 40,
+                    topP: 0.95,
+                    maxOutputTokens: 2048
+                },
+                safetySettings: [
+                    { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_NONE" },
+                    { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_NONE" },
+                    { category: "HARM_CATEGORY_SEXUALLY_EXPLICIT", threshold: "BLOCK_NONE" },
+                    { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_NONE" }
+                ]
+            })
         });
-        fullPrompt += `\nUsuário: ${userMessage}\nTerra:`;
 
-        try {
-            // ✅ ENDPOINT CORRETO - SEM v1 ou v1beta na URL
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${this.GEMINI_API_KEY}`;
-            
-            const response = await fetch(url, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    contents: [{ parts: [{ text: fullPrompt }] }],
-                    generationConfig: {
-                        temperature: 0.7,
-                        topK: 40,
-                        topP: 0.95,
-                        maxOutputTokens: 2048
-                    },
-                    safetySettings: [
-                        { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_NONE" },
-                        { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_NONE" },
-                        { category: "HARM_CATEGORY_SEXUALLY_EXPLICIT", threshold: "BLOCK_NONE" },
-                        { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_NONE" }
-                    ]
-                })
-            });
-
-            if (!response.ok) {
-                const errorText = await response.text();
-                throw new Error(`HTTP ${response.status}: ${errorText}`);
-            }
-
-            const data = await response.json();
-            
-            if (data.candidates && data.candidates[0]?.content?.parts?.[0]?.text) {
-                return data.candidates[0].content.parts[0].text;
-            }
-            
-            throw new Error('Resposta inválida da API');
-            
-        } catch (error) {
-            console.error('❌ Erro Gemini:', error);
-            throw error;
+        if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(`HTTP ${response.status}: ${errorText}`);
         }
+
+        const data = await response.json();
+        
+        if (data.candidates && data.candidates[0]?.content?.parts?.[0]?.text) {
+            return data.candidates[0].content.parts[0].text;
+        }
+        
+        throw new Error('Resposta inválida da API');
+        
+    } catch (error) {
+        console.error('❌ Erro Gemini:', error);
+        throw error;
     }
+}
+
 
     async createNewConversationFirst() {
         const conversationId = 'conv_' + Date.now();
