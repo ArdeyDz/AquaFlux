@@ -12354,7 +12354,7 @@ body.dark-mode .device-card h4 {
 .device-card > span:first-of-type {
     position: absolute !important;
     top: 18px !important;
-    right: 45px !important;
+    right: -55px !important;
     display: inline-flex !important;
     align-items: center;
     gap: 8px;
