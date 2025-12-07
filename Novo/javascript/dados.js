@@ -1,5 +1,6 @@
 // ====================================================================
 // DADOS.JS - SISTEMA COMPLETO DE ANÁLISE DE DADOS AQUAFLUX
+// Versão: 2.0 - Corrigida e Otimizada
 // ====================================================================
 
 // ====================================================================
@@ -54,6 +55,7 @@ let charts = {
 let chartsInitialized = false;
 let historyExpanded = false;
 let historyItemsToShow = 5;
+let dataInitialized = false; // ← NOVA VARIÁVEL PARA CONTROLE
 
 // ====================================================================
 // SISTEMA DE LOGS
@@ -155,6 +157,7 @@ async function loadCompleteUserData() {
         // Processar e exibir dados
         processAndDisplayData();
         
+        dataInitialized = true; // ← MARCAR COMO INICIALIZADO
         Logger.success('Sistema iniciado com sucesso!');
         showToast('Dados carregados com sucesso!', 'success');
         
@@ -288,13 +291,6 @@ function processAndDisplayData() {
     const stats = calculateStatistics();
     updateStatCards(stats);
     updateWaterConsumption(stats);
-    
-    // Inicializar gráficos se a seção estiver ativa
-    const dadosSection = document.getElementById('dados');
-    if (dadosSection && dadosSection.classList.contains('active')) {
-        initializeDataSection();
-    }
-    
     updateHistoryDisplay();
     
     Logger.success('Dados processados e exibidos!');
@@ -412,7 +408,7 @@ function updateStatCards(stats) {
     // Tempo da semana (horas)
     const timeWeekEl = document.getElementById('timeWeekHours');
     if (timeWeekEl) {
-        timeTodayEl.textContent = (stats.timeWeek / 60).toFixed(1);
+        timeWeekEl.textContent = (stats.timeWeek / 60).toFixed(1);
     }
     
     Logger.info('Cards de estatísticas atualizados');
@@ -731,18 +727,24 @@ function updateCharts(stats) {
 // INICIALIZAR SEÇÃO DADOS
 // ====================================================================
 function initializeDataSection() {
-    Logger.info('Inicializando seção de dados...');
+    Logger.info('🎯 initializeDataSection chamada');
     
     const dadosSection = document.getElementById('dados');
     if (!dadosSection || !dadosSection.classList.contains('active')) {
-        Logger.warning('Seção dados não está ativa');
+        Logger.warning('⚠️ Seção dados não está ativa');
         return;
     }
     
-    // Aguardar 200ms para garantir que o CSS terminou de renderizar
+    // Verificar se já foi inicializado
+    if (chartsInitialized) {
+        Logger.info('ℹ️ Gráficos já foram inicializados anteriormente');
+        return;
+    }
+    
+    // Aguardar 250ms para garantir que o CSS terminou de renderizar
     setTimeout(() => {
         initializeCharts();
-    }, 200);
+    }, 250);
 }
 
 // ====================================================================
@@ -1019,43 +1021,6 @@ function removeToast(toast) {
 }
 
 // ====================================================================
-// ADICIONAR NO SEU home.js (arquivo que controla navegação)
-// ====================================================================
-
-function showSection(sectionId) {
-    // Esconder todas as seções
-    document.querySelectorAll('.content-section').forEach(sec => {
-        sec.classList.remove('active');
-    });
-    
-    // Mostrar a seção desejada
-    const target = document.getElementById(sectionId);
-    if (target) {
-        target.classList.add('active');
-    }
-    
-    // Atualizar menu ativo
-    document.querySelectorAll('.menu-item').forEach(item => {
-        item.classList.remove('active');
-    });
-    const activeMenuItem = document.querySelector(`.menu-item[data-section="${sectionId}"]`);
-    if (activeMenuItem) {
-        activeMenuItem.classList.add('active');
-    }
-    
-    // ⭐ ADICIONE ESTA PARTE AQUI
-    if (sectionId === 'dados') {
-        // Usar setTimeout para garantir que a seção está visível
-        setTimeout(() => {
-            if (window.initializeDataSection) {
-                window.initializeDataSection();
-            }
-        }, 150);
-    }
-}
-
-
-// ====================================================================
 // ADICIONAR ESTILOS DE ANIMAÇÃO
 // ====================================================================
 const style = document.createElement('style');
@@ -1085,6 +1050,11 @@ style.textContent = `
 document.head.appendChild(style);
 
 // ====================================================================
+// TORNAR FUNÇÃO GLOBAL PARA ACESSO EXTERNO
+// ====================================================================
+window.initializeDataSection = initializeDataSection;
+
+// ====================================================================
 // FIM DO SCRIPT
 // ====================================================================
-Logger.success('Script dados.js carregado e pronto!');
+Logger.success('✅ Script dados.js v2.0 carregado e pronto!');
