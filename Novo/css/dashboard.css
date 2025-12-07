@@ -13011,3 +13011,40 @@ body.dark-mode .device-card button:last-of-type {
 .message.user .message-time {
     color: rgba(255,255,255,0.7);
 }
+/* Badges para tipos de ativação */
+.badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.badge-manual {
+    background-color: #dbeafe;
+    color: #1e40af;
+}
+
+.badge-scheduled {
+    background-color: #d1fae5;
+    color: #065f46;
+}
+
+.badge-auto {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+/* Loading message */
+#loadingMessage {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: white;
+    padding: 16px 24px;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    z-index: 1000;
+    display: none;
+}
