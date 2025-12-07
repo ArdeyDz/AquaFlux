@@ -76,14 +76,13 @@ const Logger = {
 document.addEventListener('DOMContentLoaded', () => {
     Logger.info('DOM carregado - Iniciando aplicação de dados');
     
-    // ⭐ REMOVER VERIFICAÇÃO DE SESSÃO - home.js já faz isso
-    // Aguardar um pouco para garantir que home.js já carregou
-    setTimeout(() => {
-        // Pegar dados do usuário que home.js já validou
-        const userData = localStorage.getItem('aquaflux-userdata');
+    // ⭐ ESCUTAR O EVENTO DE SESSÃO PRONTA DO home.js
+    window.addEventListener('aquaflux:session-ready', (event) => {
+        Logger.success('Evento de sessão recebido!', event.detail);
         
+        const userData = localStorage.getItem('aquaflux-userdata');
         if (!userData) {
-            Logger.warning('⚠️ Sessão não encontrada - aguardando home.js...');
+            Logger.warning('Sessão não encontrada mesmo após evento');
             return;
         }
         
@@ -97,7 +96,26 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (error) {
             Logger.error('Erro ao carregar dados do usuário', error);
         }
-    }, 500); // Aguardar 500ms para home.js inicializar primeiro
+    }, { once: true }); // ⭐ Executar apenas uma vez
+    
+    // ⚠️ FALLBACK: Verificar periodicamente caso o evento não dispare
+    setTimeout(() => {
+        // Só executar fallback se ainda não foi inicializado
+        if (!dataInitialized) {
+            Logger.warning('Fallback - tentando sem evento...');
+            const userData = localStorage.getItem('aquaflux-userdata');
+            if (userData) {
+                try {
+                    currentUserData = JSON.parse(userData);
+                    Logger.success('Dados carregados via fallback');
+                    initializeUserInterface();
+                    loadCompleteUserData();
+                } catch (error) {
+                    Logger.error('Erro no fallback', error);
+                }
+            }
+        }
+    }, 3000); // Aguardar 3 segundos
 });
 
 // ====================================================================
