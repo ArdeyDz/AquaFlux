@@ -80,37 +80,40 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 // Inicialização do usuário
 async function initializeUser() {
-  const userData = localStorage.getItem('aquaflux_user_data');
-  
-  if (!userData) {
-    redirectToLogin();
-    return;
-  }
-
-  try {
-    currentUser = JSON.parse(userData);
-    
-    if (!validateUser(currentUser)) {
-      throw new Error('Dados de usuário inválidos');
+    const userData = localStorage.getItem('aquaflux-userdata');
+    if (!userData) {
+        redirectToLogin();
+        return;
     }
 
-    // Verificar se usuário ainda existe no Firebase
-    const userRef = ref(database, 'users/' + currentUser.userId);
-    const userSnapshot = await get(userRef);
-    
-    if (!userSnapshot.exists() || !userSnapshot.val().ativo) {
-      throw new Error('Usuário não encontrado ou inativo');
-    }
+    try {
+        currentUser = JSON.parse(userData);
+        if (!validateUser(currentUser)) {
+            throw new Error('Dados de usuário inválidos');
+        }
 
-    updateUserInterface();
-    console.log('✅ Usuário autenticado:', currentUser.email);
-    
-  } catch (error) {
-    console.error('❌ Erro na verificação do usuário:', error);
-    localStorage.removeItem('aquaflux_user_data');
-    redirectToLogin();
-  }
+        // 🔍 VERIFICAR SE O USUÁRIO EXISTE NO FIREBASE
+        const userRef = ref(database, `users/${currentUser.userId}`);
+        const userSnapshot = await get(userRef);
+        
+        if (!userSnapshot.exists() || !userSnapshot.val().ativo) {
+            throw new Error('Usuário não encontrado ou inativo');
+        }
+
+        // ⭐ ADICIONAR ESTAS LINHAS - GARANTIR QUE ESTÁ NO localStorage
+        console.log('✅ Salvando sessão no localStorage...');
+        localStorage.setItem('aquaflux-userdata', JSON.stringify(currentUser));
+        console.log('✅ Sessão salva!');
+
+        updateUserInterface();
+        console.log('✅ Usuário autenticado:', currentUser.email);
+    } catch (error) {
+        console.error('❌ Erro na verificação do usuário:', error);
+        localStorage.removeItem('aquaflux-userdata');
+        redirectToLogin();
+    }
 }
+
 
 // Validação dos dados do usuário
 function validateUser(user) {
