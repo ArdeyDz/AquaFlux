@@ -31,28 +31,49 @@ let editingStates = {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
-    console.log('DOM carregado - Iniciando aplicação');
+    console.log('📋 InfoUser: DOM carregado - Iniciando aplicação');
     
-    // ⭐ AGUARDAR home.js validar sessão primeiro
+    // ⭐ DECLARAR checkSession NO ESCOPO CORRETO
+    let checkSession; // ✅ Agora acessível pelo timeout
+    
+    // ⭐ AGUARDAR ATIVAMENTE ATÉ A SESSÃO ESTAR DISPONÍVEL
+    checkSession = setInterval(() => {
+        const userData = localStorage.getItem('aquaflux-userdata');
+        
+        if (userData) {
+            // ✅ SESSÃO ENCONTRADA - INICIAR SISTEMA
+            clearInterval(checkSession);
+            
+            try {
+                currentUserData = JSON.parse(userData);
+                console.log('✅ InfoUser: Dados do usuário carregados', currentUserData);
+                
+                initializeUserInterface();
+                loadUserData();
+                setupEventListeners();
+            } catch (error) {
+                console.error('❌ InfoUser: Erro ao carregar dados do usuário', error);
+            }
+        } else {
+            console.log('⏳ InfoUser: Aguardando sessão...');
+        }
+    }, 200); // Verificar a cada 200ms
+    
+    // ⚠️ TIMEOUT DE SEGURANÇA - 10 segundos
     setTimeout(() => {
         const userData = localStorage.getItem('aquaflux-userdata');
         if (!userData) {
-            console.log('⚠️ Sessão não encontrada - aguardando home.js validar');
-            return;
+            clearInterval(checkSession); // ✅ Agora funciona!
+            console.error('❌ InfoUser: Timeout - Sessão não encontrada após 10s');
+            showMessage('Sessão não encontrada. Redirecionando para login...', 'error');
+            setTimeout(() => {
+                window.location.href = 'login.html';
+            }, 2000);
         }
-        
-        try {
-            currentUserData = JSON.parse(userData);
-            console.log('Dados do usuário carregados', currentUserData);
-            
-            initializeUserInterface();
-            loadUserData();
-            setupEventListeners();
-        } catch (error) {
-            console.error('Erro ao carregar dados do usuário', error);
-        }
-    }, 500);
+    }, 10000);
 });
+
+
 
 
 function initializeUserInterface() {

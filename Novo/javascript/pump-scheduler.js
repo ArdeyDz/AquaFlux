@@ -40,18 +40,44 @@ let currentEditingScheduleId = null;
 // INICIALIZAÇÃO
 // ============================
 document.addEventListener('DOMContentLoaded', async () => {
-  console.log('=== AQUAFLUX PUMP CONFIG INICIANDO ===');
-  
-  if (!initializeUser()) return;
-  
-  await loadUserDevices();
-  await loadSchedules();
-  setupMainEvents();
-  setupSlider();
-  renderDevicesList();
-  renderSchedulesList();
-  
-  console.log('=== SISTEMA PRONTO ===');
+    console.log('⚙️ PumpScheduler: AQUAFLUX PUMP CONFIG INICIANDO');
+    
+    // ⭐ DECLARAR checkSession NO ESCOPO CORRETO
+    let checkSession; // ✅ Agora acessível pelo timeout
+    
+    // ⭐ AGUARDAR ATIVAMENTE ATÉ A SESSÃO ESTAR DISPONÍVEL
+    checkSession = setInterval(async () => {
+        if (initializeUser()) {
+            // ✅ SESSÃO ENCONTRADA - INICIAR SISTEMA
+            clearInterval(checkSession);
+            
+            console.log('✅ PumpScheduler: Usuário autenticado, carregando dados...');
+            
+            await loadUserDevices();
+            await loadSchedules();
+            setupMainEvents();
+            setupSlider();
+            renderDevicesList();
+            renderSchedulesList();
+            
+            console.log('✅ PumpScheduler: SISTEMA PRONTO!');
+        } else {
+            console.log('⏳ PumpScheduler: Aguardando sessão...');
+        }
+    }, 200); // Verificar a cada 200ms
+    
+    // ⚠️ TIMEOUT DE SEGURANÇA - 10 segundos
+    setTimeout(() => {
+        const userData = localStorage.getItem('aquaflux-userdata');
+        if (!userData) {
+            clearInterval(checkSession); // ✅ Agora funciona!
+            console.error('❌ PumpScheduler: Timeout - Sessão não encontrada após 10s');
+            showMessage('Sessão não encontrada. Redirecionando para login...', 'error');
+            setTimeout(() => {
+                window.location.href = 'login.html';
+            }, 2000);
+        }
+    }, 10000);
 });
 
 
