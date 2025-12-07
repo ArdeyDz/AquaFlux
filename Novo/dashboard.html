@@ -12,44 +12,6 @@
     <link rel="stylesheet" href="css/dashboard.css">
 
 </head>
-<!-- Carregar dados.js -->
-<script type="module" src="javascript/dados.js"></script>
-
-<!-- Script auxiliar para navegação entre seções -->
-<script>
-// Função para mostrar seções
-function showSection(sectionId) {
-    // Esconder todas
-    document.querySelectorAll('.content-section').forEach(sec => {
-        sec.classList.remove('active');
-    });
-    
-    // Mostrar a desejada
-    const target = document.getElementById(sectionId);
-    if (target) {
-        target.classList.add('active');
-    }
-    
-    // Atualizar menu
-    document.querySelectorAll('.menu-item').forEach(item => {
-        item.classList.remove('active');
-    });
-    
-    const activeMenuItem = document.querySelector(`.menu-item[data-section="${sectionId}"]`);
-    if (activeMenuItem) {
-        activeMenuItem.classList.add('active');
-    }
-}
-
-// Event listener para os itens do menu
-document.querySelectorAll('.menu-item[data-section]').forEach(item => {
-    item.addEventListener('click', (e) => {
-        e.preventDefault();
-        const section = item.getAttribute('data-section');
-        showSection(section);
-    });
-});
-</script>
 
 </body>
 </html>
