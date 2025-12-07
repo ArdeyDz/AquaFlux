@@ -149,7 +149,7 @@ async function loadAllHistory() {
     allHistory = [];
     
     if (userDevices.length === 0) {
-        console.log('⚠️ Nenhum dispositivo cadastrado, não há histórico para carregar');
+        console.log('⚠️ Nenhum dispositivo cadastrado');
         return;
     }
     
@@ -163,44 +163,42 @@ async function loadAllHistory() {
         }
 
         const historyData = snapshot.val();
-        const userEmail = currentUserData.email;
+        
+        console.log('📱 Dispositivos do usuário:', userDevices.map(d => d.id));
         
         // Percorre todos os ESPs no histórico
         Object.keys(historyData).forEach(espId => {
-            // Verifica se o ESP pertence ao usuário
+            // Verifica se o ESP pertence ao usuário ATUAL
             const userDevice = userDevices.find(device => device.id === espId);
             
             if (userDevice) {
                 const espHistory = historyData[espId];
+                console.log(`✅ ${espId}: Encontrados ${Object.keys(espHistory).length} registros`);
                 
-                // Percorre todos os registros de histórico desse ESP
+                // PEGA TODOS OS REGISTROS DO ESP, SEM FILTRAR POR USERID
                 Object.keys(espHistory).forEach(historyId => {
                     const record = espHistory[historyId];
                     
-                    // Verifica se o registro pertence ao usuário
-                    if (record && record.userId === userEmail) {
-                        allHistory.push({
-                            id: historyId,
-                            espId: espId,
-                            espName: userDevice.name,
-                            data: record.data || 'Data não informada',
-                            tempoLigado: record.tempoLigado || '00:00:00',
-                            lm: Number(record.lm) || userDevice.lm || 0,
-                            tipo: record.tipo || 'manual',
-                            userId: record.userId,
-                            timestamp: parseDateTime(record.data, record.tempoLigado)
-                        });
-                    }
+                    allHistory.push({
+                        id: historyId,
+                        espId: espId,
+                        espName: userDevice.name,
+                        data: record.data || 'Data não informada',
+                        tempoLigado: record.tempoLigado || '00:00:00',
+                        lm: Number(record.lm) || userDevice.lm || 0,
+                        tipo: record.tipo || 'manual',
+                        userId: record.userId || 'N/A',
+                        timestamp: parseDateTime(record.data, record.tempoLigado)
+                    });
                 });
-                
-                console.log(`✅ ${espId}: ${Object.keys(espHistory).length} registro(s)`);
             }
         });
         
         // Ordena do mais recente para o mais antigo
         allHistory.sort((a, b) => b.timestamp - a.timestamp);
         
-        console.log(`✅ Total de registros carregados: ${allHistory.length}`);
+        console.log(`✅ TOTAL de registros carregados: ${allHistory.length}`);
+        console.log('📊 Primeiros 3 registros:', allHistory.slice(0, 3));
         
     } catch (error) {
         console.error('❌ Erro ao carregar histórico:', error);
