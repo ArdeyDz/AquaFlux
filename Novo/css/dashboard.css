@@ -13011,3 +13011,462 @@ body.dark-mode .device-card button:last-of-type {
 .message.user .message-time {
     color: rgba(255,255,255,0.7);
 }
+/* ===== TERRA IA - SCROLL E LAYOUT FIXO ===== */
+
+/* Sidebar principal do Terra */
+.terra-sidebar {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    width: 320px;
+    background: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%);
+    position: fixed;
+    left: 0;
+    top: 0;
+    overflow: hidden; /* Evita scroll na sidebar inteira */
+}
+
+/* Cabeçalho fixo da sidebar (logo + botões) */
+.terra-sidebar-header {
+    flex-shrink: 0; /* Não encolhe */
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.1);
+    border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Logo e título */
+.terra-sidebar-header h2 {
+    color: white;
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.terra-sidebar-header h2::before {
+    content: "🌱";
+    font-size: 32px;
+}
+
+/* Botão Nova Conversa - FIXO */
+#newChatBtn, #newChatMobile {
+    background: #4CAF50;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    width: 100%;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.3s;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+#newChatBtn::before, #newChatMobile::before {
+    content: "➕";
+    font-size: 16px;
+}
+
+#newChatBtn:hover, #newChatMobile:hover {
+    background: #45a049;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* Botão Limpar Histórico - FIXO */
+#clearHistoryBtn, .clear-history-btn {
+    background: #f44336 !important;
+    color: white !important;
+    border: none !important;
+    padding: 10px 16px !important;
+    border-radius: 8px !important;
+    cursor: pointer !important;
+    font-weight: 600 !important;
+    font-size: 13px !important;
+    width: 100% !important;
+    margin-top: 10px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    transition: all 0.3s !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2) !important;
+}
+
+#clearHistoryBtn:hover, .clear-history-btn:hover {
+    background: #da190b !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+}
+
+/* Título "Conversas Recentes" */
+.terra-sidebar-title {
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 20px 20px 10px 20px;
+    opacity: 0.9;
+}
+
+/* Container das conversas COM SCROLL */
+#conversationsList {
+    flex: 1; /* Ocupa todo espaço restante */
+    overflow-y: auto; /* SCROLL AQUI */
+    overflow-x: hidden;
+    padding: 0;
+    margin: 0;
+}
+
+/* Scroll customizado na lista de conversas */
+#conversationsList::-webkit-scrollbar {
+    width: 6px;
+}
+
+#conversationsList::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 10px;
+}
+
+#conversationsList::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 10px;
+}
+
+#conversationsList::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.5);
+}
+
+/* Item de conversa */
+.conversation-item {
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    cursor: pointer;
+    transition: all 0.3s;
+    background: transparent;
+}
+
+.conversation-item:hover {
+    background: rgba(255, 255, 255, 0.1);
+    padding-left: 24px;
+}
+
+.conversation-item.active {
+    background: rgba(76, 175, 80, 0.3);
+    border-left: 4px solid #4CAF50;
+    padding-left: 20px;
+}
+
+.conversation-title {
+    color: white;
+    font-weight: 500;
+    font-size: 14px;
+    margin-bottom: 6px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.conversation-preview {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 12px;
+}
+
+/* Mensagem quando não tem conversas */
+#conversationsList p {
+    color: rgba(255, 255, 255, 0.6);
+    padding: 40px 20px;
+    text-align: center;
+    font-size: 14px;
+}
+
+/* ===== ÁREA DE CHAT ===== */
+
+/* Container principal do chat */
+.terra-chat-container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    margin-left: 320px; /* Largura da sidebar */
+}
+
+/* Área de mensagens COM SCROLL */
+#chatMessages {
+    flex: 1;
+    overflow-y: auto; /* SCROLL AQUI */
+    overflow-x: hidden;
+    padding: 20px;
+    background: #f5f5f5;
+}
+
+/* Scroll customizado nas mensagens */
+#chatMessages::-webkit-scrollbar {
+    width: 8px;
+}
+
+#chatMessages::-webkit-scrollbar-track {
+    background: #e0e0e0;
+    border-radius: 10px;
+}
+
+#chatMessages::-webkit-scrollbar-thumb {
+    background: #bdbdbd;
+    border-radius: 10px;
+}
+
+#chatMessages::-webkit-scrollbar-thumb:hover {
+    background: #9e9e9e;
+}
+
+/* Container de mensagens */
+#messagesContainer {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+/* Tela de boas-vindas */
+#welcomeScreen {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+/* Mensagem individual */
+.message {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+    animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.message-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #4CAF50;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.message.assistant .message-avatar {
+    background: #2196F3;
+    font-size: 24px;
+}
+
+.message-content {
+    flex: 1;
+    background: white;
+    padding: 14px 18px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    max-width: 75%;
+    word-wrap: break-word;
+}
+
+.message.user {
+    flex-direction: row-reverse;
+}
+
+.message.user .message-content {
+    background: #4CAF50;
+    color: white;
+}
+
+.message-time {
+    font-size: 11px;
+    color: #999;
+    margin-top: 8px;
+    display: block;
+}
+
+.message.user .message-time {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+/* Typing indicator */
+.typing-indicator .message-content {
+    background: white;
+    padding: 16px;
+}
+
+.typing-dots {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.typing-dot {
+    width: 8px;
+    height: 8px;
+    background: #666;
+    border-radius: 50%;
+    animation: typingAnimation 1.4s infinite ease-in-out;
+}
+
+.typing-dot:nth-child(1) {
+    animation-delay: 0s;
+}
+
+.typing-dot:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.typing-dot:nth-child(3) {
+    animation-delay: 0.4s;
+}
+
+@keyframes typingAnimation {
+    0%, 60%, 100% {
+        transform: translateY(0);
+        opacity: 0.6;
+    }
+    30% {
+        transform: translateY(-8px);
+        opacity: 1;
+    }
+}
+
+/* ===== ÁREA DE INPUT - FIXA NA PARTE INFERIOR ===== */
+
+.chat-input-area {
+    flex-shrink: 0; /* Não encolhe */
+    background: white;
+    border-top: 2px solid #e0e0e0;
+    padding: 20px;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.chat-input-container {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+}
+
+#messageInput {
+    flex: 1;
+    padding: 14px 20px;
+    border: 2px solid #e0e0e0;
+    border-radius: 24px;
+    font-size: 15px;
+    font-family: inherit;
+    resize: none;
+    min-height: 50px;
+    max-height: 150px;
+    transition: border-color 0.3s;
+}
+
+#messageInput:focus {
+    outline: none;
+    border-color: #4CAF50;
+}
+
+#sendBtn {
+    background: #4CAF50;
+    color: white;
+    border: none;
+    padding: 14px 28px;
+    border-radius: 24px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 15px;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#sendBtn::after {
+    content: "➤";
+    font-size: 16px;
+}
+
+#sendBtn:hover:not(:disabled) {
+    background: #45a049;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+}
+
+#sendBtn:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* ===== RESPONSIVO ===== */
+
+@media (max-width: 768px) {
+    .terra-sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+    }
+
+    .terra-chat-container {
+        margin-left: 0;
+    }
+
+    #chatMessages {
+        height: calc(100vh - 200px);
+    }
+
+    .message-content {
+        max-width: 85%;
+    }
+}
+
+/* ===== EXTRAS PARA MELHOR VISUAL ===== */
+
+/* Formatação de texto nas mensagens */
+.message-content strong {
+    font-weight: 600;
+    color: #1b5e20;
+}
+
+.message.user .message-content strong {
+    color: white;
+    text-decoration: underline;
+}
+
+.message-content code {
+    background: #f5f5f5;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.9em;
+}
+
+.message.user .message-content code {
+    background: rgba(255, 255, 255, 0.2);
+}
