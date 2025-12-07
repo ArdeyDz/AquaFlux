@@ -70,30 +70,34 @@ const Logger = {
 // ====================================================================
 // INICIALIZAÇÃO DO SISTEMA
 // ====================================================================
+// ====================================================================
+// INICIALIZAÇÃO DO SISTEMA (SEM VERIFICAÇÃO DE SESSÃO)
+// ====================================================================
 document.addEventListener('DOMContentLoaded', () => {
     Logger.info('DOM carregado - Iniciando aplicação de dados');
     
-    // Verificar se usuário está logado
-    const userData = localStorage.getItem('aquaflux-userdata');
-    if (!userData) {
-        Logger.warning('Usuário não logado - redirecionando');
-        window.location.href = 'login.html';
-        return;
-    }
-    
-    try {
-        currentUserData = JSON.parse(userData);
-        Logger.success('Dados do usuário carregados', currentUserData);
-    } catch (error) {
-        Logger.error('Erro ao carregar dados do usuário', error);
-        localStorage.removeItem('aquaflux-userdata');
-        window.location.href = 'login.html';
-        return;
-    }
-    
-    // Inicializar interface e carregar dados
-    initializeUserInterface();
-    loadCompleteUserData();
+    // ⭐ REMOVER VERIFICAÇÃO DE SESSÃO - home.js já faz isso
+    // Aguardar um pouco para garantir que home.js já carregou
+    setTimeout(() => {
+        // Pegar dados do usuário que home.js já validou
+        const userData = localStorage.getItem('aquaflux-userdata');
+        
+        if (!userData) {
+            Logger.warning('⚠️ Sessão não encontrada - aguardando home.js...');
+            return;
+        }
+        
+        try {
+            currentUserData = JSON.parse(userData);
+            Logger.success('Dados do usuário carregados', currentUserData);
+            
+            // Inicializar interface e carregar dados
+            initializeUserInterface();
+            loadCompleteUserData();
+        } catch (error) {
+            Logger.error('Erro ao carregar dados do usuário', error);
+        }
+    }, 500); // Aguardar 500ms para home.js inicializar primeiro
 });
 
 // ====================================================================
@@ -106,23 +110,6 @@ function initializeUserInterface() {
     const userNameElement = document.getElementById('user-name');
     if (userNameElement && currentUserData) {
         userNameElement.textContent = currentUserData.nome || currentUserData.email || 'Usuário';
-    }
-    
-    // Botão voltar
-    const backBtn = document.getElementById('backBtn');
-    if (backBtn) {
-        backBtn.addEventListener('click', () => {
-            window.location.href = 'painel.html';
-        });
-    }
-    
-    // Botão logout
-    const logoutBtn = document.getElementById('logoutBtn');
-    if (logoutBtn) {
-        logoutBtn.addEventListener('click', () => {
-            localStorage.removeItem('aquaflux-userdata');
-            window.location.href = 'login.html';
-        });
     }
     
     // Inicializar componentes
