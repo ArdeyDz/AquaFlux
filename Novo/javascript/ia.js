@@ -1,8 +1,8 @@
-// ia.js - Sistema com Gemini usando SDK OFICIAL (@google/genai)
+// ia.js - Sistema FUNCIONAL e COMPLETO
 
 import { GoogleGenAI } from "https://esm.run/@google/genai";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
-import { getDatabase, ref, get, set, remove } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+import { getDatabase, ref, get, set, remove, onValue } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
 import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check.js";
 
 const firebaseConfig = {
@@ -31,10 +31,8 @@ class TerraAIAssistant {
             return;
         }
 
-        // ✅ CONFIGURAR GEMINI SEGUINDO TUTORIAL OFICIAL
-        const GEMINI_API_KEY = 'AIzaSyD-pfe4n2dc-mrQyYbQrgpauwBG9CVOJoM';
-        
-        // ✅ INICIALIZAR CLIENTE GEMINI (como no tutorial)
+        // ✅ CONFIGURAR GEMINI
+        const GEMINI_API_KEY = 'AIzaSyCz15brDhjGXdIhq1Citjs9qvJCf1trhrtU';
         this.ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
 
         this.currentConversationId = null;
@@ -47,74 +45,24 @@ PERSONALIDADE:
 - Amigável, técnico e prestativo
 - Especialista reconhecido em sistemas de irrigação e automação agrícola
 - Sempre foca em soluções práticas, econômicas e sustentáveis
-- Use emojis moderadamente para tornar respostas mais amigáveis
-- Linguagem clara e acessível, mas tecnicamente precisa
+- Use emojis moderadamente
+- Linguagem clara e acessível
 
-CONHECIMENTO ESPECIALIZADO EM IRRIGAÇÃO:
-
+CONHECIMENTO:
 🌊 SISTEMAS DE IRRIGAÇÃO:
-- Gotejamento: 2-8 L/h por gotejador, eficiência 90-95%
-- Microaspersão: 20-200 L/h por aspersor, raio 2-6m
-- Aspersão convencional: 300-800 L/h, pressão 15-25 mca
-- Pivô central: grandes áreas, uniformidade 85-90%
-- Irrigação por sulcos: culturas em fileiras, baixo custo
+- Gotejamento: 2-8 L/h, eficiência 90-95%
+- Microaspersão: 20-200 L/h
+- Aspersão: 300-800 L/h
 
-⚡ BOMBAS HIDRÁULICAS:
-- Centrífugas: Q até 500 m³/h, H até 80m, η=70-85%
-- Submersíveis: poços artesianos, Q até 200 m³/h, H até 200m
-- Periféricas: baixas vazões Q<5 m³/h, altas pressões H>40m
-- Autoescorvantes: sucção até 8m, fácil instalação
-- Fórmulas: P(cv) = (Q×H)/(270×η), NPSH, curvas características
+⚡ BOMBAS:
+- Centrífugas, Submersíveis, Periféricas
+- Fórmulas: P(cv) = (Q×H)/(270×η)
 
-🤖 AUTOMAÇÃO E IoT:
-- Arduino/ESP8266/ESP32: programação, sensores, atuadores
-- Sensores: umidade solo (4-20mA), pH (0-14), EC, temperatura
-- Protocolos: WiFi, LoRaWAN, Modbus, MQTT
-- Controladores: temporizadores, sensores climáticos, válvulas solenoides
-- Sistemas SCADA: supervisão remota, dashboards
+🤖 AUTOMAÇÃO:
+- ESP8266/ESP32
+- Sensores de umidade, pH, temperatura
 
-🌱 AGRICULTURA SUSTENTÁVEL:
-- Necessidades hídricas: Kc por cultura e estágio fenológico
-- Evapotranspiração: ETo Penman-Monteith, ETc = ETo × Kc
-- Eficiência uso água: kg produção/m³ água aplicada
-- Agricultura de precisão: GPS, drones, sensoriamento remoto
-- Rotação culturas: leguminosas fixam 100-300 kg N/ha/ano
-
-💧 CÁLCULOS HIDRÁULICOS:
-- Vazão: Q = A × v (m³/s)
-- Perda carga: J = f × (L/D) × (v²/2g)
-- Altura manométrica: H = Hgeo + J + Hresidual
-- Diâmetro tubulações: D = √(4Q/πv)
-- Uniformidade irrigação: CUC = 100(1 - Σ|xi-x̄|/(n×x̄))
-
-💰 ECONOMIA E EFICIÊNCIA:
-- Custo água: R$ 2,50-5,00/m³ (tarifação)
-- Economia energia: bombas alta eficiência, horários fora ponta
-- Retorno investimento: payback 2-5 anos sistemas eficientes
-- Produtividade água: kg/m³ por cultura
-- Custos operação: energia 40%, manutenção 25%, mão-obra 35%
-
-🔬 ANÁLISE SOLO E ÁGUA:
-- pH ideal: 6,0-7,0 maioria culturas
-- Condutividade elétrica: <0,7 dS/m (sem restrição)
-- Capacidade campo: tensão -33 kPa
-- Ponto murcha: tensão -1500 kPa
-- Análise química: N-P-K, micronutrientes, matéria orgânica
-
-FORMATO DAS RESPOSTAS:
-- Seja prático e objetivo, mas completo
-- Use **negrito** para destacar pontos-chave
-- Inclua fórmulas e cálculos quando relevante
-- Forneça valores numéricos específicos
-- Dê exemplos práticos da região
-- Termine com pergunta para aprofundar o tópico
-
-RESTRIÇÕES:
-- Mantenha foco exclusivo em irrigação, agricultura e automação
-- Não responda sobre outros temas
-- Sempre priorize soluções sustentáveis e econômicas
-
-Responda sempre em português brasileiro.`;
+Responda de forma prática, técnica e objetiva em português brasileiro.`;
 
         this.init();
     }
@@ -129,34 +77,52 @@ Responda sempre em português brasileiro.`;
     }
 
     async init() {
+        console.log('🚀 Inicializando Terra IA...');
+        
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', () => {
-                this.setupEventListeners();
-                this.showWelcome();
-                this.loadConversationsFromFirebase().then(() => {
-                    this.updateConversationsList();
-                });
+                this.setupUI();
             });
         } else {
-            this.setupEventListeners();
-            this.showWelcome();
-            await this.loadConversationsFromFirebase();
-            this.updateConversationsList();
+            this.setupUI();
         }
     }
 
+    async setupUI() {
+        this.setupEventListeners();
+        this.showWelcome();
+        
+        // ✅ CARREGAR CONVERSAS DO FIREBASE
+        await this.loadConversationsFromFirebase();
+        this.updateConversationsList();
+        
+        console.log('✅ Terra IA pronto!');
+    }
+
     setupEventListeners() {
+        // Botão enviar
         const sendBtn = document.getElementById('sendBtn');
+        if (sendBtn) {
+            sendBtn.onclick = () => this.sendMessage();
+            console.log('✅ Botão enviar configurado');
+        }
+
+        // Botão nova conversa (desktop)
         const newChatBtn = document.getElementById('newChatBtn');
+        if (newChatBtn) {
+            newChatBtn.onclick = () => this.startNewChat();
+            console.log('✅ Botão nova conversa (desktop) configurado');
+        }
+
+        // Botão nova conversa (mobile)
         const newChatMobile = document.getElementById('newChatMobile');
-        const logoutBtn = document.getElementById('logoutBtn');
+        if (newChatMobile) {
+            newChatMobile.onclick = () => this.startNewChat();
+            console.log('✅ Botão nova conversa (mobile) configurado');
+        }
+
+        // Input de mensagem
         const messageInput = document.getElementById('messageInput');
-
-        if (sendBtn) sendBtn.onclick = () => this.sendMessage();
-        if (newChatBtn) newChatBtn.onclick = () => this.startNewChat();
-        if (newChatMobile) newChatMobile.onclick = () => this.startNewChat();
-        if (logoutBtn) logoutBtn.onclick = () => this.logout();
-
         if (messageInput) {
             messageInput.onkeydown = (e) => {
                 if (e.key === 'Enter' && !e.shiftKey) {
@@ -165,12 +131,14 @@ Responda sempre em português brasileiro.`;
                 }
             };
             messageInput.oninput = (e) => {
-                e.target.style.height = 'auto';
-                e.target.style.height = e.target.scrollHeight + 'px';
-                if (sendBtn) sendBtn.disabled = !e.target.value.trim();
+                if (sendBtn) {
+                    sendBtn.disabled = !e.target.value.trim();
+                }
             };
+            console.log('✅ Input configurado');
         }
 
+        // Botões de sugestão
         const topicBtns = document.querySelectorAll('.topic-btn');
         topicBtns.forEach(btn => {
             btn.onclick = () => {
@@ -182,15 +150,11 @@ Responda sempre em português brasileiro.`;
             };
         });
 
+        // ✅ ADICIONAR BOTÃO LIMPAR HISTÓRICO
         this.addClearHistoryButton();
     }
 
     showWelcome() {
-        const userName = document.getElementById('userName');
-        if (userName && this.currentUser) {
-            userName.textContent = this.currentUser.nome || 'Usuário';
-        }
-
         const welcomeScreen = document.getElementById('welcomeScreen');
         const messagesContainer = document.getElementById('messagesContainer');
         
@@ -201,6 +165,8 @@ Responda sempre em português brasileiro.`;
     }
 
     async startNewChat() {
+        console.log('📝 Iniciando nova conversa...');
+        
         this.currentConversationId = null;
         this.showWelcome();
         
@@ -212,8 +178,9 @@ Responda sempre em português brasileiro.`;
         
         this.updateConversationsList();
 
+        // Mensagem de boas-vindas
         setTimeout(() => {
-            const initialMessage = `Olá, ${this.currentUser.nome}! 👋
+            const initialMessage = `Olá, ${this.currentUser.nome || 'Usuário'}! 👋
 
 Sou o Terra, seu assistente especializado em **irrigação e agricultura sustentável** da AquaFlux.
 
@@ -228,7 +195,7 @@ Como posso ajudá-lo hoje? Posso orientar sobre:
 Qual é sua dúvida ou projeto?`;
             
             this.createNewConversationWithMessage(initialMessage);
-        }, 500);
+        }, 300);
     }
 
     async createNewConversationWithMessage(botMessage) {
@@ -248,7 +215,10 @@ Qual é sua dúvida ou projeto?`;
         };
 
         this.conversations.unshift(newConversation);
+        
+        // ✅ SALVAR NO FIREBASE
         await this.saveConversationToFirebase(newConversation);
+        
         this.showConversation();
         this.updateConversationsList();
     }
@@ -257,11 +227,15 @@ Qual é sua dúvida ou projeto?`;
         const messageInput = document.getElementById('messageInput');
         const sendBtn = document.getElementById('sendBtn');
 
-        if (!messageInput) return;
+        if (!messageInput) {
+            console.error('❌ Input não encontrado');
+            return;
+        }
 
         const message = messageInput.value.trim();
         if (!message || this.isTyping) return;
 
+        // Criar conversa se não existir
         if (!this.currentConversationId) {
             await this.createNewConversationFirst();
         }
@@ -276,7 +250,10 @@ Qual é sua dúvida ou projeto?`;
             const response = await this.callGeminiAPI(message);
             this.hideTypingIndicator();
             this.addMessage('assistant', response);
+            
+            // ✅ SALVAR CONVERSA NO FIREBASE
             await this.saveCurrentConversation();
+            
         } catch (error) {
             console.error('❌ Erro:', error);
             this.hideTypingIndicator();
@@ -284,7 +261,6 @@ Qual é sua dúvida ou projeto?`;
         }
     }
 
-    // 🔥 FUNÇÃO SEGUINDO TUTORIAL OFICIAL DO GOOGLE
     async callGeminiAPI(userMessage) {
         const conversation = this.conversations.find(c => c.id === this.currentConversationId);
         const messages = conversation ? conversation.messages.slice(-10) : [];
@@ -297,25 +273,16 @@ Qual é sua dúvida ou projeto?`;
         fullPrompt += `\nUsuário: ${userMessage}\nTerra:`;
 
         try {
-            console.log('🚀 Chamando Gemini...');
+            console.log('🤖 Chamando Gemini...');
             
-            // ✅ EXATAMENTE COMO NO TUTORIAL OFICIAL
             const response = await this.ai.models.generateContent({
-                model: "gemini-2.5-flash",
+                model: "gemini-2.0-flash-exp",
                 contents: fullPrompt
             });
             
-            console.log('✅ Resposta recebida:', response);
-            
-            // Extrair texto da resposta
             const text = response.text;
-            
-            if (text) {
-                console.log('✅ Texto extraído com sucesso!');
-                return text;
-            }
-            
-            throw new Error('Resposta vazia da API');
+            console.log('✅ Resposta recebida!');
+            return text || "Desculpe, não consegui gerar uma resposta.";
             
         } catch (error) {
             console.error('❌ Erro Gemini:', error);
@@ -353,6 +320,7 @@ Qual é sua dúvida ou projeto?`;
         conversation.messages.push(message);
         conversation.updatedAt = new Date().toISOString();
 
+        // Atualizar título da conversa
         if (role === 'user' && conversation.messages.filter(m => m.role === 'user').length === 1) {
             conversation.title = content.length > 50 ? content.substring(0, 50) + '...' : content;
         }
@@ -378,7 +346,7 @@ Qual é sua dúvida ou projeto?`;
         const avatar = document.createElement('div');
         avatar.className = 'message-avatar';
         avatar.textContent = message.role === 'user' ? 
-            this.currentUser.nome.charAt(0).toUpperCase() : '🌱';
+            (this.currentUser.nome?.charAt(0).toUpperCase() || 'U') : '🌱';
 
         const contentDiv = document.createElement('div');
         contentDiv.className = 'message-content';
@@ -400,10 +368,6 @@ Qual é sua dúvida ou projeto?`;
     formatMessage(content) {
         let formatted = content.replace(/\n/g, '<br>');
         formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-        formatted = formatted.replace(/^💧\s(.+)/gm, '<div style="margin-left: 20px;">💧 $1</div>');
-        formatted = formatted.replace(/^⚡\s(.+)/gm, '<div style="margin-left: 20px;">⚡ $1</div>');
-        formatted = formatted.replace(/^🤖\s(.+)/gm, '<div style="margin-left: 20px;">🤖 $1</div>');
-        formatted = formatted.replace(/^🌱\s(.+)/gm, '<div style="margin-left: 20px;">🌱 $1</div>');
         return formatted;
     }
 
@@ -416,20 +380,17 @@ Qual é sua dúvida ou projeto?`;
         typingDiv.className = 'message assistant typing-indicator';
         typingDiv.id = 'typingIndicator';
 
-        const avatar = document.createElement('div');
-        avatar.className = 'message-avatar';
-        avatar.textContent = '🌱';
+        typingDiv.innerHTML = `
+            <div class="message-avatar">🌱</div>
+            <div class="message-content">
+                <div class="typing-dots">
+                    <span class="typing-dot"></span>
+                    <span class="typing-dot"></span>
+                    <span class="typing-dot"></span>
+                </div>
+            </div>
+        `;
 
-        const contentDiv = document.createElement('div');
-        contentDiv.className = 'message-content';
-        contentDiv.innerHTML = `<div class="typing-dots">
-            <span class="typing-dot"></span>
-            <span class="typing-dot"></span>
-            <span class="typing-dot"></span>
-        </div>`;
-
-        typingDiv.appendChild(avatar);
-        typingDiv.appendChild(contentDiv);
         messagesContainer.appendChild(typingDiv);
         this.scrollToBottom();
     }
@@ -443,7 +404,9 @@ Qual é sua dúvida ou projeto?`;
     scrollToBottom() {
         const chatMessages = document.getElementById('chatMessages');
         if (chatMessages) {
-            chatMessages.scrollTop = chatMessages.scrollHeight;
+            setTimeout(() => {
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }, 100);
         }
     }
 
@@ -452,9 +415,10 @@ Qual é sua dúvida ou projeto?`;
         const messagesContainer = document.getElementById('messagesContainer');
 
         if (welcomeScreen) welcomeScreen.style.display = 'none';
-        if (messagesContainer) messagesContainer.style.display = 'block';
-
-        messagesContainer.innerHTML = '';
+        if (messagesContainer) {
+            messagesContainer.style.display = 'block';
+            messagesContainer.innerHTML = '';
+        }
 
         const conversation = this.conversations.find(c => c.id === this.currentConversationId);
         if (conversation && conversation.messages) {
@@ -465,26 +429,35 @@ Qual é sua dúvida ou projeto?`;
     async saveCurrentConversation() {
         const conversation = this.conversations.find(c => c.id === this.currentConversationId);
         if (conversation) {
+            console.log('💾 Salvando conversa no Firebase...');
             await this.saveConversationToFirebase(conversation);
         }
     }
 
     async saveConversationToFirebase(conversation) {
-        if (!this.currentUser || !this.currentUser.uid) return;
+        if (!this.currentUser || !this.currentUser.uid) {
+            console.error('❌ Usuário não identificado');
+            return;
+        }
 
         try {
-            const conversationRef = ref(database, `users/${this.currentUser.uid}/conversations/${conversation.id}`);
+            const conversationRef = ref(database, `users/${this.currentUser.uid}/terraConversations/${conversation.id}`);
             await set(conversationRef, conversation);
+            console.log('✅ Conversa salva no Firebase:', conversation.id);
         } catch (error) {
-            console.error('❌ Erro ao salvar:', error);
+            console.error('❌ Erro ao salvar conversa:', error);
         }
     }
 
     async loadConversationsFromFirebase() {
-        if (!this.currentUser || !this.currentUser.uid) return;
+        if (!this.currentUser || !this.currentUser.uid) {
+            console.error('❌ Usuário não identificado');
+            return;
+        }
 
         try {
-            const conversationsRef = ref(database, `users/${this.currentUser.uid}/conversations`);
+            console.log('📥 Carregando conversas do Firebase...');
+            const conversationsRef = ref(database, `users/${this.currentUser.uid}/terraConversations`);
             const snapshot = await get(conversationsRef);
 
             if (snapshot.exists()) {
@@ -492,9 +465,12 @@ Qual é sua dúvida ou projeto?`;
                 this.conversations = Object.values(data).sort((a, b) => 
                     new Date(b.updatedAt) - new Date(a.updatedAt)
                 );
+                console.log(`✅ ${this.conversations.length} conversas carregadas`);
+            } else {
+                console.log('ℹ️ Nenhuma conversa encontrada');
             }
         } catch (error) {
-            console.error('❌ Erro ao carregar:', error);
+            console.error('❌ Erro ao carregar conversas:', error);
         }
     }
 
@@ -503,7 +479,7 @@ Qual é sua dúvida ou projeto?`;
         if (!conversationsList) return;
 
         if (this.conversations.length === 0) {
-            conversationsList.innerHTML = '<p style="color: #666; padding: 15px;">Nenhuma conversa ainda</p>';
+            conversationsList.innerHTML = '<p style="color: #999; padding: 20px; text-align: center; font-size: 14px;">Nenhuma conversa ainda</p>';
             return;
         }
 
@@ -529,30 +505,46 @@ Qual é sua dúvida ou projeto?`;
     }
 
     addClearHistoryButton() {
-        const sidebar = document.querySelector('.sidebar');
-        if (!sidebar) return;
+        // Verificar se já existe
+        if (document.getElementById('clearHistoryBtn')) return;
 
-        const existingBtn = document.getElementById('clearHistoryBtn');
-        if (existingBtn) return;
+        const sidebar = document.querySelector('.terra-sidebar-header');
+        if (!sidebar) return;
 
         const clearBtn = document.createElement('button');
         clearBtn.id = 'clearHistoryBtn';
         clearBtn.className = 'clear-history-btn';
         clearBtn.innerHTML = '🗑️ Limpar Histórico';
+        clearBtn.style.cssText = `
+            background: #f44336;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 13px;
+            margin-top: 10px;
+            width: 100%;
+            transition: all 0.3s;
+        `;
+        
+        clearBtn.onmouseover = () => clearBtn.style.background = '#da190b';
+        clearBtn.onmouseout = () => clearBtn.style.background = '#f44336';
         clearBtn.onclick = () => this.clearAllConversations();
 
-        const sidebarFooter = sidebar.querySelector('.sidebar-footer');
-        if (sidebarFooter) {
-            sidebar.insertBefore(clearBtn, sidebarFooter);
-        }
+        sidebar.appendChild(clearBtn);
+        console.log('✅ Botão limpar histórico adicionado');
     }
 
     async clearAllConversations() {
-        if (!confirm('Tem certeza que deseja apagar todo o histórico de conversas?')) return;
+        if (!confirm('Tem certeza que deseja apagar TODO o histórico de conversas? Esta ação não pode ser desfeita.')) return;
 
         try {
+            console.log('🗑️ Limpando histórico...');
+            
             if (this.currentUser && this.currentUser.uid) {
-                const conversationsRef = ref(database, `users/${this.currentUser.uid}/conversations`);
+                const conversationsRef = ref(database, `users/${this.currentUser.uid}/terraConversations`);
                 await remove(conversationsRef);
             }
 
@@ -561,26 +553,15 @@ Qual é sua dúvida ou projeto?`;
             this.updateConversationsList();
             this.showWelcome();
             
-            alert('Histórico limpo com sucesso!');
+            alert('✅ Histórico limpo com sucesso!');
+            console.log('✅ Histórico limpo');
         } catch (error) {
-            console.error('❌ Erro ao limpar:', error);
-            alert('Erro ao limpar histórico.');
-        }
-    }
-
-    logout() {
-        if (confirm('Deseja realmente sair?')) {
-            localStorage.removeItem('aquaflux_user_data');
-            window.location.href = 'login.html';
+            console.error('❌ Erro ao limpar histórico:', error);
+            alert('❌ Erro ao limpar histórico. Tente novamente.');
         }
     }
 }
 
-// Inicializar
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
-        new TerraAIAssistant();
-    });
-} else {
-    new TerraAIAssistant();
-}
+// ✅ INICIALIZAR
+console.log('🌱 Terra IA carregando...');
+new TerraAIAssistant();
