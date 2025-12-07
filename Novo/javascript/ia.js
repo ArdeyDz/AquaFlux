@@ -32,7 +32,7 @@ class TerraAIAssistant {
         }
 
         // ⚠️ GERE UMA NOVA CHAVE EM: https://aistudio.google.com/app/apikey
-        this.GEMINI_API_KEY = 'COLE_SUA_CHAVE_NOVA_AQUI';
+        this.GEMINI_API_KEY = 'AIzaSyD-pfe4n2dc-mrQyYbQrgpauwBG9CVOJoM';
         this.ai = new GoogleGenAI({ apiKey: this.GEMINI_API_KEY });
 
         this.currentConversationId = null;
