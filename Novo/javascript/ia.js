@@ -1,8 +1,8 @@
-// ia.js - Sistema FUNCIONAL e COMPLETO
+// ia.js - VERSÃO CORRIGIDA - Salva em conversations/ na raiz
 
 import { GoogleGenAI } from "https://esm.run/@google/genai";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
-import { getDatabase, ref, get, set, remove, onValue } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+import { getDatabase, ref, get, set, remove } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
 import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check.js";
 
 const firebaseConfig = {
@@ -31,9 +31,9 @@ class TerraAIAssistant {
             return;
         }
 
-        // ✅ CONFIGURAR GEMINI
-        const GEMINI_API_KEY = 'AIzaSyCz15brDhjGXdIhq1Citjs9qvJCf1trhrtU';
-        this.ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
+        // ⚠️ GERE UMA NOVA CHAVE EM: https://aistudio.google.com/app/apikey
+        this.GEMINI_API_KEY = 'COLE_SUA_CHAVE_NOVA_AQUI';
+        this.ai = new GoogleGenAI({ apiKey: this.GEMINI_API_KEY });
 
         this.currentConversationId = null;
         this.conversations = [];
@@ -43,26 +43,17 @@ class TerraAIAssistant {
 
 PERSONALIDADE:
 - Amigável, técnico e prestativo
-- Especialista reconhecido em sistemas de irrigação e automação agrícola
-- Sempre foca em soluções práticas, econômicas e sustentáveis
+- Especialista em sistemas de irrigação e automação agrícola
 - Use emojis moderadamente
 - Linguagem clara e acessível
 
 CONHECIMENTO:
-🌊 SISTEMAS DE IRRIGAÇÃO:
-- Gotejamento: 2-8 L/h, eficiência 90-95%
-- Microaspersão: 20-200 L/h
-- Aspersão: 300-800 L/h
+🌊 SISTEMAS DE IRRIGAÇÃO: Gotejamento, Microaspersão, Aspersão
+⚡ BOMBAS: Centrífugas, Submersíveis, Periféricas
+🤖 AUTOMAÇÃO: ESP8266/ESP32, Sensores IoT
+🌱 AGRICULTURA SUSTENTÁVEL: Economia de água, Eficiência energética
 
-⚡ BOMBAS:
-- Centrífugas, Submersíveis, Periféricas
-- Fórmulas: P(cv) = (Q×H)/(270×η)
-
-🤖 AUTOMAÇÃO:
-- ESP8266/ESP32
-- Sensores de umidade, pH, temperatura
-
-Responda de forma prática, técnica e objetiva em português brasileiro.`;
+Responda de forma prática e objetiva em português brasileiro.`;
 
         this.init();
     }
@@ -70,8 +61,26 @@ Responda de forma prática, técnica e objetiva em português brasileiro.`;
     loadUserData() {
         try {
             const userData = localStorage.getItem('aquaflux_user_data');
-            return userData ? JSON.parse(userData) : null;
-        } catch {
+            if (!userData) return null;
+            
+            const user = JSON.parse(userData);
+            console.log('👤 Usuário carregado:', user);
+            
+            // ✅ GARANTIR QUE TEM EMAIL E UID
+            if (!user.email) {
+                console.error('❌ Email não encontrado no userData');
+                return null;
+            }
+            
+            // Se não tiver UID, usar email como fallback
+            if (!user.uid) {
+                user.uid = user.email.replace(/[.@]/g, '_');
+                console.log('⚠️ UID gerado a partir do email:', user.uid);
+            }
+            
+            return user;
+        } catch (error) {
+            console.error('❌ Erro ao carregar userData:', error);
             return null;
         }
     }
@@ -92,7 +101,6 @@ Responda de forma prática, técnica e objetiva em português brasileiro.`;
         this.setupEventListeners();
         this.showWelcome();
         
-        // ✅ CARREGAR CONVERSAS DO FIREBASE
         await this.loadConversationsFromFirebase();
         this.updateConversationsList();
         
@@ -100,28 +108,21 @@ Responda de forma prática, técnica e objetiva em português brasileiro.`;
     }
 
     setupEventListeners() {
-        // Botão enviar
         const sendBtn = document.getElementById('sendBtn');
         if (sendBtn) {
             sendBtn.onclick = () => this.sendMessage();
-            console.log('✅ Botão enviar configurado');
         }
 
-        // Botão nova conversa (desktop)
         const newChatBtn = document.getElementById('newChatBtn');
         if (newChatBtn) {
             newChatBtn.onclick = () => this.startNewChat();
-            console.log('✅ Botão nova conversa (desktop) configurado');
         }
 
-        // Botão nova conversa (mobile)
         const newChatMobile = document.getElementById('newChatMobile');
         if (newChatMobile) {
             newChatMobile.onclick = () => this.startNewChat();
-            console.log('✅ Botão nova conversa (mobile) configurado');
         }
 
-        // Input de mensagem
         const messageInput = document.getElementById('messageInput');
         if (messageInput) {
             messageInput.onkeydown = (e) => {
@@ -135,10 +136,8 @@ Responda de forma prática, técnica e objetiva em português brasileiro.`;
                     sendBtn.disabled = !e.target.value.trim();
                 }
             };
-            console.log('✅ Input configurado');
         }
 
-        // Botões de sugestão
         const topicBtns = document.querySelectorAll('.topic-btn');
         topicBtns.forEach(btn => {
             btn.onclick = () => {
@@ -150,7 +149,6 @@ Responda de forma prática, técnica e objetiva em português brasileiro.`;
             };
         });
 
-        // ✅ ADICIONAR BOTÃO LIMPAR HISTÓRICO
         this.addClearHistoryButton();
     }
 
@@ -178,7 +176,6 @@ Responda de forma prática, técnica e objetiva em português brasileiro.`;
         
         this.updateConversationsList();
 
-        // Mensagem de boas-vindas
         setTimeout(() => {
             const initialMessage = `Olá, ${this.currentUser.nome || 'Usuário'}! 👋
 
@@ -215,10 +212,7 @@ Qual é sua dúvida ou projeto?`;
         };
 
         this.conversations.unshift(newConversation);
-        
-        // ✅ SALVAR NO FIREBASE
         await this.saveConversationToFirebase(newConversation);
-        
         this.showConversation();
         this.updateConversationsList();
     }
@@ -227,15 +221,11 @@ Qual é sua dúvida ou projeto?`;
         const messageInput = document.getElementById('messageInput');
         const sendBtn = document.getElementById('sendBtn');
 
-        if (!messageInput) {
-            console.error('❌ Input não encontrado');
-            return;
-        }
+        if (!messageInput) return;
 
         const message = messageInput.value.trim();
         if (!message || this.isTyping) return;
 
-        // Criar conversa se não existir
         if (!this.currentConversationId) {
             await this.createNewConversationFirst();
         }
@@ -250,14 +240,19 @@ Qual é sua dúvida ou projeto?`;
             const response = await this.callGeminiAPI(message);
             this.hideTypingIndicator();
             this.addMessage('assistant', response);
-            
-            // ✅ SALVAR CONVERSA NO FIREBASE
             await this.saveCurrentConversation();
-            
         } catch (error) {
             console.error('❌ Erro:', error);
             this.hideTypingIndicator();
-            this.addMessage('assistant', `Desculpe, erro: ${error.message}`);
+            
+            let errorMsg = 'Desculpe, ocorreu um erro. ';
+            if (error.message && error.message.includes('API key not valid')) {
+                errorMsg += 'A chave API do Gemini está inválida. Por favor, gere uma nova chave em https://aistudio.google.com/app/apikey e atualize o código. 🔑';
+            } else {
+                errorMsg += error.message;
+            }
+            
+            this.addMessage('assistant', errorMsg);
         }
     }
 
@@ -283,7 +278,6 @@ Qual é sua dúvida ou projeto?`;
             const text = response.text;
             console.log('✅ Resposta recebida!');
             return text || "Desculpe, não consegui gerar uma resposta.";
-            
         } catch (error) {
             console.error('❌ Erro Gemini:', error);
             throw error;
@@ -320,7 +314,6 @@ Qual é sua dúvida ou projeto?`;
         conversation.messages.push(message);
         conversation.updatedAt = new Date().toISOString();
 
-        // Atualizar título da conversa
         if (role === 'user' && conversation.messages.filter(m => m.role === 'user').length === 1) {
             conversation.title = content.length > 50 ? content.substring(0, 50) + '...' : content;
         }
@@ -379,7 +372,6 @@ Qual é sua dúvida ou projeto?`;
         const typingDiv = document.createElement('div');
         typingDiv.className = 'message assistant typing-indicator';
         typingDiv.id = 'typingIndicator';
-
         typingDiv.innerHTML = `
             <div class="message-avatar">🌱</div>
             <div class="message-content">
@@ -429,21 +421,22 @@ Qual é sua dúvida ou projeto?`;
     async saveCurrentConversation() {
         const conversation = this.conversations.find(c => c.id === this.currentConversationId);
         if (conversation) {
-            console.log('💾 Salvando conversa no Firebase...');
+            console.log('💾 Salvando conversa...');
             await this.saveConversationToFirebase(conversation);
         }
     }
 
     async saveConversationToFirebase(conversation) {
         if (!this.currentUser || !this.currentUser.uid) {
-            console.error('❌ Usuário não identificado');
+            console.error('❌ UID não encontrado. User:', this.currentUser);
             return;
         }
 
         try {
-            const conversationRef = ref(database, `users/${this.currentUser.uid}/terraConversations/${conversation.id}`);
+            // ✅ ESTRUTURA CORRETA: conversations/{uid}/{conversationId}
+            const conversationRef = ref(database, `conversations/${this.currentUser.uid}/${conversation.id}`);
             await set(conversationRef, conversation);
-            console.log('✅ Conversa salva no Firebase:', conversation.id);
+            console.log('✅ Conversa salva:', `conversations/${this.currentUser.uid}/${conversation.id}`);
         } catch (error) {
             console.error('❌ Erro ao salvar conversa:', error);
         }
@@ -451,13 +444,15 @@ Qual é sua dúvida ou projeto?`;
 
     async loadConversationsFromFirebase() {
         if (!this.currentUser || !this.currentUser.uid) {
-            console.error('❌ Usuário não identificado');
+            console.error('❌ UID não encontrado para carregar conversas');
             return;
         }
 
         try {
-            console.log('📥 Carregando conversas do Firebase...');
-            const conversationsRef = ref(database, `users/${this.currentUser.uid}/terraConversations`);
+            console.log('📥 Carregando conversas de:', `conversations/${this.currentUser.uid}`);
+            
+            // ✅ BUSCAR EM: conversations/{uid}/
+            const conversationsRef = ref(database, `conversations/${this.currentUser.uid}`);
             const snapshot = await get(conversationsRef);
 
             if (snapshot.exists()) {
@@ -468,9 +463,11 @@ Qual é sua dúvida ou projeto?`;
                 console.log(`✅ ${this.conversations.length} conversas carregadas`);
             } else {
                 console.log('ℹ️ Nenhuma conversa encontrada');
+                this.conversations = [];
             }
         } catch (error) {
             console.error('❌ Erro ao carregar conversas:', error);
+            this.conversations = [];
         }
     }
 
@@ -505,7 +502,6 @@ Qual é sua dúvida ou projeto?`;
     }
 
     addClearHistoryButton() {
-        // Verificar se já existe
         if (document.getElementById('clearHistoryBtn')) return;
 
         const sidebar = document.querySelector('.terra-sidebar-header');
@@ -513,7 +509,6 @@ Qual é sua dúvida ou projeto?`;
 
         const clearBtn = document.createElement('button');
         clearBtn.id = 'clearHistoryBtn';
-        clearBtn.className = 'clear-history-btn';
         clearBtn.innerHTML = '🗑️ Limpar Histórico';
         clearBtn.style.cssText = `
             background: #f44336;
@@ -534,17 +529,14 @@ Qual é sua dúvida ou projeto?`;
         clearBtn.onclick = () => this.clearAllConversations();
 
         sidebar.appendChild(clearBtn);
-        console.log('✅ Botão limpar histórico adicionado');
     }
 
     async clearAllConversations() {
-        if (!confirm('Tem certeza que deseja apagar TODO o histórico de conversas? Esta ação não pode ser desfeita.')) return;
+        if (!confirm('Tem certeza que deseja apagar TODO o histórico? Esta ação não pode ser desfeita.')) return;
 
         try {
-            console.log('🗑️ Limpando histórico...');
-            
             if (this.currentUser && this.currentUser.uid) {
-                const conversationsRef = ref(database, `users/${this.currentUser.uid}/terraConversations`);
+                const conversationsRef = ref(database, `conversations/${this.currentUser.uid}`);
                 await remove(conversationsRef);
             }
 
@@ -554,14 +546,12 @@ Qual é sua dúvida ou projeto?`;
             this.showWelcome();
             
             alert('✅ Histórico limpo com sucesso!');
-            console.log('✅ Histórico limpo');
         } catch (error) {
             console.error('❌ Erro ao limpar histórico:', error);
-            alert('❌ Erro ao limpar histórico. Tente novamente.');
+            alert('❌ Erro ao limpar histórico.');
         }
     }
 }
 
-// ✅ INICIALIZAR
 console.log('🌱 Terra IA carregando...');
 new TerraAIAssistant();
