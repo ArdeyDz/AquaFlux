@@ -271,7 +271,7 @@ Qual é sua dúvida ou projeto?`;
             console.log('🤖 Chamando Gemini...');
             
             const response = await this.ai.models.generateContent({
-                model: "gemini-2.0-flash-exp",
+                model: "gemini-1.5-flash",
                 contents: fullPrompt
             });
             
