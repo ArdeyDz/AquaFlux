@@ -59,31 +59,26 @@ document.addEventListener('DOMContentLoaded', async () => {
 // AUTENTICAÇÃO
 // ============================
 function initializeUser() {
-  console.log('Verificando usuário...');
-  const userData = localStorage.getItem('aquaflux_user_data');
-  
-  if (!userData) {
-    console.log('Usuário não autenticado');
-    showMessage('Sessão expirada. Faça login novamente.', 'error');
-    setTimeout(() => window.location.href = 'login.html', 2000);
-    return false;
-  }
-  
-  try {
-    currentUser = JSON.parse(userData);
-    console.log('Usuário:', currentUser.nome);
-    
-    const userNameElement = document.getElementById('userName');
-    if (userNameElement) {
-      userNameElement.textContent = currentUser.nome;
+    console.log('Verificando usuário...');
+    const userData = localStorage.getItem('aquaflux-userdata');
+    if (!userData) {
+        console.log('⚠️ Sessão não encontrada - aguardando home.js validar');
+        // ⭐ NÃO REDIRECIONAR - home.js já faz isso
+        return false;
     }
     
-    return true;
-  } catch (error) {
-    console.error('Erro ao carregar usuário:', error);
-    showMessage('Erro ao carregar dados do usuário', 'error');
-    return false;
-  }
+    try {
+        currentUser = JSON.parse(userData);
+        console.log('Usuário:', currentUser.nome);
+        const userNameElement = document.getElementById('userName');
+        if (userNameElement) {
+            userNameElement.textContent = currentUser.nome;
+        }
+        return true;
+    } catch (error) {
+        console.error('Erro ao carregar usuário', error);
+        return false;
+    }
 }
 
 

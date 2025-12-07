@@ -25,11 +25,12 @@ const database = getDatabase(app);
 
 class TerraAIAssistant {
     constructor() {
-        this.currentUser = this.loadUserData();
+       this.currentUser = this.loadUserData();
         if (!this.currentUser) {
-            window.location.href = 'login.html';
-            return;
-        }
+        console.log('⚠️ Sessão não encontrada - aguardando home.js validar');
+        // ⭐ NÃO REDIRECIONAR - home.js já faz isso
+        return;
+    }
 
         // ⚠️ GERE UMA NOVA CHAVE EM: https://aistudio.google.com/app/apikey
         this.GEMINI_API_KEY = 'AIzaSyD-pfe4n2dc-mrQyYbQrgpauwBG9CVOJoM';

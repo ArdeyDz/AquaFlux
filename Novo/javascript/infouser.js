@@ -31,30 +31,29 @@ let editingStates = {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
-  console.log('DOM carregado - Iniciando aplicação');
-  
-  // Verificar se usuário está logado
-  const userData = localStorage.getItem('aquaflux_user_data');
-  if (!userData) {
-    console.log('Usuário não logado - redirecionando');
-    window.location.href = 'login.html';
-    return;
-  }
-
-  try {
-    currentUserData = JSON.parse(userData);
-    console.log('Dados do usuário carregados:', currentUserData);
-  } catch (error) {
-    console.error('Erro ao carregar dados do usuário:', error);
-    localStorage.removeItem('aquaflux_user_data');
-    window.location.href = 'login.html';
-    return;
-  }
-
-  initializeUserInterface();
-  loadUserData();
-  setupEventListeners();
+    console.log('DOM carregado - Iniciando aplicação');
+    
+    // ⭐ AGUARDAR home.js validar sessão primeiro
+    setTimeout(() => {
+        const userData = localStorage.getItem('aquaflux-userdata');
+        if (!userData) {
+            console.log('⚠️ Sessão não encontrada - aguardando home.js validar');
+            return;
+        }
+        
+        try {
+            currentUserData = JSON.parse(userData);
+            console.log('Dados do usuário carregados', currentUserData);
+            
+            initializeUserInterface();
+            loadUserData();
+            setupEventListeners();
+        } catch (error) {
+            console.error('Erro ao carregar dados do usuário', error);
+        }
+    }, 500);
 });
+
 
 function initializeUserInterface() {
   console.log('Inicializando interface do usuário');
