@@ -112,6 +112,19 @@ async function initializeUser() {
         localStorage.removeItem('aquaflux-userdata');
         redirectToLogin();
     }
+    async function initializeUser() {
+    // ... código existente ...
+    
+    updateUserInterface();
+    console.log('✅ Usuário autenticado:', currentUser.email);
+    
+    // ⭐ DISPARAR EVENTO PERSONALIZADO
+    window.dispatchEvent(new CustomEvent('aquaflux:session-ready', {
+        detail: { user: currentUser }
+    }));
+    console.log('🔔 Evento de sessão pronta disparado!');
+}
+
 }
 
 

@@ -29,21 +29,15 @@ let editingStates = {
   basicInfo: false,
   address: false
 };
-
 document.addEventListener('DOMContentLoaded', () => {
-    console.log('📋 InfoUser: DOM carregado - Iniciando aplicação');
+    console.log('📋 InfoUser: DOM carregado - Aguardando sessão...');
     
-    // ⭐ DECLARAR checkSession NO ESCOPO CORRETO
-    let checkSession; // ✅ Agora acessível pelo timeout
-    
-    // ⭐ AGUARDAR ATIVAMENTE ATÉ A SESSÃO ESTAR DISPONÍVEL
-    checkSession = setInterval(() => {
-        const userData = localStorage.getItem('aquaflux-userdata');
+    // ⭐ ESCUTAR O EVENTO DE SESSÃO PRONTA
+    window.addEventListener('aquaflux:session-ready', (event) => {
+        console.log('✅ InfoUser: Evento de sessão recebido!', event.detail);
         
+        const userData = localStorage.getItem('aquaflux-userdata');
         if (userData) {
-            // ✅ SESSÃO ENCONTRADA - INICIAR SISTEMA
-            clearInterval(checkSession);
-            
             try {
                 currentUserData = JSON.parse(userData);
                 console.log('✅ InfoUser: Dados do usuário carregados', currentUserData);
@@ -52,25 +46,26 @@ document.addEventListener('DOMContentLoaded', () => {
                 loadUserData();
                 setupEventListeners();
             } catch (error) {
-                console.error('❌ InfoUser: Erro ao carregar dados do usuário', error);
+                console.error('❌ InfoUser: Erro ao carregar dados', error);
             }
-        } else {
-            console.log('⏳ InfoUser: Aguardando sessão...');
         }
-    }, 200); // Verificar a cada 200ms
+    }, { once: true }); // ⭐ Executar apenas uma vez
     
-    // ⚠️ TIMEOUT DE SEGURANÇA - 10 segundos
-    setTimeout(() => {
+    // ⚠️ FALLBACK: Verificar periodicamente caso o evento não dispare
+    let fallbackTimeout = setTimeout(() => {
+        console.log('⏳ InfoUser: Fallback - tentando sem evento...');
         const userData = localStorage.getItem('aquaflux-userdata');
-        if (!userData) {
-            clearInterval(checkSession); // ✅ Agora funciona!
-            console.error('❌ InfoUser: Timeout - Sessão não encontrada após 10s');
-            showMessage('Sessão não encontrada. Redirecionando para login...', 'error');
-            setTimeout(() => {
-                window.location.href = 'login.html';
-            }, 2000);
+        if (userData) {
+            try {
+                currentUserData = JSON.parse(userData);
+                initializeUserInterface();
+                loadUserData();
+                setupEventListeners();
+            } catch (error) {
+                console.error('❌ Erro no fallback', error);
+            }
         }
-    }, 10000);
+    }, 3000); // Aguardar 3 segundos
 });
 
 
