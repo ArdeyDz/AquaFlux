@@ -1019,25 +1019,41 @@ function removeToast(toast) {
 }
 
 // ====================================================================
-// OBSERVER PARA DETECTAR MUDANÇA DE SEÇÃO
+// ADICIONAR NO SEU home.js (arquivo que controla navegação)
 // ====================================================================
-const sectionObserver = new MutationObserver((mutations) => {
-    mutations.forEach((mutation) => {
-        if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
-            const target = mutation.target;
-            if (target.id === 'dados' && target.classList.contains('active')) {
-                Logger.info('Seção dados ativada - inicializando gráficos');
-                initializeDataSection();
-            }
-        }
-    });
-});
 
-// Observar mudanças na seção dados
-const dadosSection = document.getElementById('dados');
-if (dadosSection) {
-    sectionObserver.observe(dadosSection, { attributes: true });
+function showSection(sectionId) {
+    // Esconder todas as seções
+    document.querySelectorAll('.content-section').forEach(sec => {
+        sec.classList.remove('active');
+    });
+    
+    // Mostrar a seção desejada
+    const target = document.getElementById(sectionId);
+    if (target) {
+        target.classList.add('active');
+    }
+    
+    // Atualizar menu ativo
+    document.querySelectorAll('.menu-item').forEach(item => {
+        item.classList.remove('active');
+    });
+    const activeMenuItem = document.querySelector(`.menu-item[data-section="${sectionId}"]`);
+    if (activeMenuItem) {
+        activeMenuItem.classList.add('active');
+    }
+    
+    // ⭐ ADICIONE ESTA PARTE AQUI
+    if (sectionId === 'dados') {
+        // Usar setTimeout para garantir que a seção está visível
+        setTimeout(() => {
+            if (window.initializeDataSection) {
+                window.initializeDataSection();
+            }
+        }, 150);
+    }
 }
+
 
 // ====================================================================
 // ADICIONAR ESTILOS DE ANIMAÇÃO
