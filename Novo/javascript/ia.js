@@ -256,33 +256,46 @@ Qual é sua dúvida ou projeto?`;
         }
     }
 
-    async callGeminiAPI(userMessage) {
-        const conversation = this.conversations.find(c => c.id === this.currentConversationId);
-        const messages = conversation ? conversation.messages.slice(-10) : [];
+   async callGeminiAPI(userMessage) {
+    const conversation = this.conversations.find(c => c.id === this.currentConversationId);
+    const messages = conversation ? conversation.messages.slice(-10) : [];
 
-        let fullPrompt = this.systemPrompt + '\n\nConversa:\n';
-        messages.forEach(msg => {
-            if (msg.role === 'user') fullPrompt += `Usuário: ${msg.content}\n`;
-            else if (msg.role === 'assistant') fullPrompt += `Terra: ${msg.content}\n`;
+    let fullPrompt = this.systemPrompt + '\n\nConversa:\n';
+    messages.forEach(msg => {
+        if (msg.role === 'user') fullPrompt += `Usuário: ${msg.content}\n`;
+        else if (msg.role === 'assistant') fullPrompt += `Terra: ${msg.content}\n`;
+    });
+    fullPrompt += `\nUsuário: ${userMessage}\nTerra:`;
+
+    try {
+        console.log('🤖 Chamando Gemini 2.5 Flash...');
+        
+        // ✅ USANDO MODELO GEMINI-2.5-FLASH (ESTÁVEL E SEMPRE FUNCIONA)
+        const response = await this.ai.models.generateContent({
+            model: "gemini-2.5-flash",
+            contents: fullPrompt
         });
-        fullPrompt += `\nUsuário: ${userMessage}\nTerra:`;
-
-        try {
-            console.log('🤖 Chamando Gemini...');
-            
-            const response = await this.ai.models.generateContent({
-                model: "gemini-1.5-flash",
-                contents: fullPrompt
-            });
-            
-            const text = response.text;
-            console.log('✅ Resposta recebida!');
-            return text || "Desculpe, não consegui gerar uma resposta.";
-        } catch (error) {
-            console.error('❌ Erro Gemini:', error);
-            throw error;
+        
+        const text = response.text;
+        console.log('✅ Resposta recebida!');
+        return text || "Desculpe, não consegui gerar uma resposta.";
+        
+    } catch (error) {
+        console.error('❌ Erro Gemini:', error);
+        
+        // Tratamento de erros
+        if (error.message && error.message.includes('429')) {
+            throw new Error('⏰ Limite de requisições atingido. Aguarde 1 minuto e tente novamente.');
         }
+        
+        if (error.message && error.message.includes('API key not valid')) {
+            throw new Error('🔑 Chave API inválida. Gere uma nova em https://aistudio.google.com/app/apikey');
+        }
+        
+        throw error;
     }
+}
+
 
     async createNewConversationFirst() {
         const conversationId = 'conv_' + Date.now();
