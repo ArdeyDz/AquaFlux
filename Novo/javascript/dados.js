@@ -1,6 +1,6 @@
-// dados.js - Sistema completo de análise de dados
+// dados.js - VERSÃO FINAL CORRIGIDA
 import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
-import { getDatabase, ref, get, onValue } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
 import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check.js";
 
 // ========== CONFIGURAÇÃO FIREBASE ==========
@@ -54,27 +54,26 @@ document.addEventListener('DOMContentLoaded', async () => {
         currentUserData = JSON.parse(userData);
         console.log('✅ Usuário carregado:', currentUserData.email);
     } catch (error) {
-        console.error('❌ Erro ao parsear dados do usuário:', error);
+        console.error('❌ Erro ao parsear dados:', error);
         localStorage.removeItem('aquaflux_user_data');
         window.location.href = 'login.html';
         return;
     }
 
     initializeUserInterface();
-    showLoadingMessage('Carregando seus dispositivos e histórico...');
     
     await loadUserDevices();
     await loadAllHistory();
     
     if (allHistory.length === 0) {
-        showEmptyState();
+        console.log('⚠️ Nenhum dado para exibir');
+        showEmptyMessage();
     } else {
         initializeCharts();
         processAndDisplayData();
     }
     
-    hideLoadingMessage();
-    console.log('✅ Sistema carregado com sucesso!');
+    console.log('✅ Sistema carregado!');
 });
 
 // ========== INTERFACE DO USUÁRIO ==========
@@ -110,7 +109,7 @@ async function loadUserDevices() {
         const snapshot = await get(arduinosRef);
         
         if (!snapshot.exists()) {
-            console.log('⚠️ Nenhum dispositivo encontrado no Firebase');
+            console.log('⚠️ Nenhum dispositivo no Firebase');
             return;
         }
 
@@ -118,10 +117,11 @@ async function loadUserDevices() {
         const userEmail = currentUserData.email;
         const userId = currentUserData.userId;
         
+        console.log('🔍 Buscando ESPs para:', userEmail, '/', userId);
+        
         Object.keys(arduinos).forEach(espId => {
             const esp = arduinos[espId];
             
-            // Verifica se o ESP pertence ao usuário (por userId ou email)
             if (esp && (esp.controlledBy === userId || esp.controlledBy === userEmail)) {
                 userDevices.push({
                     id: espId,
@@ -131,21 +131,21 @@ async function loadUserDevices() {
                     lm: esp.lm || 0,
                     lastSeen: esp.lastSeen || 0
                 });
-                console.log(`✅ Dispositivo encontrado: ${espId} (${esp.deviceName})`);
+                console.log(`✅ Encontrado: ${espId} (${esp.deviceName})`);
             }
         });
         
         console.log(`✅ Total: ${userDevices.length} dispositivo(s)`);
+        console.log('📱 Lista:', userDevices);
         
     } catch (error) {
         console.error('❌ Erro ao carregar dispositivos:', error);
-        showMessage('Erro ao carregar dispositivos', 'error');
     }
 }
 
-// ========== CARREGAR TODO O HISTÓRICO ==========
+// ========== CARREGAR TODO O HISTÓRICO (SEM FILTRO DE USERID) ==========
 async function loadAllHistory() {
-    console.log('📜 Carregando histórico de ativações...');
+    console.log('📜 Carregando histórico...');
     allHistory = [];
     
     if (userDevices.length === 0) {
@@ -158,77 +158,97 @@ async function loadAllHistory() {
         const snapshot = await get(historyRef);
         
         if (!snapshot.exists()) {
-            console.log('⚠️ Nenhum histórico encontrado no Firebase');
+            console.log('⚠️ Nenhum histórico no Firebase');
             return;
         }
 
         const historyData = snapshot.val();
         
-        console.log('📱 Dispositivos do usuário:', userDevices.map(d => d.id));
+        console.log('🔍 ESPs a buscar:', userDevices.map(d => d.id));
         
-        // Percorre todos os ESPs no histórico
-        Object.keys(historyData).forEach(espId => {
-            // Verifica se o ESP pertence ao usuário ATUAL
-            const userDevice = userDevices.find(device => device.id === espId);
+        // Percorre cada ESP do usuário
+        userDevices.forEach(userDevice => {
+            const espId = userDevice.id;
             
-            if (userDevice) {
+            // Verifica se existe histórico para esse ESP
+            if (historyData[espId]) {
                 const espHistory = historyData[espId];
-                console.log(`✅ ${espId}: Encontrados ${Object.keys(espHistory).length} registros`);
+                const recordCount = Object.keys(espHistory).length;
                 
-                // PEGA TODOS OS REGISTROS DO ESP, SEM FILTRAR POR USERID
+                console.log(`📂 ${espId}: ${recordCount} registros encontrados`);
+                
+                // PEGA TODOS OS REGISTROS DESSE ESP
                 Object.keys(espHistory).forEach(historyId => {
                     const record = espHistory[historyId];
                     
-                    allHistory.push({
+                    // Validação básica
+                    if (!record) {
+                        console.warn(`  ⚠️ Registro ${historyId} é nulo`);
+                        return;
+                    }
+                    
+                    const item = {
                         id: historyId,
                         espId: espId,
                         espName: userDevice.name,
-                        data: record.data || 'Data não informada',
+                        data: record.data || '',
                         tempoLigado: record.tempoLigado || '00:00:00',
                         lm: Number(record.lm) || userDevice.lm || 0,
                         tipo: record.tipo || 'manual',
                         userId: record.userId || 'N/A',
                         timestamp: parseDateTime(record.data, record.tempoLigado)
-                    });
+                    };
+                    
+                    allHistory.push(item);
                 });
+                
+                console.log(`  ✅ ${recordCount} registros adicionados`);
+            } else {
+                console.log(`  ⚠️ ${espId}: Sem histórico`);
             }
         });
         
         // Ordena do mais recente para o mais antigo
         allHistory.sort((a, b) => b.timestamp - a.timestamp);
         
-        console.log(`✅ TOTAL de registros carregados: ${allHistory.length}`);
-        console.log('📊 Primeiros 3 registros:', allHistory.slice(0, 3));
+        console.log(`✅ TOTAL CARREGADO: ${allHistory.length} registros`);
+        
+        if (allHistory.length > 0) {
+            console.log('📊 Primeiro registro:', allHistory[0]);
+            console.log('📊 Último registro:', allHistory[allHistory.length - 1]);
+        }
         
     } catch (error) {
         console.error('❌ Erro ao carregar histórico:', error);
-        showMessage('Erro ao carregar histórico', 'error');
     }
 }
 
 // ========== CONVERTER DATA/HORA PARA TIMESTAMP ==========
 function parseDateTime(dateStr, timeStr) {
     try {
-        if (!dateStr || typeof dateStr !== 'string') {
+        if (!dateStr || typeof dateStr !== 'string' || dateStr.trim() === '') {
             return Date.now();
         }
 
-        // Formato esperado: "DD/MM/YYYY"
+        // Formato: "DD/MM/YYYY"
         const dateParts = dateStr.split('/');
         if (dateParts.length !== 3) {
             return Date.now();
         }
 
-        const [day, month, year] = dateParts.map(Number);
+        const day = parseInt(dateParts[0]) || 1;
+        const month = parseInt(dateParts[1]) || 1;
+        const year = parseInt(dateParts[2]) || 2025;
         
-        // Formato esperado: "HH:MM:SS" ou "HH:MM:SS.mmm"
+        // Formato: "HH:MM:SS" ou "HH:MM:SS.mmm"
         const timeParts = (timeStr || '00:00:00').split(':');
         const hour = parseInt(timeParts[0]) || 0;
         const minute = parseInt(timeParts[1]) || 0;
         const secondPart = timeParts[2] || '0';
         const second = parseInt(secondPart.split('.')[0]) || 0;
 
-        return new Date(year, month - 1, day, hour, minute, second).getTime();
+        const date = new Date(year, month - 1, day, hour, minute, second);
+        return date.getTime();
     } catch (error) {
         console.error('❌ Erro ao converter data:', dateStr, timeStr, error);
         return Date.now();
@@ -244,7 +264,7 @@ function processAndDisplayData() {
     updateCharts(stats);
     updateHistoryTable();
     
-    console.log('✅ Dados exibidos com sucesso!');
+    console.log('✅ Dados exibidos!');
 }
 
 // ========== CALCULAR ESTATÍSTICAS ==========
@@ -272,7 +292,7 @@ function calculateStatistics() {
     allHistory.forEach(record => {
         const recordDate = new Date(record.timestamp);
         
-        // Parse tempo ligado (formato: HH:MM:SS ou HH:MM:SS.mmm)
+        // Parse tempo
         const timeParts = (record.tempoLigado || '00:00:00').split(':');
         const hours = parseInt(timeParts[0]) || 0;
         const minutes = parseInt(timeParts[1]) || 0;
@@ -281,24 +301,24 @@ function calculateStatistics() {
         
         const timeMinutes = (hours * 60) + minutes + (seconds / 60);
         
-        // Consumo em litros (lm = L/min * minutos)
+        // Consumo
         const lm = Number(record.lm) || 0;
         const consumption = lm * timeMinutes;
 
-        // Estatísticas mensais
+        // Mensal
         if (recordDate >= thisMonthStart) {
             stats.activationsMonth++;
             stats.consumptionMonthly += consumption;
         }
 
-        // Estatísticas diárias
+        // Hoje
         if (recordDate >= today) {
             stats.activationsToday++;
             stats.timeToday += timeMinutes;
             stats.consumptionDaily += consumption;
         }
 
-        // Estatísticas semanais
+        // Semanal
         if (recordDate >= thisWeekStart) {
             stats.timeWeek += timeMinutes;
             stats.consumptionWeekly += consumption;
@@ -308,87 +328,51 @@ function calculateStatistics() {
             stats.timeByDay[dayOfWeek] += timeMinutes;
         }
 
-        // Distribuição por hora
+        // Por hora
         const hour = recordDate.getHours();
         if (hour >= 0 && hour < 24) {
             stats.activationsByHour[hour]++;
         }
 
-        // Dados diários agregados
+        // Diário
         const dateKey = recordDate.toLocaleDateString('pt-BR');
         if (!stats.dailyData[dateKey]) {
-            stats.dailyData[dateKey] = {
-                activations: 0,
-                time: 0,
-                consumption: 0
-            };
+            stats.dailyData[dateKey] = { activations: 0, time: 0, consumption: 0 };
         }
         stats.dailyData[dateKey].activations++;
         stats.dailyData[dateKey].time += timeMinutes;
         stats.dailyData[dateKey].consumption += consumption;
     });
 
-    console.log('📊 Estatísticas calculadas:', stats);
+    console.log('📊 Estatísticas:', stats);
     return stats;
 }
 
-// ========== ATUALIZAR CARDS DE ESTATÍSTICAS ==========
+// ========== ATUALIZAR CARDS ==========
 function updateStatCards(stats) {
-    // Ativações do mês
-    const activationsMonthEl = document.getElementById('totalActivationsMonth');
-    if (activationsMonthEl) {
-        activationsMonthEl.textContent = stats.activationsMonth;
-    }
+    const updates = {
+        'totalActivationsMonth': stats.activationsMonth,
+        'activationsToday': stats.activationsToday,
+        'timeTodayMinutes': `${Math.round(stats.timeToday)}min`,
+        'timeWeekHours': `${(stats.timeWeek / 60).toFixed(1)}h`,
+        'dailyWaterConsumption': `${Math.round(stats.consumptionDaily)}L`,
+        'weeklyWaterConsumption': `${Math.round(stats.consumptionWeekly)}L`,
+        'monthlyWaterConsumption': `${Math.round(stats.consumptionMonthly)}L`,
+        'estimatedCost': `R$ ${((stats.consumptionMonthly / 1000) * 3.50).toFixed(2)}`
+    };
 
-    // Ativações hoje
-    const activationsTodayEl = document.getElementById('activationsToday');
-    if (activationsTodayEl) {
-        activationsTodayEl.textContent = stats.activationsToday;
-    }
-
-    // Tempo hoje (minutos)
-    const timeTodayEl = document.getElementById('timeTodayMinutes');
-    if (timeTodayEl) {
-        timeTodayEl.textContent = `${Math.round(stats.timeToday)}min`;
-    }
-
-    // Tempo da semana (horas)
-    const timeWeekEl = document.getElementById('timeWeekHours');
-    if (timeWeekEl) {
-        timeTodayEl.textContent = `${(stats.timeWeek / 60).toFixed(1)}h`;
-    }
-
-    // Consumo diário
-    const consumptionDailyEl = document.getElementById('dailyWaterConsumption');
-    if (consumptionDailyEl) {
-        consumptionDailyEl.textContent = `${Math.round(stats.consumptionDaily)}L`;
-    }
-
-    // Consumo semanal
-    const consumptionWeeklyEl = document.getElementById('weeklyWaterConsumption');
-    if (consumptionWeeklyEl) {
-        consumptionWeeklyEl.textContent = `${Math.round(stats.consumptionWeekly)}L`;
-    }
-
-    // Consumo mensal
-    const consumptionMonthlyEl = document.getElementById('monthlyWaterConsumption');
-    if (consumptionMonthlyEl) {
-        consumptionMonthlyEl.textContent = `${Math.round(stats.consumptionMonthly)}L`;
-    }
-
-    // Custo estimado (R$ 3,50 por m³)
-    const costEl = document.getElementById('estimatedCost');
-    if (costEl) {
-        const cost = (stats.consumptionMonthly / 1000) * 3.50;
-        costEl.textContent = `R$ ${cost.toFixed(2)}`;
-    }
+    Object.keys(updates).forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.textContent = updates[id];
+        }
+    });
 }
 
 // ========== INICIALIZAR GRÁFICOS ==========
 function initializeCharts() {
     console.log('📊 Inicializando gráficos...');
 
-    // Gráfico de Ativações por Dia da Semana
     const activationsCanvas = document.getElementById('activationsChart');
     if (activationsCanvas) {
         charts.activations = new Chart(activationsCanvas, {
@@ -407,24 +391,14 @@ function initializeCharts() {
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false },
-                    title: {
-                        display: true,
-                        text: 'Ativações por Dia da Semana'
-                    }
-                },
+                plugins: { legend: { display: false } },
                 scales: {
-                    y: {
-                        beginAtZero: true,
-                        ticks: { stepSize: 1 }
-                    }
+                    y: { beginAtZero: true, ticks: { stepSize: 1 } }
                 }
             }
         });
     }
 
-    // Gráfico de Tempo de Irrigação
     const timeCanvas = document.getElementById('timeChart');
     if (timeCanvas) {
         charts.time = new Chart(timeCanvas, {
@@ -432,42 +406,25 @@ function initializeCharts() {
             data: {
                 labels: ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'],
                 datasets: [{
-                    label: 'Tempo (minutos)',
+                    label: 'Tempo (min)',
                     data: Array(7).fill(0),
                     backgroundColor: 'rgba(53, 57, 148, 0.2)',
                     borderColor: 'rgba(53, 57, 148, 1)',
                     borderWidth: 3,
                     fill: true,
                     tension: 0.4,
-                    pointRadius: 5,
-                    pointBackgroundColor: 'rgba(53, 57, 148, 1)'
+                    pointRadius: 5
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false },
-                    title: {
-                        display: true,
-                        text: 'Tempo de Irrigação por Dia'
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        ticks: {
-                            callback: function(value) {
-                                return value + 'min';
-                            }
-                        }
-                    }
-                }
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true } }
             }
         });
     }
 
-    // Gráfico de Distribuição Horária
     const hourlyCanvas = document.getElementById('hourlyChart');
     if (hourlyCanvas) {
         charts.hour = new Chart(hourlyCanvas, {
@@ -485,24 +442,14 @@ function initializeCharts() {
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false },
-                    title: {
-                        display: true,
-                        text: 'Distribuição de Ativações por Hora'
-                    }
-                },
+                plugins: { legend: { display: false } },
                 scales: {
-                    y: {
-                        beginAtZero: true,
-                        ticks: { stepSize: 1 }
-                    }
+                    y: { beginAtZero: true, ticks: { stepSize: 1 } }
                 }
             }
         });
     }
 
-    // Gráfico de Eficiência
     const efficiencyCanvas = document.getElementById('efficiencyChart');
     if (efficiencyCanvas) {
         charts.efficiency = new Chart(efficiencyCanvas, {
@@ -511,23 +458,14 @@ function initializeCharts() {
                 labels: ['Sucesso', 'Falhas'],
                 datasets: [{
                     data: [98, 2],
-                    backgroundColor: [
-                        'rgba(34, 197, 94, 0.8)',
-                        'rgba(239, 68, 68, 0.8)'
-                    ],
+                    backgroundColor: ['rgba(34, 197, 94, 0.8)', 'rgba(239, 68, 68, 0.8)'],
                     borderWidth: 0
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                plugins: {
-                    legend: { position: 'bottom' },
-                    title: {
-                        display: true,
-                        text: 'Eficiência do Sistema'
-                    }
-                }
+                plugins: { legend: { position: 'bottom' } }
             }
         });
     }
@@ -535,8 +473,6 @@ function initializeCharts() {
 
 // ========== ATUALIZAR GRÁFICOS ==========
 function updateCharts(stats) {
-    console.log('📊 Atualizando gráficos com dados reais...');
-
     if (charts.activations) {
         charts.activations.data.datasets[0].data = stats.activationsByDay;
         charts.activations.update();
@@ -557,66 +493,38 @@ function updateCharts(stats) {
     }
 }
 
-// ========== ATUALIZAR TABELA DE HISTÓRICO ==========
+// ========== ATUALIZAR TABELA ==========
 function updateHistoryTable() {
-    console.log('📋 Atualizando tabela de histórico...');
+    console.log('📋 Atualizando tabela...');
     
     const tableBody = document.getElementById('historyTableBody');
-    if (!tableBody) {
-        console.warn('⚠️ Elemento historyTableBody não encontrado');
-        return;
-    }
+    if (!tableBody) return;
 
     tableBody.innerHTML = '';
 
     if (allHistory.length === 0) {
         tableBody.innerHTML = `
             <tr>
-                <td colspan="6" style="text-align: center; padding: 40px;">
-                    <div style="color: #6b7280; font-size: 14px;">
-                        <i class="fas fa-inbox" style="font-size: 48px; margin-bottom: 16px; display: block;"></i>
-                        Nenhum registro de ativação encontrado
-                    </div>
+                <td colspan="7" style="text-align: center; padding: 40px;">
+                    Nenhum registro encontrado
                 </td>
             </tr>
         `;
         return;
     }
 
-    // Exibe os 100 registros mais recentes
-    const recentHistory = allHistory.slice(0, 100);
+    const recentHistory = allHistory.slice(0, 50);
     
     recentHistory.forEach(record => {
-        // Calcula tempo em minutos
         const timeParts = (record.tempoLigado || '00:00:00').split(':');
         const hours = parseInt(timeParts[0]) || 0;
         const minutes = parseInt(timeParts[1]) || 0;
-        const seconds = parseFloat(timeParts[2] || 0);
-        const timeMinutes = (hours * 60) + minutes + (seconds / 60);
+        const timeMinutes = (hours * 60) + minutes;
         
-        // Calcula consumo
         const consumption = Math.round((Number(record.lm) || 0) * timeMinutes);
         
-        // Formata hora de ativação
         const recordDate = new Date(record.timestamp);
-        const hora = recordDate.toLocaleTimeString('pt-BR', { 
-            hour: '2-digit', 
-            minute: '2-digit' 
-        });
-
-        // Define ícone do tipo
-        let tipoIcon = '';
-        let tipoClass = '';
-        if (record.tipo === 'manual') {
-            tipoIcon = '<i class="fas fa-hand-pointer"></i>';
-            tipoClass = 'badge-manual';
-        } else if (record.tipo === 'agendamento') {
-            tipoIcon = '<i class="fas fa-clock"></i>';
-            tipoClass = 'badge-scheduled';
-        } else {
-            tipoIcon = '<i class="fas fa-cog"></i>';
-            tipoClass = 'badge-auto';
-        }
+        const hora = recordDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 
         const row = document.createElement('tr');
         row.innerHTML = `
@@ -625,70 +533,27 @@ function updateHistoryTable() {
             <td><strong>${record.espName}</strong><br><small style="color: #6b7280;">${record.espId}</small></td>
             <td>${record.tempoLigado}</td>
             <td>${consumption}L</td>
-            <td><span class="badge ${tipoClass}">${tipoIcon} ${record.tipo}</span></td>
+            <td><span class="badge">${record.tipo}</span></td>
         `;
         
         tableBody.appendChild(row);
     });
-
-    // Atualiza contador de registros
-    const recordCount = document.getElementById('historyRecordCount');
-    if (recordCount) {
-        recordCount.textContent = `${allHistory.length} registros`;
-    }
 }
 
-// ========== MENSAGENS E ESTADOS ==========
-function showMessage(message, type = 'info') {
-    console.log(`[${type.toUpperCase()}] ${message}`);
-    // Implementar sistema de notificação toast se necessário
-}
-
-function showLoadingMessage(message) {
-    const loadingEl = document.getElementById('loadingMessage');
-    if (loadingEl) {
-        loadingEl.textContent = message;
-        loadingEl.style.display = 'block';
-    }
-}
-
-function hideLoadingMessage() {
-    const loadingEl = document.getElementById('loadingMessage');
-    if (loadingEl) {
-        loadingEl.style.display = 'none';
-    }
-}
-
-function showEmptyState() {
-    console.log('📭 Nenhum dado para exibir');
-    
-    const mainContent = document.querySelector('.data-content');
-    if (mainContent) {
-        mainContent.innerHTML = `
+// ========== MENSAGEM VAZIA ==========
+function showEmptyMessage() {
+    const container = document.querySelector('.data-content') || document.querySelector('main');
+    if (container) {
+        container.innerHTML = `
             <div style="text-align: center; padding: 60px 20px;">
-                <i class="fas fa-chart-line" style="font-size: 72px; color: #d1d5db; margin-bottom: 24px;"></i>
-                <h2 style="color: #374151; margin-bottom: 12px;">Nenhum dado disponível</h2>
-                <p style="color: #6b7280; margin-bottom: 24px;">
-                    Você ainda não possui registros de ativação.<br>
-                    Comece a usar seus dispositivos para visualizar estatísticas aqui.
-                </p>
+                <h2>Nenhum dado disponível</h2>
+                <p>Você ainda não possui registros de ativação.</p>
                 <button onclick="window.location.href='painel.html'" class="btn-primary">
-                    <i class="fas fa-arrow-left"></i> Voltar ao Painel
+                    Voltar ao Painel
                 </button>
             </div>
         `;
     }
 }
 
-// ========== EXPORTAR FUNÇÕES (se necessário) ==========
-window.refreshData = async function() {
-    showLoadingMessage('Atualizando dados...');
-    await loadUserDevices();
-    await loadAllHistory();
-    if (allHistory.length > 0) {
-        processAndDisplayData();
-    }
-    hideLoadingMessage();
-};
-
-console.log('✅ dados.js carregado com sucesso!');
+console.log('✅ dados.js carregado!');
