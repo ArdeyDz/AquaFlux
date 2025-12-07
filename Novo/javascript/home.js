@@ -57,41 +57,61 @@ let visualMonitorInitialized = false;
 
 // Inicialização quando o DOM estiver carregado
 document.addEventListener('DOMContentLoaded', async () => {
-  console.log('🚀 Dashboard carregando - Modo Alta Performance...');
-  
-  try {
-    await initializeUser();
-    await Promise.all([
-      loadUserDevices(),
-      loadUserAddress()
-    ]);
-    await getWeatherData();
+    console.log('🚀 Dashboard carregando - Modo Alta Performance...');
     
-    initializeEventListeners();
-    updateWelcomeMessage();
-    startOfflineDetection();
+    // ⭐ TENTAR VÁRIAS VEZES ANTES DE DESISTIR
+    let attempts = 0;
+    const maxAttempts = 20;
     
-    console.log('✅ Dashboard carregado com sucesso!');
-  } catch (error) {
-    console.error('❌ Erro na inicialização:', error);
-    showMessage('Erro na inicialização do sistema', 'error');
-  }
+    const waitForSession = setInterval(async () => {
+        attempts++;
+        console.log(`⏳ Tentativa ${attempts}/${maxAttempts} - Verificando sessão...`);
+        
+        const success = await initializeUser();
+        
+        if (success) {
+            clearInterval(waitForSession);
+            console.log('✅ Sessão encontrada! Inicializando sistema...');
+            
+            try {
+                await Promise.all([
+                    loadUserDevices(),
+                    loadUserAddress()
+                ]);
+                
+                await getWeatherData();
+                initializeEventListeners();
+                updateWelcomeMessage();
+                startOfflineDetection();
+                
+                console.log('✅ Dashboard carregado com sucesso!');
+            } catch (error) {
+                console.error('❌ Erro na inicialização:', error);
+                showMessage('Erro na inicialização do sistema', 'error');
+            }
+        } else if (attempts >= maxAttempts) {
+            clearInterval(waitForSession);
+            console.error('❌ Sessão não encontrada após 20 tentativas');
+            showMessage('Sessão expirada. Redirecionando...', 'error');
+            setTimeout(() => redirectToLogin(), 2000);
+        }
+    }, 500); // Tentar a cada 500ms
 });
 
 // Inicialização do usuário
 async function initializeUser() {
     const userData = localStorage.getItem('aquaflux-userdata');
     if (!userData) {
-        redirectToLogin();
-        return;
+        console.log('⏳ Sessão não encontrada - aguardando...');
+        return false;  // ✅ RETORNA FALSE EM VEZ DE REDIRECIONAR
     }
-
+    
     try {
         currentUser = JSON.parse(userData);
         if (!validateUser(currentUser)) {
             throw new Error('Dados de usuário inválidos');
         }
-
+        
         // 🔍 VERIFICAR SE O USUÁRIO EXISTE NO FIREBASE
         const userRef = ref(database, `users/${currentUser.userId}`);
         const userSnapshot = await get(userRef);
@@ -99,33 +119,30 @@ async function initializeUser() {
         if (!userSnapshot.exists() || !userSnapshot.val().ativo) {
             throw new Error('Usuário não encontrado ou inativo');
         }
-
-        // ⭐ ADICIONAR ESTAS LINHAS - GARANTIR QUE ESTÁ NO localStorage
+        
+        // ⭐ SALVAR SESSÃO
         console.log('✅ Salvando sessão no localStorage...');
         localStorage.setItem('aquaflux-userdata', JSON.stringify(currentUser));
         console.log('✅ Sessão salva!');
-
+        
         updateUserInterface();
         console.log('✅ Usuário autenticado:', currentUser.email);
+        
+        // ⭐ DISPARAR EVENTO
+        window.dispatchEvent(new CustomEvent('aquaflux:session-ready', {
+            detail: { user: currentUser }
+        }));
+        console.log('🔔 Evento de sessão pronta disparado!');
+        
+        return true;  // ✅ RETORNA TRUE QUANDO ENCONTRAR
+        
     } catch (error) {
         console.error('❌ Erro na verificação do usuário:', error);
         localStorage.removeItem('aquaflux-userdata');
         redirectToLogin();
     }
-    async function initializeUser() {
-    // ... código existente ...
-    
-    updateUserInterface();
-    console.log('✅ Usuário autenticado:', currentUser.email);
-    
-    // ⭐ DISPARAR EVENTO PERSONALIZADO
-    window.dispatchEvent(new CustomEvent('aquaflux:session-ready', {
-        detail: { user: currentUser }
-    }));
-    console.log('🔔 Evento de sessão pronta disparado!');
 }
 
-}
 
 
 // Validação dos dados do usuário
