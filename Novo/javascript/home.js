@@ -546,11 +546,19 @@ function initializeArduinoListener() {
         resetOfflineDetection();
       }
       
-      console.log('⚡ Status check:', {
-        online: data.online,
-        uptime: data.uptime,
-        isOnline: isOnline
-      });
+      // ⚡ Verificar se data tem os campos necessários
+if (!data || typeof data !== 'object') {
+    console.warn('⚠️ Dados do Arduino inválidos:', data);
+    return;
+}
+
+console.log('⚡ Status check:', {
+    online: data.online,
+    uptime: data.uptime,
+    lastSeen: data.lastSeen,
+    isOnline: isOnline
+});
+
       
       updateSystemStatus({
         ...data,
@@ -763,8 +771,16 @@ async function checkDeviceTimeout() {
     
     // Se o ESP diz que está online
     if (data.online === true) {
-      const currentUptime = parseInt(data.uptime) || 0;
-      const currentLastSeen = parseInt(data.lastSeen) || 0;
+     // ⚡ Garantir valores válidos
+const currentUptime = data.uptime ? parseInt(data.uptime) || 0 : 0;
+const currentLastSeen = data.lastSeen ? parseInt(data.lastSeen) || 0 : 0;
+
+// Se ambos forem 0, dispositivo nunca conectou
+if (currentUptime === 0 && currentLastSeen === 0) {
+    console.log('⚠️ Dispositivo nunca conectou - aguardando primeira conexão');
+    return; // Não fazer nada, só aguardar
+}
+
       
       // PRIMEIRA VERIFICAÇÃO: Salvar valores iniciais
       if (lastKnownUptime === null) {
@@ -1167,6 +1183,11 @@ function initializeRelayButtonControl() {
     });
   }
 }
+// 🔇 Desabilitar logs excessivos em produção
+if (window.location.hostname !== 'localhost') {
+    console.log = () => {};
+}
+
 
 console.log('✅ Sistema de monitoramento visual inicializado');
 console.log('✅ home.js carregado - Versão Corrigida v4.0 - Todas as correções aplicadas');
