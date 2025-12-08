@@ -29,6 +29,68 @@ let editingStates = {
   basicInfo: false,
   address: false
 };
+
+// 🔔 SISTEMA DE TOAST (mesmo do dashboard)
+function showToast(message, type = 'info', title = null, duration = 5000) {
+    let container = document.getElementById('toast-container');
+    
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'toast-container';
+        container.className = 'toast-container';
+        document.body.appendChild(container);
+    }
+
+    const icons = {
+        success: '✓',
+        error: '✕',
+        warning: '⚠',
+        info: 'ℹ'
+    };
+
+    const defaultTitles = {
+        success: 'Sucesso!',
+        error: 'Erro!',
+        warning: 'Atenção!',
+        info: 'Informação'
+    };
+
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.innerHTML = `
+        <div class="toast-icon">${icons[type] || icons.info}</div>
+        <div class="toast-content">
+            <div class="toast-title">${title || defaultTitles[type]}</div>
+            <div class="toast-message">${message}</div>
+        </div>
+        <button class="toast-close">×</button>
+    `;
+
+    container.appendChild(toast);
+
+    const closeBtn = toast.querySelector('.toast-close');
+    closeBtn.addEventListener('click', () => removeToast(toast));
+
+    if (duration > 0) {
+        setTimeout(() => removeToast(toast), duration);
+    }
+
+    return toast;
+}
+
+function removeToast(toast) {
+    toast.classList.add('removing');
+    setTimeout(() => {
+        if (toast.parentNode) {
+            toast.parentNode.removeChild(toast);
+        }
+    }, 300);
+}
+
+// Alias para compatibilidade
+window.showMessage = showToast;
+window.showNotification = showToast;
+
 document.addEventListener('DOMContentLoaded', () => {
     console.log('📋 InfoUser: DOM carregado - Aguardando sessão...');
     
