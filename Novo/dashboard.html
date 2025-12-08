@@ -12,55 +12,6 @@
     <link rel="stylesheet" href="css/dashboard.css">
 
 </head>
-<!-- ANTES do </body>, adicione na ordem: -->
-
-<!-- Chart.js (já deve estar carregado) -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-
-<!-- Firebase Compat Mode -->
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check-compat.js"></script>
-
-<!-- Dados.js -->
-<script src="javascript/dados.js"></script>
-
-<!-- SCRIPT DE NAVEGAÇÃO (atualizar) -->
-<script>
-// Navegação entre seções
-document.querySelectorAll('.menu-item').forEach(item => {
-  item.addEventListener('click', function(e) {
-    e.preventDefault();
-    
-    const section = this.getAttribute('data-section');
-    
-    // Remover active de todas as seções
-    document.querySelectorAll('.content-section').forEach(s => {
-      s.classList.remove('active');
-    });
-    
-    // Remover active de todos os itens do menu
-    document.querySelectorAll('.menu-item').forEach(m => {
-      m.classList.remove('active');
-    });
-    
-    // Ativar seção e menu
-    const targetSection = document.getElementById(section);
-    if (targetSection) {
-      targetSection.classList.add('active');
-      this.classList.add('active');
-      
-      // IMPORTANTE: Chamar initializeDataSection quando clicar em Dados
-      if (section === 'dados' && typeof window.initializeDataSection === 'function') {
-        console.log("🚀 Chamando initializeDataSection()...");
-        window.initializeDataSection();
-      }
-    }
-  });
-});
-</script>
-
-
 
 <body>
     <!-- Sistema de Notificações -->
@@ -3112,11 +3063,57 @@ document.querySelectorAll('.menu-item').forEach(item => {
     </script>
     <script type="module" src="javascript/home.js"></script>
      <script type="module" src="javascript/pump-scheduler.js"></script>
+     <script type="module" src="javascript/dados.js"></script>
      <script type="module" src="javascript/infouser.js"></script>
      <script type="module" src="javascript/ia.js"></script>
      
 
 
 </body>
+<!-- ANTES do </body>, adicione na ordem: -->
+
+<!-- Chart.js (já deve estar carregado) -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<!-- Firebase Compat Mode -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check-compat.js"></script>
+
+
+<!-- SCRIPT DE NAVEGAÇÃO (atualizar) -->
+<script>
+// Navegação entre seções
+document.querySelectorAll('.menu-item').forEach(item => {
+  item.addEventListener('click', function(e) {
+    e.preventDefault();
+    
+    const section = this.getAttribute('data-section');
+    
+    // Remover active de todas as seções
+    document.querySelectorAll('.content-section').forEach(s => {
+      s.classList.remove('active');
+    });
+    
+    // Remover active de todos os itens do menu
+    document.querySelectorAll('.menu-item').forEach(m => {
+      m.classList.remove('active');
+    });
+    
+    // Ativar seção e menu
+    const targetSection = document.getElementById(section);
+    if (targetSection) {
+      targetSection.classList.add('active');
+      this.classList.add('active');
+      
+      // IMPORTANTE: Chamar initializeDataSection quando clicar em Dados
+      if (section === 'dados' && typeof window.initializeDataSection === 'function') {
+        console.log("🚀 Chamando initializeDataSection()...");
+        window.initializeDataSection();
+      }
+    }
+  });
+});
+</script>
 </html>
 
