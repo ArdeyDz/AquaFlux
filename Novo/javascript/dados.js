@@ -1,6 +1,5 @@
 // ====================================================================
 // DADOS.JS - SISTEMA COMPLETO DE ANÁLISE DE DADOS AQUAFLUX
-// Versão: 2.0 - Corrigida e Otimizada
 // ====================================================================
 
 // ====================================================================
@@ -55,7 +54,6 @@ let charts = {
 let chartsInitialized = false;
 let historyExpanded = false;
 let historyItemsToShow = 5;
-let dataInitialized = false; // ← NOVA VARIÁVEL PARA CONTROLE
 
 // ====================================================================
 // SISTEMA DE LOGS
@@ -70,52 +68,30 @@ const Logger = {
 // ====================================================================
 // INICIALIZAÇÃO DO SISTEMA
 // ====================================================================
-// ====================================================================
-// INICIALIZAÇÃO DO SISTEMA (SEM VERIFICAÇÃO DE SESSÃO)
-// ====================================================================
 document.addEventListener('DOMContentLoaded', () => {
     Logger.info('DOM carregado - Iniciando aplicação de dados');
     
-    // ⭐ ESCUTAR O EVENTO DE SESSÃO PRONTA DO home.js
-    window.addEventListener('aquaflux:session-ready', (event) => {
-        Logger.success('Evento de sessão recebido!', event.detail);
-        
-        const userData = localStorage.getItem('aquaflux-userdata');
-        if (!userData) {
-            Logger.warning('Sessão não encontrada mesmo após evento');
-            return;
-        }
-        
-        try {
-            currentUserData = JSON.parse(userData);
-            Logger.success('Dados do usuário carregados', currentUserData);
-            
-            // Inicializar interface e carregar dados
-            initializeUserInterface();
-            loadCompleteUserData();
-        } catch (error) {
-            Logger.error('Erro ao carregar dados do usuário', error);
-        }
-    }, { once: true }); // ⭐ Executar apenas uma vez
+    // Verificar se usuário está logado
+    const userData = localStorage.getItem('aquaflux-userdata');
+    if (!userData) {
+        Logger.warning('Usuário não logado - redirecionando');
+        window.location.href = 'login.html';
+        return;
+    }
     
-    // ⚠️ FALLBACK: Verificar periodicamente caso o evento não dispare
-    setTimeout(() => {
-        // Só executar fallback se ainda não foi inicializado
-        if (!dataInitialized) {
-            Logger.warning('Fallback - tentando sem evento...');
-            const userData = localStorage.getItem('aquaflux-userdata');
-            if (userData) {
-                try {
-                    currentUserData = JSON.parse(userData);
-                    Logger.success('Dados carregados via fallback');
-                    initializeUserInterface();
-                    loadCompleteUserData();
-                } catch (error) {
-                    Logger.error('Erro no fallback', error);
-                }
-            }
-        }
-    }, 3000); // Aguardar 3 segundos
+    try {
+        currentUserData = JSON.parse(userData);
+        Logger.success('Dados do usuário carregados', currentUserData);
+    } catch (error) {
+        Logger.error('Erro ao carregar dados do usuário', error);
+        localStorage.removeItem('aquaflux-userdata');
+        window.location.href = 'login.html';
+        return;
+    }
+    
+    // Inicializar interface e carregar dados
+    initializeUserInterface();
+    loadCompleteUserData();
 });
 
 // ====================================================================
@@ -128,6 +104,23 @@ function initializeUserInterface() {
     const userNameElement = document.getElementById('user-name');
     if (userNameElement && currentUserData) {
         userNameElement.textContent = currentUserData.nome || currentUserData.email || 'Usuário';
+    }
+    
+    // Botão voltar
+    const backBtn = document.getElementById('backBtn');
+    if (backBtn) {
+        backBtn.addEventListener('click', () => {
+            window.location.href = 'painel.html';
+        });
+    }
+    
+    // Botão logout
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', () => {
+            localStorage.removeItem('aquaflux-userdata');
+            window.location.href = 'login.html';
+        });
     }
     
     // Inicializar componentes
@@ -162,7 +155,6 @@ async function loadCompleteUserData() {
         // Processar e exibir dados
         processAndDisplayData();
         
-        dataInitialized = true; // ← MARCAR COMO INICIALIZADO
         Logger.success('Sistema iniciado com sucesso!');
         showToast('Dados carregados com sucesso!', 'success');
         
@@ -296,6 +288,13 @@ function processAndDisplayData() {
     const stats = calculateStatistics();
     updateStatCards(stats);
     updateWaterConsumption(stats);
+    
+    // Inicializar gráficos se a seção estiver ativa
+    const dadosSection = document.getElementById('dados');
+    if (dadosSection && dadosSection.classList.contains('active')) {
+        initializeDataSection();
+    }
+    
     updateHistoryDisplay();
     
     Logger.success('Dados processados e exibidos!');
@@ -413,7 +412,7 @@ function updateStatCards(stats) {
     // Tempo da semana (horas)
     const timeWeekEl = document.getElementById('timeWeekHours');
     if (timeWeekEl) {
-        timeWeekEl.textContent = (stats.timeWeek / 60).toFixed(1);
+        timeTodayEl.textContent = (stats.timeWeek / 60).toFixed(1);
     }
     
     Logger.info('Cards de estatísticas atualizados');
@@ -732,24 +731,18 @@ function updateCharts(stats) {
 // INICIALIZAR SEÇÃO DADOS
 // ====================================================================
 function initializeDataSection() {
-    Logger.info('🎯 initializeDataSection chamada');
+    Logger.info('Inicializando seção de dados...');
     
     const dadosSection = document.getElementById('dados');
     if (!dadosSection || !dadosSection.classList.contains('active')) {
-        Logger.warning('⚠️ Seção dados não está ativa');
+        Logger.warning('Seção dados não está ativa');
         return;
     }
     
-    // Verificar se já foi inicializado
-    if (chartsInitialized) {
-        Logger.info('ℹ️ Gráficos já foram inicializados anteriormente');
-        return;
-    }
-    
-    // Aguardar 250ms para garantir que o CSS terminou de renderizar
+    // Aguardar 200ms para garantir que o CSS terminou de renderizar
     setTimeout(() => {
         initializeCharts();
-    }, 250);
+    }, 200);
 }
 
 // ====================================================================
@@ -1026,6 +1019,27 @@ function removeToast(toast) {
 }
 
 // ====================================================================
+// OBSERVER PARA DETECTAR MUDANÇA DE SEÇÃO
+// ====================================================================
+const sectionObserver = new MutationObserver((mutations) => {
+    mutations.forEach((mutation) => {
+        if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
+            const target = mutation.target;
+            if (target.id === 'dados' && target.classList.contains('active')) {
+                Logger.info('Seção dados ativada - inicializando gráficos');
+                initializeDataSection();
+            }
+        }
+    });
+});
+
+// Observar mudanças na seção dados
+const dadosSection = document.getElementById('dados');
+if (dadosSection) {
+    sectionObserver.observe(dadosSection, { attributes: true });
+}
+
+// ====================================================================
 // ADICIONAR ESTILOS DE ANIMAÇÃO
 // ====================================================================
 const style = document.createElement('style');
@@ -1055,11 +1069,6 @@ style.textContent = `
 document.head.appendChild(style);
 
 // ====================================================================
-// TORNAR FUNÇÃO GLOBAL PARA ACESSO EXTERNO
-// ====================================================================
-window.initializeDataSection = initializeDataSection;
-
-// ====================================================================
 // FIM DO SCRIPT
 // ====================================================================
-Logger.success('✅ Script dados.js v2.0 carregado e pronto!');
+Logger.success('Script dados.js carregado e pronto!');
