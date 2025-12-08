@@ -148,7 +148,7 @@ function setupMainEvents() {
   const logoutBtn = document.getElementById('logoutBtn');
   if (logoutBtn) {
     logoutBtn.onclick = () => {
-      localStorage.removeItem('aquaflux_user_data');
+     localStorage.removeItem('aquaflux-userdata'); // ✅ COM HÍFEN
       showMessage('Logout realizado com sucesso', 'success');
       setTimeout(() => window.location.href = 'login.html', 1000);
     };
