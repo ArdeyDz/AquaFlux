@@ -97,46 +97,62 @@
                 </div>
                 <div class="header-badge">Sistema Operacional</div>
             </div>
+  <!-- 3 CARDS PRINCIPAIS -->
+  <div class="cards-grid">
+    
+    <!-- CARD 1: TOTAL RELATÓRIOS -->
+    <div class="card reports-card">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="23"/>
+        </svg>
+      </div>
+      <h3>Relatórios Gerados</h3>
+      <div class="card-value" id="totalReports">24</div>
+      <p>Este mês <span class="trend-positive">+12%</span></p>
+    </div>
 
-            <div class="cards-grid">
-                <div class="card">
-                    <div class="card-icon">
-                        <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-                    </div>
-                    <h3>Bombas Ativas</h3>
-                    <div class="card-value">12</div>
-                    <p>Funcionando corretamente</p>
-                </div>
+    <!-- CARD 2: CONTROLE BOMBAS (home.js integração) -->
+    <div class="card status-card pump-control">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24">
+          <rect x="2" y="2" width="20" height="8" rx="2" ry="2"/>
+          <rect x="2" y="14" width="20" height="8" rx="2" ry="2"/>
+          <line x1="16" y1="16" x2="26.01" y2="26"/>
+          <line x1="16" y1="8" x2="26.01" y2="18"/>
+        </svg>
+      </div>
+      <h3>Controle Bombas</h3>
+      <div class="status-info">
+        <div class="status-indicator">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="statusText">EspCasa Offline</span>
+        </div>
+      </div>
+      <div class="status-time" id="lastConnection">Última conexão 08/12/2025, 10:28</div>
+      <div class="toggle-switch" id="systemToggle"></div>
+      <div class="status-label offline" id="statusLabel">DESLIGADO</div>
+    </div>
 
-                <div class="card status-card">
-                    <div class="card-icon">
-                        <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
-                    </div>
-                    <h3>Status do Sistema</h3>
-                    
-                    <div class="status-info">
-                        <div class="status-indicator">
-                            <span class="status-dot"></span>
-                            <span id="statusText">Esp_Casa Offline</span>
-                        </div>
-                        <div class="status-time" id="lastConnection">Última conexão: 01/12/2025, 11:33</div>
-                    </div>
-                    
-                    <div class="toggle-switch" id="systemToggle"></div>
-                    <div class="status-label offline" id="statusLabel">DESLIGADO</div>
-                </div>
+    <!-- CARD 3: DADOS METEOROLÓGICOS (home.js integração) -->
+    <div class="card weather-card">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+        </svg>
+      </div>
+      <h3>Dados Meteorológicos</h3>
+      <div class="card-value" id="temperature">--°C</div>
+      <div class="weather-details">
+        <span id="weatherDescription">Carregando...</span>
+        <span id="humidity">--%</span>
+      </div>
+      <div class="location-name" id="locationName">São Paulo, SP</div>
+    </div>
 
-                <div class="card">
-                    <div class="card-icon">
-                        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                    </div>
-                    <h3>Relatórios</h3>
-                    <div class="card-value">24</div>
-                    <p>Gerados este mês</p>
-                </div>
-            </div>
-
-
+  </div>
             <div class="terra-promo-card" onclick="navigateToTerra()">
                 <div class="terra-promo-icon">
                     <svg viewBox="0 0 24 24">
@@ -324,7 +340,6 @@
             <span class="water-stat-value" id="dailyWaterConsumption">0L</span>
           </div>
           <span class="water-stat-label">Diário</span>
-          <span class="water-stat-sublabel">Meta: 50L</span>
         </div>
 
         <div class="water-stat-item featured">
@@ -336,7 +351,6 @@
             <span class="water-stat-value" id="weeklyWaterConsumption">0L</span>
           </div>
           <span class="water-stat-label">Semanal</span>
-          <span class="water-stat-sublabel">Meta: 350L</span>
         </div>
 
         <div class="water-stat-item">
@@ -348,7 +362,6 @@
             <span class="water-stat-value" id="monthlyWaterConsumption">0L</span>
           </div>
           <span class="water-stat-label">Mensal</span>
-          <span class="water-stat-sublabel">Meta: 1500L</span>
         </div>
       </div>
 

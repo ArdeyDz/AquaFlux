@@ -16428,3 +16428,55 @@ body.dark-mode .stat-change.negative {
         grid-template-columns: 1fr;
     }
 }
+/* CARDS ESPECÍFICOS DO DASHBOARD */
+.reports-card .card-value { font-size: 2.2rem; }
+.weather-card .weather-details { 
+  display: flex; 
+  gap: 15px; 
+  font-size: 0.9rem; 
+  color: var(--gray-600);
+  margin: 8px 0;
+}
+.weather-card .location-name {
+  font-size: 0.8rem;
+  color: var(--gray-500);
+  font-weight: 500;
+}
+.pump-control .toggle-switch {
+  width: 60px;
+  height: 32px;
+  background: var(--gray-200);
+  border-radius: 50px;
+  position: relative;
+  cursor: pointer;
+  transition: all 0.3s;
+  margin: 12px 0;
+}
+.pump-control .toggle-switch.active {
+  background: var(--gradient-primary);
+}
+.pump-control .toggle-switch::before {
+  content: '';
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  background: white;
+  border-radius: 50%;
+  top: 3px;
+  left: 3px;
+  transition: all 0.3s;
+  box-shadow: var(--shadow-sm);
+}
+.pump-control .toggle-switch.active::before {
+  transform: translateX(28px);
+}
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--error);
+  display: inline-block;
+  margin-right: 8px;
+  animation: pulse 2s infinite;
+}
+.status-dot.online { background: var(--success); }
