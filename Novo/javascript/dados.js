@@ -627,7 +627,7 @@
       if (!companyInfo) {
         companyInfo = document.createElement("small");
         companyInfo.className = "cost-company-info";
-        companyInfo.style.cssText = "display: block; font-size: 0.75rem; color: #6b7280; margin-top: 4px;";
+        companyInfo.style.cssText = "display: block; font-size: 0.75rem; color: #f0f9ff; margin-top: 4px;";
         costElement.parentElement.appendChild(companyInfo);
       }
       companyInfo.textContent = `${costData.company} - ${costData.state} | R$ ${costData.pricePerM3.toFixed(2)}/m³`;
