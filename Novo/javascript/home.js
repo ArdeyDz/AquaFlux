@@ -982,26 +982,6 @@ function redirectToLogin() {
   window.location.href = 'login.html';
 }
 
-// Sistema de mensagens otimizado
-function showNotification(text, type) {
-  const msgContainer = document.getElementById('messageContainer');
-  if (!msgContainer) {
-    console.log(`📢 Mensagem (${type}):`, text);
-    return;
-  }
-  
-  const messageElement = document.createElement('div');
-  messageElement.className = `message ${type}`;
-  messageElement.textContent = text;
-  
-  msgContainer.appendChild(messageElement);
-  
-  setTimeout(() => {
-    if (messageElement.parentNode) {
-      messageElement.parentNode.removeChild(messageElement);
-    }
-  }, 4000);
-}
 
 // Formatação de data otimizada
 function formatDateTime(date) {
