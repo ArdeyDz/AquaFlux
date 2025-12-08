@@ -2456,29 +2456,30 @@
             }
 
             // Toggle do sistema
-            const systemToggle = document.getElementById('systemToggle');
-            if (systemToggle) {
-                systemToggle.addEventListener('click', function() {
-                    this.classList.toggle('active');
-                    const statusLabel = document.getElementById('statusLabel');
-                    const statusDot = document.querySelector('.status-dot');
-                    const statusText = document.getElementById('statusText');
-                    
-                    if (this.classList.contains('active')) {
-                        statusLabel.textContent = 'LIGADO';
-                        statusLabel.classList.remove('offline');
-                        statusLabel.classList.add('active');
-                        if (statusDot) statusDot.classList.add('online');
-                        if (statusText) statusText.textContent = 'Esp_Casa Online';
-                    } else {
-                        statusLabel.textContent = 'DESLIGADO';
-                        statusLabel.classList.remove('active');
-                        statusLabel.classList.add('offline');
-                        if (statusDot) statusDot.classList.remove('online');
-                        if (statusText) statusText.textContent = 'Esp_Casa Offline';
-                    }
-                });
-            }
+  const relaySwitch = document.getElementById('relaySwitch');
+if (relaySwitch) {
+    relaySwitch.addEventListener('change', function() {
+        const statusLabel = document.getElementById('statusLabel');
+        const statusDot = document.querySelector('.status-dot');
+        const statusText = document.getElementById('statusText');
+        
+        // Atualiza baseado no estado do checkbox
+        if (this.checked) {
+            statusLabel.textContent = 'LIGADO';
+            statusLabel.classList.remove('offline');
+            statusLabel.classList.add('active');
+            if (statusDot) statusDot.classList.add('online');
+            if (statusText) statusText.textContent = 'Esp_Casa Online';
+        } else {
+            statusLabel.textContent = 'DESLIGADO';
+            statusLabel.classList.remove('active');
+            statusLabel.classList.add('offline');
+            if (statusDot) statusDot.classList.remove('online');
+            if (statusText) statusText.textContent = 'Esp_Casa Offline';
+        }
+    });
+}
+
 
             // Logout
             const logoutBtn = document.getElementById('logoutBtn');
