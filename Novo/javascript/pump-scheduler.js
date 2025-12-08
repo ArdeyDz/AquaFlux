@@ -39,44 +39,63 @@ let currentEditingScheduleId = null;
 // ============================
 // INICIALIZAÇÃO
 // ============================
-document.addEventListener('DOMContentLoaded', () => {
-    console.log('📋 InfoUser: DOM carregado - Aguardando sessão...');
+document.addEventListener('DOMContentLoaded', async () => {
+    console.log('🔧 Pump Scheduler: DOM carregado');
     
-    // ⭐ ESCUTAR O EVENTO DE SESSÃO PRONTA
-    window.addEventListener('aquaflux:session-ready', (event) => {
-        console.log('✅ InfoUser: Evento de sessão recebido!', event.detail);
-        
-        const userData = localStorage.getItem('aquaflux-userdata');
-        if (userData) {
-            try {
-                currentUserData = JSON.parse(userData);
-                console.log('✅ InfoUser: Dados do usuário carregados', currentUserData);
-                
-                initializeUserInterface();
-                loadUserData();
-                setupEventListeners();
-            } catch (error) {
-                console.error('❌ InfoUser: Erro ao carregar dados', error);
-            }
-        }
-    }, { once: true }); // ⭐ Executar apenas uma vez
+    // ⭐ Aguardar sessão estar pronta
+    const sessionReady = await waitForSession();
     
-    // ⚠️ FALLBACK: Verificar periodicamente caso o evento não dispare
-    let fallbackTimeout = setTimeout(() => {
-        console.log('⏳ InfoUser: Fallback - tentando sem evento...');
-        const userData = localStorage.getItem('aquaflux-userdata');
-        if (userData) {
-            try {
-                currentUserData = JSON.parse(userData);
-                initializeUserInterface();
-                loadUserData();
-                setupEventListeners();
-            } catch (error) {
-                console.error('❌ Erro no fallback', error);
-            }
-        }
-    }, 3000); // Aguardar 3 segundos
+    if (sessionReady) {
+        console.log('✅ Sessão encontrada - inicializando...');
+        setupMainEvents();
+        setupSlider();
+        await loadUserDevices();
+        renderDevicesList();
+        await loadSchedules();
+        renderSchedulesList();
+    } else {
+        console.error('❌ Sessão não encontrada');
+        showMessage('Sessão expirada. Redirecionando...', 'error');
+        setTimeout(() => window.location.href = 'login.html', 2000);
+    }
 });
+
+// ⭐ Função auxiliar para esperar sessão
+async function waitForSession() {
+    return new Promise((resolve) => {
+        let attempts = 0;
+        const maxAttempts = 10;
+        
+        const checkSession = setInterval(() => {
+            attempts++;
+            const userData = localStorage.getItem('aquaflux-userdata');
+            
+            if (userData) {
+                clearInterval(checkSession);
+                try {
+                    currentUser = JSON.parse(userData);
+                    console.log('✅ Usuário carregado:', currentUser.nome);
+                    
+                    // Atualizar nome na interface
+                    const userNameElement = document.getElementById('userName');
+                    if (userNameElement) {
+                        userNameElement.textContent = currentUser.nome;
+                    }
+                    
+                    resolve(true);
+                } catch (error) {
+                    console.error('❌ Erro ao parsear sessão:', error);
+                    resolve(false);
+                }
+            } else if (attempts >= maxAttempts) {
+                clearInterval(checkSession);
+                console.error('❌ Timeout aguardando sessão');
+                resolve(false);
+            }
+        }, 500); // Verificar a cada 500ms
+    });
+}
+
 
 // ============================
 // AUTENTICAÇÃO
@@ -148,7 +167,7 @@ function setupMainEvents() {
   const logoutBtn = document.getElementById('logoutBtn');
   if (logoutBtn) {
     logoutBtn.onclick = () => {
-     localStorage.removeItem('aquaflux-userdata'); // ✅ COM HÍFEN
+     localStorage.removeItem('aquaflux-userdata'); // ✅ CORRETO
       showMessage('Logout realizado com sucesso', 'success');
       setTimeout(() => window.location.href = 'login.html', 1000);
     };
