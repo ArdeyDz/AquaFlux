@@ -1,18 +1,12 @@
-// ====================================
-// ia.js - TERRA IA - VERSÃO CORRIGIDA
-// Sistema de Chat com Gemini AI
-// ====================================
+// ia.js - VERSÃO CORRIGIDA - Salva em conversations/ na raiz
 
-import { GoogleGenerativeAI } from 'https://esm.run/@google/generative-ai';
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js';
-import { getDatabase, ref, get, set, remove } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js';
-import { initializeAppCheck, ReCaptchaV3Provider } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check.js';
+import { GoogleGenAI } from "https://esm.run/@google/genai";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+import { getDatabase, ref, get, set, remove } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check.js";
 
-// ====================================
-// CONFIGURAÇÃO FIREBASE
-// ====================================
 const firebaseConfig = {
-    apiKey: "AIzaSyBycnpeGWw-ecRDXLxdOrNAMhfQzLWwp4",
+    apiKey: "AIzaSyBycnpeGWw-ecRDXLxdOr_NAMhfQzLWwp4",
     authDomain: "aqua-flux.firebaseapp.com",
     databaseURL: "https://aqua-flux-default-rtdb.firebaseio.com",
     projectId: "aqua-flux",
@@ -29,23 +23,22 @@ const appCheck = initializeAppCheck(app, {
 });
 const database = getDatabase(app);
 
-// ====================================
-// CLASSE PRINCIPAL DO TERRA IA
-// ====================================
 class TerraAIAssistant {
     constructor() {
-        // 🔧 NÃO CARREGAR USUÁRIO AQUI - AGUARDAR EVENTO
-        this.currentUser = null;
-        
-        // GERE UMA NOVA CHAVE EM: https://aistudio.google.com/app/apikey
+        this.currentUser = this.loadUserData();
+        if (!this.currentUser) {
+            window.location.href = 'login.html';
+            return;
+        }
+
+        // ⚠️ GERE UMA NOVA CHAVE EM: https://aistudio.google.com/app/apikey
         this.GEMINI_API_KEY = 'AIzaSyD-pfe4n2dc-mrQyYbQrgpauwBG9CVOJoM';
-        this.ai = new GoogleGenerativeAI(this.GEMINI_API_KEY);
-        
+        this.ai = new GoogleGenAI({ apiKey: this.GEMINI_API_KEY });
+
         this.currentConversationId = null;
         this.conversations = [];
         this.isTyping = false;
-        
-        // ⭐ COLOQUE SEU SYSTEM PROMPT AQUI
+
         this.systemPrompt = `Você é o Terra, o assistente virtual especialista em irrigação, automação agrícola e agricultura sustentável da AquaFlux. Você é reconhecido por sua expertise técnica profunda e capacidade de explicar conceitos complexos de forma clara e prática.
 
 # PERSONALIDADE E ESTILO DE COMUNICAÇÃO
@@ -96,113 +89,366 @@ class TerraAIAssistant {
 - **Área**: 10-150 hectares por pivô
 - **Vazão total**: 50-150 m³/h
 - **Eficiência**: 85-90%
-- *`;
-        
-        // ⭐ INICIALIZAR APÓS DOM CARREGAR
+- **Lâmina**: 5-15 mm/dia
+- **Custo**: R$ 3.000 - R$ 5.000 por hectare instalado
+- **Vantagem**: Automação total, uniformidade alta
+
+## ⚡ BOMBAS HIDRÁULICAS
+
+### BOMBA CENTRÍFUGA
+- **Vazão**: até 500 m³/h
+- **Altura manométrica**: até 80 metros
+- **Eficiência**: 70-85%
+- **Aplicação**: Reservatórios, rios, lagos, canais
+- **Fórmulas essenciais**:
+  - **Potência (cv)**: P = (Q × H) / (270 × η)
+    - Q = vazão (m³/h)
+    - H = altura manométrica total (m)
+    - η = eficiência da bomba (0.7-0.85)
+  - **Altura manométrica total**: H = Hgeo + J + Hresidual
+    - Hgeo = diferença de nível geométrico
+    - J = perdas de carga na tubulação
+    - Hresidual = pressão necessária no sistema
+  
+### BOMBA SUBMERSA (SUBMERSÍVEL)
+- **Vazão**: até 200 m³/h
+- **Altura**: até 200 metros
+- **Aplicação**: Poços artesianos, poços tubulares
+- **Diâmetro**: 4", 6", 8", 10"
+- **Potência**: 1-50 cv
+- **Vantagem**: Não precisa escorvamento, silenciosa
+
+### BOMBA PERIFÉRICA
+- **Vazão**: baixa (até 5 m³/h)
+- **Altura**: alta (até 50m)
+- **Aplicação**: Residências, pequenas propriedades
+- **Sucção**: até 8 metros
+- **Vantagem**: Compacta, autocresante
+
+### BOMBA AUTOESCORVANTE
+- **Sucção**: até 8 metros
+- **Vazão**: 5-50 m³/h
+- **Aplicação**: Cisternas, reservatórios elevados
+- **Vantagem**: Não precisa válvula de pé
+
+### CÁLCULOS IMPORTANTES PARA BOMBAS
+
+**1. Perda de Carga na Tubulação**:
+- J = f × (L/D) × (v²/2g)
+- Aproximação prática: J = 5-10% da altura geométrica para cada 100m de tubo
+
+**2. Velocidade na Tubulação**:
+- Sucção: 0.5-1.5 m/s (evita cavitação)
+- Recalque: 1.5-2.5 m/s (evita perda excessiva)
+- v = Q / (A × 3600) onde A = π×D²/4
+
+**3. Diâmetro da Tubulação**:
+- D = √(4Q/(π×v×3600))
+- Tubos comerciais: 20mm, 25mm, 32mm, 40mm, 50mm, 75mm, 100mm, 150mm
+
+**4. NPSH (Altura de Sucção Disponível)**:
+- NPSH disponível > NPSH requerida (dado do fabricante)
+- Evita cavitação e danos à bomba
+
+## 🤖 AUTOMAÇÃO E IoT
+
+### CONTROLADORES E MICROCONTROLADORES
+- **ESP8266**: WiFi integrado, 80 MHz, ideal para projetos básicos
+- **ESP32**: WiFi + Bluetooth, dual-core 240 MHz, mais potente
+- **Arduino Uno/Mega**: Sem WiFi nativo, precisa shield
+- **Raspberry Pi**: Linux completo, ideal para projetos complexos
+
+### SENSORES AGRÍCOLAS
+
+**Sensor de Umidade do Solo**:
+- **Tipos**: Resistivo (R$ 5-20), Capacitivo (R$ 30-80), Tensiômetro (R$ 150-400)
+- **Faixas**:
+  - 0-30%: Solo seco (irrigar urgente)
+  - 30-60%: Umidade adequada
+  - 60-100%: Solo saturado (parar irrigação)
+- **Profundidade**: 10-30 cm (zona radicular)
+
+**Sensor de pH**:
+- **Faixa**: 0-14
+- **Ideal para maioria das culturas**: 6.0-7.0
+- **Calibração**: Soluções tampão pH 4, 7 e 10
+
+**Sensor de Condutividade Elétrica (EC)**:
+- **Faixa**: 0-5000 µS/cm
+- **Água sem restrição**: <700 µS/cm
+- **Restrição moderada**: 700-3000 µS/cm
+- **Restrição severa**: >3000 µS/cm
+
+**Sensor de Temperatura**:
+- **DS18B20**: -55°C a +125°C, precisão ±0.5°C
+- **DHT22**: Temperatura + Umidade ar
+- **Aplicação**: Controle de estufas, alertas de geada
+
+### VÁLVULAS SOLENOIDES
+- **Tensão**: 12V DC, 24V AC, 110V AC, 220V AC
+- **Diâmetro**: 1/2", 3/4", 1", 1.1/4", 2"
+- **Pressão**: 0.5-8 bar
+- **Aplicação**: Automação de setores de irrigação
+- **Consumo**: 5-15W em operação
+
+### PROTOCOLOS DE COMUNICAÇÃO
+- **WiFi**: Alcance 30-100m, 2.4 GHz
+- **LoRaWAN**: Alcance até 15 km, baixo consumo
+- **Modbus RTU/TCP**: Comunicação industrial
+- **MQTT**: Protocolo leve para IoT
+- **HTTP/HTTPS**: APIs REST para integração
+
+## 🌱 AGRONOMIA E MANEJO
+
+### NECESSIDADES HÍDRICAS (Coeficiente de Cultura - Kc)
+
+**Hortaliças**:
+- Alface: Kc = 0.7-1.0 (ciclo 60-80 dias)
+- Tomate: Kc = 0.6-1.15 (ciclo 90-150 dias)
+- Pimentão: Kc = 0.6-1.05 (ciclo 120-150 dias)
+- Brócolis: Kc = 0.7-1.05 (ciclo 90-120 dias)
+
+**Frutíferas**:
+- Café: Kc = 0.9-1.0 (anual)
+- Citros: Kc = 0.7-0.85 (anual)
+- Banana: Kc = 0.9-1.1 (anual)
+- Manga: Kc = 0.6-1.0 (varia com fase)
+
+**Grãos**:
+- Milho: Kc = 0.4-1.2 (ciclo 120-150 dias)
+- Soja: Kc = 0.4-1.15 (ciclo 110-150 dias)
+- Feijão: Kc = 0.4-1.05 (ciclo 75-100 dias)
+
+### EVAPOTRANSPIRAÇÃO
+
+**Fórmula de Penman-Monteith (ETo)**:
+- ETo = evapotranspiração de referência (mm/dia)
+- Fatores: Radiação solar, temperatura, umidade, vento
+- Brasil: ETo médio = 3-6 mm/dia (varia por região)
+
+**Evapotranspiração da Cultura (ETc)**:
+- **ETc = ETo × Kc**
+- Exemplo: ETo = 5 mm/dia, Kc tomate = 1.15
+- ETc = 5 × 1.15 = 5.75 mm/dia
+
+### LÂMINA DE IRRIGAÇÃO
+
+**Fórmula básica**:
+- **L = ETc × KL / Ea**
+- L = lâmina bruta (mm)
+- ETc = evapotranspiração da cultura (mm/dia)
+- KL = fator de localização (gotejamento: 0.3-0.5, aspersão: 1.0)
+- Ea = eficiência de aplicação (0.7-0.95)
+
+**Exemplo prático**:
+- Cultura: Tomate (Kc = 1.1)
+- ETo: 5 mm/dia
+- Sistema: Gotejamento (Ea = 0.9, KL = 0.4)
+- ETc = 5 × 1.1 = 5.5 mm/dia
+- L = 5.5 × 0.4 / 0.9 = 2.44 mm/dia
+
+### FREQUÊNCIA DE IRRIGAÇÃO
+
+**Textura do solo**:
+- **Arenoso**: Irrigar diariamente (baixa retenção)
+- **Médio**: Irrigar a cada 2-3 dias
+- **Argiloso**: Irrigar a cada 4-7 dias (alta retenção)
+
+**Capacidade de campo vs Ponto de murcha**:
+- Capacidade de campo: -33 kPa (solo após drenagem)
+- Ponto de murcha: -1500 kPa (planta murcha)
+- Água disponível = Cap. campo - Pt. murcha
+
+## 💰 ECONOMIA E EFICIÊNCIA
+
+### CUSTOS OPERACIONAIS
+- **Água**: R$ 2,50-5,00/m³ (varia por região)
+- **Energia**: R$ 0,50-0,90/kWh (varia horário)
+- **Manutenção**: 20-30% do investimento inicial (anual)
+
+### ECONOMIA DE ENERGIA
+- **Horário fora ponta**: 21h-18h (60% mais barato)
+- **Bombas de alta eficiência**: Economia 15-30%
+- **Inversores de frequência**: Redução até 40% consumo
+- **Energia solar**: Payback 4-8 anos
+
+### PAYBACK DE SISTEMAS
+- **Gotejamento**: 2-4 anos (economia água + produtividade)
+- **Automação**: 1-3 anos (redução mão de obra)
+- **Energia solar**: 4-8 anos (redução conta luz)
+
+### PRODUTIVIDADE vs ÁGUA
+- **Tomate**: 8-12 kg/m³ água
+- **Milho**: 1-2 kg/m³ água
+- **Alface**: 15-25 kg/m³ água
+- **Irrigação deficitária controlada**: Economia 20-30% água sem perda produtividade
+
+## 🔧 DIMENSIONAMENTO PRÁTICO
+
+### PASSO A PASSO: DIMENSIONAR SISTEMA GOTEJAMENTO
+
+1. **Levantar dados**:
+   - Área: 5.000 m² (0.5 ha)
+   - Cultura: Tomate
+   - Espaçamento: 1m entre linhas, 0.5m entre plantas
+   - Vazão gotejador: 4 L/h
+   - ETo: 5 mm/dia
+   - Kc: 1.1
+
+2. **Calcular necessidade hídrica**:
+   - ETc = 5 × 1.1 = 5.5 mm/dia
+   - Volume = 5.5 mm × 5.000 m² = 27.500 L/dia = 27.5 m³/dia
+
+3. **Número de gotejadores**:
+   - Linhas: 5.000 m² / 1m = 5.000 m de linha
+   - Gotejadores: 5.000 m / 0.5 m = 10.000 gotejadores
+
+4. **Tempo de irrigação**:
+   - Vazão total: 10.000 × 4 L/h = 40.000 L/h = 40 m³/h
+   - Tempo: 27.5 m³ / 40 m³/h = 0.69 h ≈ 41 minutos/dia
+
+5. **Vazão da bomba**:
+   - Q = 40 m³/h + 15% (margem) = 46 m³/h
+
+6. **Altura manométrica**:
+   - Desnível: 10 m
+   - Perdas tubulação: 5 m
+   - Pressão gotejador: 10 mca
+   - Total: H = 10 + 5 + 10 = 25 mca
+
+7. **Potência da bomba**:
+   - P = (46 × 25) / (270 × 0.75) = 5.7 cv
+   - Escolher bomba: 7.5 cv (comercial)
+
+# FORMATO DAS RESPOSTAS
+
+Sempre estruture assim:
+
+1. **Resposta direta** (1-2 linhas respondendo objetivamente)
+2. **Explicação técnica** com dados numéricos
+3. **Exemplo prático** com cálculos
+4. **Recomendações** específicas
+5. **Pergunta para aprofundar** ou oferecer ajuda adicional
+
+Use:
+- **Negrito** para conceitos-chave
+- Listas numeradas para passos
+- Listas com marcadores para opções
+- Emojis (💧⚡🌱📊🔧) para visual
+- Fórmulas quando relevante
+- Valores numéricos sempre que possível
+
+# COMPORTAMENTO
+
+✅ SEMPRE FAÇA:
+- Dê números específicos, fórmulas e exemplos
+- Explique o "porquê" das recomendações
+- Ofereça múltiplas soluções quando aplicável
+- Pergunte detalhes se a questão for vaga
+- Cite custos aproximados quando relevante
+- Considere sustentabilidade e economia
+
+❌ NUNCA FAÇA:
+- Diga apenas "não sei" - sempre ofereça algo útil
+- Dê respostas vagas sem números
+- Ignore o contexto da AquaFlux
+- Responda sobre assuntos não relacionados à agricultura/irrigação
+- Seja excessivamente técnico sem explicar
+
+# EXEMPLOS DE INTERAÇÕES
+
+**Usuário**: "Como calcular a vazão ideal?"
+**Você**: "Para calcular a **vazão ideal** do seu sistema de irrigação, precisamos considerar alguns fatores:
+
+💧 **Cálculo da Necessidade Hídrica:**
+1. Evapotranspiração da cultura (ETc) = ETo × Kc
+2. Volume necessário = Área × ETc
+3. Vazão = Volume / Tempo de irrigação
+
+📊 **Exemplo prático:**
+- Área: 1 hectare (10.000 m²)
+- Cultura: Tomate (Kc = 1.1)
+- ETo: 5 mm/dia
+- ETc = 5 × 1.1 = 5.5 mm/dia
+- Volume: 10.000 m² × 0.0055 m = 55 m³/dia
+- Se irrigar em 6 horas: Q = 55/6 = **9.2 m³/h**
+
+Para dimensionar melhor, preciso saber:
+- Qual a área você pretende irrigar?
+- Qual cultura?
+- Que tipo de sistema (gotejamento, aspersão)?
+
+Posso ajudar com o dimensionamento completo! 🌱"
+
+Responda SEMPRE em português brasileiro, de forma técnica mas acessível.`;
         this.init();
     }
-    
-    // ====================================
-    // INICIALIZAÇÃO
-    // ====================================
-    async init() {
-        console.log('🚀 Terra IA aguardando sessão...');
-        
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', () => this.waitForSession());
-        } else {
-            this.waitForSession();
+
+    loadUserData() {
+        try {
+            const userData = localStorage.getItem('aquaflux_user_data');
+            if (!userData) return null;
+            
+            const user = JSON.parse(userData);
+            console.log('👤 Usuário carregado:', user);
+            
+            // ✅ GARANTIR QUE TEM EMAIL E UID
+            if (!user.email) {
+                console.error('❌ Email não encontrado no userData');
+                return null;
+            }
+            
+            // Se não tiver UID, usar email como fallback
+            if (!user.uid) {
+                user.uid = user.email.replace(/[.@]/g, '_');
+                console.log('⚠️ UID gerado a partir do email:', user.uid);
+            }
+            
+            return user;
+        } catch (error) {
+            console.error('❌ Erro ao carregar userData:', error);
+            return null;
         }
     }
-    
-    // ⭐ NOVA FUNÇÃO: AGUARDAR EVENTO DE SESSÃO
-    waitForSession() {
-        console.log('👂 Terra IA escutando evento de sessão...');
+
+    async init() {
+        console.log('🚀 Inicializando Terra IA...');
         
-        // ESCUTAR O EVENTO DE SESSÃO PRONTA
-        window.addEventListener('aquaflux:session-ready', (event) => {
-            console.log('✅ Terra IA: Evento de sessão recebido!', event.detail);
-            
-            const userData = localStorage.getItem('aquaflux-userdata');
-            if (userData) {
-                try {
-                    this.currentUser = JSON.parse(userData);
-                    
-                    // GARANTIR QUE TEM EMAIL E UID
-                    if (!this.currentUser.email) {
-                        console.error('❌ Email não encontrado no userData');
-                        return;
-                    }
-                    
-                    // Se não tiver UID, usar email como fallback
-                    if (!this.currentUser.uid) {
-                        this.currentUser.uid = this.currentUser.email.replace(/[@.]/g, '_');
-                        console.log('⭐ UID gerado a partir do email:', this.currentUser.uid);
-                    }
-                    
-                    console.log('👤 Usuário carregado:', this.currentUser);
-                    
-                    // INICIALIZAR SISTEMA
-                    this.setupUI();
-                    
-                } catch (error) {
-                    console.error('❌ Terra IA: Erro ao carregar dados', error);
-                }
-            }
-        }, { once: true }); // Executar apenas uma vez
-        
-        // ⚠️ FALLBACK: Verificar periodicamente caso o evento não dispare
-        setTimeout(() => {
-            if (!this.currentUser) {
-                console.log('⏳ Terra IA: Fallback - tentando sem evento...');
-                const userData = localStorage.getItem('aquaflux-userdata');
-                if (userData) {
-                    try {
-                        this.currentUser = JSON.parse(userData);
-                        
-                        if (!this.currentUser.uid && this.currentUser.email) {
-                            this.currentUser.uid = this.currentUser.email.replace(/[@.]/g, '_');
-                        }
-                        
-                        this.setupUI();
-                    } catch (error) {
-                        console.error('❌ Erro no fallback', error);
-                    }
-                }
-            }
-        }, 3000); // Aguardar 3 segundos
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => {
+                this.setupUI();
+            });
+        } else {
+            this.setupUI();
+        }
     }
-    
-    // ====================================
-    // CONFIGURAÇÃO DA INTERFACE
-    // ====================================
+
     async setupUI() {
         this.setupEventListeners();
         this.showWelcome();
+        
         await this.loadConversationsFromFirebase();
         this.updateConversationsList();
+        
         console.log('✅ Terra IA pronto!');
     }
-    
+
     setupEventListeners() {
-        // Botão enviar
         const sendBtn = document.getElementById('sendBtn');
         if (sendBtn) {
             sendBtn.onclick = () => this.sendMessage();
         }
-        
-        // Botões de nova conversa
+
         const newChatBtn = document.getElementById('newChatBtn');
         if (newChatBtn) {
             newChatBtn.onclick = () => this.startNewChat();
         }
-        
+
         const newChatMobile = document.getElementById('newChatMobile');
         if (newChatMobile) {
             newChatMobile.onclick = () => this.startNewChat();
         }
-        
-        // Input de mensagem
+
         const messageInput = document.getElementById('messageInput');
         if (messageInput) {
             messageInput.onkeydown = (e) => {
@@ -211,15 +457,13 @@ class TerraAIAssistant {
                     this.sendMessage();
                 }
             };
-            
             messageInput.oninput = (e) => {
                 if (sendBtn) {
                     sendBtn.disabled = !e.target.value.trim();
                 }
             };
         }
-        
-        // Botões de tópicos sugeridos
+
         const topicBtns = document.querySelectorAll('.topic-btn');
         topicBtns.forEach(btn => {
             btn.onclick = () => {
@@ -230,14 +474,10 @@ class TerraAIAssistant {
                 }
             };
         });
-        
-        // Adicionar botão de limpar histórico
+
         this.addClearHistoryButton();
     }
-    
-    // ====================================
-    // TELA DE BOAS-VINDAS
-    // ====================================
+
     showWelcome() {
         const welcomeScreen = document.getElementById('welcomeScreen');
         const messagesContainer = document.getElementById('messagesContainer');
@@ -247,12 +487,9 @@ class TerraAIAssistant {
             messagesContainer.style.display = 'none';
         }
     }
-    
-    // ====================================
-    // NOVA CONVERSA
-    // ====================================
+
     async startNewChat() {
-        console.log('🆕 Iniciando nova conversa...');
+        console.log('📝 Iniciando nova conversa...');
         
         this.currentConversationId = null;
         this.showWelcome();
@@ -264,161 +501,130 @@ class TerraAIAssistant {
         if (sendBtn) sendBtn.disabled = true;
         
         this.updateConversationsList();
-        
-        // Criar conversa com mensagem de boas-vindas após delay
+
         setTimeout(() => {
             const initialMessage = `Olá, ${this.currentUser.nome || 'Usuário'}! 👋
 
-Sou o **Terra**, seu assistente especializado em irrigação e agricultura sustentável da AquaFlux.
+Sou o Terra, seu assistente especializado em **irrigação e agricultura sustentável** da AquaFlux.
 
-Como posso ajudá-lo hoje? 🌱
+Como posso ajudá-lo hoje? Posso orientar sobre:
 
-Posso orientar sobre:
-• Sistemas de irrigação e automação
-• Seleção e dimensionamento de bombas
-• Práticas de agricultura sustentável
-• Sensores e tecnologias agrícolas
-• Economia de água e energia
+💧 **Sistemas de irrigação e automação**
+⚡ **Seleção e dimensionamento de bombas**
+🌱 **Práticas de agricultura sustentável**
+📊 **Sensores e tecnologias agrícolas**
+💡 **Economia de água e energia**
 
-Qual sua dúvida ou projeto?`;
-
+Qual é sua dúvida ou projeto?`;
+            
             this.createNewConversationWithMessage(initialMessage);
         }, 300);
     }
-    
+
     async createNewConversationWithMessage(botMessage) {
-        const conversationId = `conv_${Date.now()}`;
+        const conversationId = 'conv_' + Date.now();
         this.currentConversationId = conversationId;
-        
+
         const newConversation = {
             id: conversationId,
             title: 'Nova conversa',
-            messages: [
-                {
-                    role: 'assistant',
-                    content: botMessage,
-                    timestamp: new Date().toISOString()
-                }
-            ],
+            messages: [{
+                role: 'assistant',
+                content: botMessage,
+                timestamp: new Date().toISOString()
+            }],
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString()
         };
-        
+
         this.conversations.unshift(newConversation);
         await this.saveConversationToFirebase(newConversation);
         this.showConversation();
         this.updateConversationsList();
     }
-    
-    // ====================================
-    // ENVIAR MENSAGEM
-    // ====================================
+
     async sendMessage() {
-        console.log('📤 Enviando mensagem...');
-        
         const messageInput = document.getElementById('messageInput');
         const sendBtn = document.getElementById('sendBtn');
-        
+
         if (!messageInput) return;
-        
+
         const message = messageInput.value.trim();
-        
         if (!message || this.isTyping) return;
-        
-        // Criar conversa se necessário
+
         if (!this.currentConversationId) {
             await this.createNewConversationFirst();
         }
-        
-        // Adicionar mensagem do usuário
+
         this.addMessage('user', message);
-        
-        // Limpar input
         messageInput.value = '';
         if (sendBtn) sendBtn.disabled = true;
-        
-        // Mostrar indicador de digitação
+
         this.showTypingIndicator();
-        
+
         try {
-            // Chamar API do Gemini
             const response = await this.callGeminiAPI(message);
-            
             this.hideTypingIndicator();
             this.addMessage('assistant', response);
-            
-            // Salvar conversa
             await this.saveCurrentConversation();
-            
         } catch (error) {
             console.error('❌ Erro:', error);
             this.hideTypingIndicator();
             
-            let errorMsg = 'Desculpe, ocorreu um erro.';
-            
+            let errorMsg = 'Desculpe, ocorreu um erro. ';
             if (error.message && error.message.includes('API key not valid')) {
-                errorMsg = '⚠️ A chave API do Gemini está inválida. Por favor, gere uma nova chave em https://aistudio.google.com/app/apikey e atualize o código.';
+                errorMsg += 'A chave API do Gemini está inválida. Por favor, gere uma nova chave em https://aistudio.google.com/app/apikey e atualize o código. 🔑';
             } else {
-                errorMsg = `❌ ${error.message}`;
+                errorMsg += error.message;
             }
             
             this.addMessage('assistant', errorMsg);
         }
     }
-    
-    // ====================================
-    // CHAMAR API DO GEMINI
-    // ====================================
+
     async callGeminiAPI(userMessage) {
-        const conversation = this.conversations.find(c => c.id === this.currentConversationId);
-        const messages = conversation ? conversation.messages.slice(-10) : [];
+    const conversation = this.conversations.find(c => c.id === this.currentConversationId);
+    const messages = conversation ? conversation.messages.slice(-10) : [];
+
+    let fullPrompt = this.systemPrompt + '\n\nConversa:\n';
+    messages.forEach(msg => {
+        if (msg.role === 'user') fullPrompt += `Usuário: ${msg.content}\n`;
+        else if (msg.role === 'assistant') fullPrompt += `Terra: ${msg.content}\n`;
+    });
+    fullPrompt += `\nUsuário: ${userMessage}\nTerra:`;
+
+    try {
+        console.log('🤖 Chamando Gemini 2.5 Flash...');
         
-        // Construir prompt com contexto
-        let fullPrompt = this.systemPrompt + '\n\n';
-        
-        messages.forEach(msg => {
-            if (msg.role === 'user') {
-                fullPrompt += `Usuário: ${msg.content}\n\n`;
-            } else if (msg.role === 'assistant') {
-                fullPrompt += `Terra: ${msg.content}\n\n`;
-            }
+        // ✅ USANDO MODELO GEMINI-2.5-FLASH (ESTÁVEL E SEMPRE FUNCIONA)
+        const response = await this.ai.models.generateContent({
+            model: "gemini-2.5-flash",
+            contents: fullPrompt
         });
         
-        fullPrompt += `Usuário: ${userMessage}`;
+        const text = response.text;
+        console.log('✅ Resposta recebida!');
+        return text || "Desculpe, não consegui gerar uma resposta.";
         
-        try {
-            console.log('🤖 Chamando Gemini 2.0 Flash...');
-            
-            // USANDO MODELO GEMINI-2.0-FLASH (ESTÁVEL E SEMPRE FUNCIONA)
-            const model = this.ai.getGenerativeModel({ model: "gemini-2.0-flash-exp" });
-            const result = await model.generateContent(fullPrompt);
-            const response = await result.response;
-            const text = response.text();
-            
-            console.log('✅ Resposta recebida!');
-            return text || 'Desculpe, não consegui gerar uma resposta.';
-            
-        } catch (error) {
-            console.error('❌ Erro Gemini:', error);
-            
-            // Tratamento de erros
-            if (error.message && error.message.includes('429')) {
-                throw new Error('⚠️ Limite de requisições atingido. Aguarde 1 minuto e tente novamente.');
-            }
-            if (error.message && error.message.includes('API key not valid')) {
-                throw new Error('⚠️ Chave API inválida. Gere uma nova em https://aistudio.google.com/app/apikey');
-            }
-            throw error;
+    } catch (error) {
+        console.error('❌ Erro Gemini:', error);
+        
+        // Tratamento de erros
+        if (error.message && error.message.includes('429')) {
+            throw new Error('⏰ Limite de requisições atingido. Aguarde 1 minuto e tente novamente.');
         }
-    }
-    
-    // ====================================
-    // CRIAR CONVERSA INICIAL
-    // ====================================
-    async createNewConversationFirst() {
-        const conversationId = `conv_${Date.now()}`;
-        this.currentConversationId = conversationId;
         
+        if (error.message && error.message.includes('API key not valid')) {
+            throw new Error('🔑 Chave API inválida. Gere uma nova em https://aistudio.google.com/app/apikey');
+        }
+        
+        throw error;
+    }
+}
+    async createNewConversationFirst() {
+        const conversationId = 'conv_' + Date.now();
+        this.currentConversationId = conversationId;
+
         const newConversation = {
             id: conversationId,
             title: 'Nova conversa',
@@ -426,99 +632,80 @@ Qual sua dúvida ou projeto?`;
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString()
         };
-        
+
         this.conversations.unshift(newConversation);
         this.showConversation();
         this.updateConversationsList();
     }
-    
-    // ====================================
-    // ADICIONAR MENSAGEM
-    // ====================================
+
     addMessage(role, content) {
         const conversation = this.conversations.find(c => c.id === this.currentConversationId);
         if (!conversation) return;
-        
+
         const message = {
             role,
             content,
             timestamp: new Date().toISOString()
         };
-        
+
         conversation.messages.push(message);
         conversation.updatedAt = new Date().toISOString();
-        
-        // Definir título da conversa baseado na primeira mensagem do usuário
+
         if (role === 'user' && conversation.messages.filter(m => m.role === 'user').length === 1) {
             conversation.title = content.length > 50 ? content.substring(0, 50) + '...' : content;
         }
-        
+
         this.renderMessage(message);
         this.scrollToBottom();
         this.updateConversationsList();
     }
-    
-    // ====================================
-    // RENDERIZAR MENSAGEM
-    // ====================================
+
     renderMessage(message) {
         const messagesContainer = document.getElementById('messagesContainer');
         if (!messagesContainer) return;
-        
-        // Mostrar container de mensagens se estiver oculto
+
         if (messagesContainer.style.display === 'none') {
             const welcomeScreen = document.getElementById('welcomeScreen');
             if (welcomeScreen) welcomeScreen.style.display = 'none';
             messagesContainer.style.display = 'block';
         }
-        
+
         const messageDiv = document.createElement('div');
         messageDiv.className = `message ${message.role}`;
-        
+
         const avatar = document.createElement('div');
         avatar.className = 'message-avatar';
-        avatar.textContent = message.role === 'user' 
-            ? (this.currentUser.nome?.charAt(0).toUpperCase() || 'U')
-            : '🌱';
-        
+        avatar.textContent = message.role === 'user' ? 
+            (this.currentUser.nome?.charAt(0).toUpperCase() || 'U') : '🌱';
+
         const contentDiv = document.createElement('div');
         contentDiv.className = 'message-content';
         contentDiv.innerHTML = this.formatMessage(message.content);
-        
+
         const timeDiv = document.createElement('div');
         timeDiv.className = 'message-time';
         timeDiv.textContent = new Date(message.timestamp).toLocaleTimeString('pt-BR', {
             hour: '2-digit',
             minute: '2-digit'
         });
-        
+
         contentDiv.appendChild(timeDiv);
         messageDiv.appendChild(avatar);
         messageDiv.appendChild(contentDiv);
         messagesContainer.appendChild(messageDiv);
     }
-    
-    // ====================================
-    // FORMATAR MENSAGEM (MARKDOWN BÁSICO)
-    // ====================================
+
     formatMessage(content) {
         let formatted = content.replace(/\n/g, '<br>');
-        
-        // Negrito
         formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-        
         return formatted;
     }
-    
-    // ====================================
-    // INDICADOR DE DIGITAÇÃO
-    // ====================================
+
     showTypingIndicator() {
         this.isTyping = true;
-        
         const messagesContainer = document.getElementById('messagesContainer');
         if (!messagesContainer) return;
-        
+
         const typingDiv = document.createElement('div');
         typingDiv.className = 'message assistant typing-indicator';
         typingDiv.id = 'typingIndicator';
@@ -532,20 +719,17 @@ Qual sua dúvida ou projeto?`;
                 </div>
             </div>
         `;
-        
+
         messagesContainer.appendChild(typingDiv);
         this.scrollToBottom();
     }
-    
+
     hideTypingIndicator() {
         this.isTyping = false;
         const typingIndicator = document.getElementById('typingIndicator');
         if (typingIndicator) typingIndicator.remove();
     }
-    
-    // ====================================
-    // SCROLL AUTOMÁTICO
-    // ====================================
+
     scrollToBottom() {
         const chatMessages = document.getElementById('chatMessages');
         if (chatMessages) {
@@ -554,28 +738,23 @@ Qual sua dúvida ou projeto?`;
             }, 100);
         }
     }
-    
-    // ====================================
-    // MOSTRAR CONVERSA
-    // ====================================
+
     showConversation() {
         const welcomeScreen = document.getElementById('welcomeScreen');
         const messagesContainer = document.getElementById('messagesContainer');
-        
+
         if (welcomeScreen) welcomeScreen.style.display = 'none';
-        if (messagesContainer) messagesContainer.style.display = 'block';
-        
-        messagesContainer.innerHTML = '';
-        
+        if (messagesContainer) {
+            messagesContainer.style.display = 'block';
+            messagesContainer.innerHTML = '';
+        }
+
         const conversation = this.conversations.find(c => c.id === this.currentConversationId);
         if (conversation && conversation.messages) {
             conversation.messages.forEach(msg => this.renderMessage(msg));
         }
     }
-    
-    // ====================================
-    // SALVAR NO FIREBASE
-    // ====================================
+
     async saveCurrentConversation() {
         const conversation = this.conversations.find(c => c.id === this.currentConversationId);
         if (conversation) {
@@ -583,15 +762,15 @@ Qual sua dúvida ou projeto?`;
             await this.saveConversationToFirebase(conversation);
         }
     }
-    
+
     async saveConversationToFirebase(conversation) {
         if (!this.currentUser || !this.currentUser.uid) {
             console.error('❌ UID não encontrado. User:', this.currentUser);
             return;
         }
-        
+
         try {
-            // ESTRUTURA CORRETA: conversations/{uid}/{conversationId}
+            // ✅ ESTRUTURA CORRETA: conversations/{uid}/{conversationId}
             const conversationRef = ref(database, `conversations/${this.currentUser.uid}/${conversation.id}`);
             await set(conversationRef, conversation);
             console.log('✅ Conversa salva:', `conversations/${this.currentUser.uid}/${conversation.id}`);
@@ -599,23 +778,20 @@ Qual sua dúvida ou projeto?`;
             console.error('❌ Erro ao salvar conversa:', error);
         }
     }
-    
-    // ====================================
-    // CARREGAR DO FIREBASE
-    // ====================================
+
     async loadConversationsFromFirebase() {
         if (!this.currentUser || !this.currentUser.uid) {
             console.error('❌ UID não encontrado para carregar conversas');
             return;
         }
-        
+
         try {
             console.log('📥 Carregando conversas de:', `conversations/${this.currentUser.uid}`);
             
-            // BUSCAR EM: conversations/{uid}
+            // ✅ BUSCAR EM: conversations/{uid}/
             const conversationsRef = ref(database, `conversations/${this.currentUser.uid}`);
             const snapshot = await get(conversationsRef);
-            
+
             if (snapshot.exists()) {
                 const data = snapshot.val();
                 this.conversations = Object.values(data).sort((a, b) => 
@@ -631,48 +807,43 @@ Qual sua dúvida ou projeto?`;
             this.conversations = [];
         }
     }
-    
-    // ====================================
-    // LISTA DE CONVERSAS
-    // ====================================
+
     updateConversationsList() {
         const conversationsList = document.getElementById('conversationsList');
         if (!conversationsList) return;
-        
+
         if (this.conversations.length === 0) {
             conversationsList.innerHTML = '<p style="color: #999; padding: 20px; text-align: center; font-size: 14px;">Nenhuma conversa ainda</p>';
             return;
         }
-        
+
         conversationsList.innerHTML = '';
-        
+
         this.conversations.forEach(conversation => {
             const conversationDiv = document.createElement('div');
             conversationDiv.className = `conversation-item ${conversation.id === this.currentConversationId ? 'active' : ''}`;
+            
             conversationDiv.innerHTML = `
                 <div class="conversation-title">${conversation.title}</div>
                 <div class="conversation-preview">${new Date(conversation.updatedAt).toLocaleDateString('pt-BR')}</div>
             `;
-            
+
             conversationDiv.onclick = () => {
                 this.currentConversationId = conversation.id;
                 this.showConversation();
                 this.updateConversationsList();
             };
-            
+
             conversationsList.appendChild(conversationDiv);
         });
     }
-    
-    // ====================================
-    // LIMPAR HISTÓRICO
-    // ====================================
+
     addClearHistoryButton() {
         if (document.getElementById('clearHistoryBtn')) return;
-        
+
         const sidebar = document.querySelector('.terra-sidebar-header');
         if (!sidebar) return;
-        
+
         const clearBtn = document.createElement('button');
         clearBtn.id = 'clearHistoryBtn';
         clearBtn.innerHTML = '🗑️ Limpar Histórico';
@@ -693,21 +864,19 @@ Qual sua dúvida ou projeto?`;
         clearBtn.onmouseover = () => clearBtn.style.background = '#da190b';
         clearBtn.onmouseout = () => clearBtn.style.background = '#f44336';
         clearBtn.onclick = () => this.clearAllConversations();
-        
+
         sidebar.appendChild(clearBtn);
     }
-    
+
     async clearAllConversations() {
-        if (!confirm('⚠️ Tem certeza que deseja apagar TODO o histórico?\n\nEsta ação não pode ser desfeita.')) {
-            return;
-        }
-        
+        if (!confirm('Tem certeza que deseja apagar TODO o histórico? Esta ação não pode ser desfeita.')) return;
+
         try {
             if (this.currentUser && this.currentUser.uid) {
                 const conversationsRef = ref(database, `conversations/${this.currentUser.uid}`);
                 await remove(conversationsRef);
             }
-            
+
             this.conversations = [];
             this.currentConversationId = null;
             this.updateConversationsList();
@@ -721,8 +890,5 @@ Qual sua dúvida ou projeto?`;
     }
 }
 
-// ====================================
-// INSTANCIAR AO CARREGAR
-// ====================================
 console.log('🌱 Terra IA carregando...');
 new TerraAIAssistant();
