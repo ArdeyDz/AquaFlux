@@ -1,26 +1,42 @@
-// ia.js - VERSÃO CORRIGIDA - Salva em conversations/ na raiz
+// ia.js - VERSÃO CORRIGIDA - linha 24-33
 
 import { GoogleGenAI } from "https://esm.run/@google/genai";
-import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
 import { getDatabase, ref, get, set, remove } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
 import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check.js";
 
 const firebaseConfig = {
-    apiKey: "AIzaSyBycnpeGWw-ecRDXLxdOr_NAMhfQzLWwp4",
-    authDomain: "aqua-flux.firebaseapp.com",
-    databaseURL: "https://aqua-flux-default-rtdb.firebaseio.com",
-    projectId: "aqua-flux",
-    storageBucket: "aqua-flux.firebasestorage.app",
-    messagingSenderId: "188013221293",
-    appId: "1:188013221293:web:c98dc4ef68966f95677d24",
-    measurementId: "G-1651EB8ML3"
+  apiKey: "AIzaSyBycnpeGWw-ecRDXLxdOr_NAMhfQzLWwp4",
+  authDomain: "aqua-flux.firebaseapp.com",
+  databaseURL: "https://aqua-flux-default-rtdb.firebaseio.com",
+  projectId: "aqua-flux",
+  storageBucket: "aqua-flux.firebasestorage.app",
+  messagingSenderId: "188013221293",
+  appId: "1:188013221293:web:c98dc4ef68966f95677d24",
+  measurementId: "G-1651EB8ML3"
 };
 
-const app = initializeApp(firebaseConfig);
-const appCheck = initializeAppCheck(app, {
+// ✅ CORREÇÃO: Verificar se Firebase já foi inicializado
+let app;
+if (getApps().length === 0) {
+  app = initializeApp(firebaseConfig);
+  console.log("🔥 Firebase inicializado no ia.js");
+} else {
+  app = getApps()[0];
+  console.log("✅ Firebase já inicializado - reutilizando instância");
+}
+
+// ✅ App Check com proteção contra duplicação
+let appCheck;
+try {
+  appCheck = initializeAppCheck(app, {
     provider: new ReCaptchaV3Provider('6LdmsvsrAAAAAKsOGim9zoPQxWCs6GxdEupSHelo'),
     isTokenAutoRefreshEnabled: true
-});
+  });
+} catch (error) {
+  console.warn("⚠️ App Check já inicializado:", error.message);
+}
+
 const database = getDatabase(app);
 
 class TerraAIAssistant {
