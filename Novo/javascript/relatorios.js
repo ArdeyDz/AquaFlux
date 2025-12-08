@@ -1,14 +1,13 @@
 /**
  * RELATORIOS.JS - Sistema Completo de Geração de Relatórios
- * AquaFlux v2.0
- * Gera relatórios em PDF e salva no Firebase
+ * AquaFlux v2.0 - VERSÃO CORRIGIDA
  */
 
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js';
 import { getDatabase, ref, get, set, push } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js';
 import { initializeAppCheck, ReCaptchaV3Provider } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check.js';
 
-// Configuração Firebase
+// ========== CONFIGURAÇÃO FIREBASE ==========
 const firebaseConfig = {
     apiKey: "AIzaSyBycnpeGWw-ecRDXLxdOrNAMhfQzLWwp4",
     authDomain: "aqua-flux.firebaseapp.com",
@@ -32,7 +31,7 @@ let userDevices = [];
 let allHistory = [];
 let savedReports = [];
 
-// Tarifas de água (mesma estrutura do dados.js)
+// Tarifas de água
 const WATER_TARIFFS = {
     'São Paulo': { company: 'SABESP', pricePerM3: 6.40, state: 'SP' },
     'SP': { company: 'SABESP', pricePerM3: 6.40, state: 'SP' },
@@ -42,14 +41,29 @@ const WATER_TARIFFS = {
 };
 
 // ========== INICIALIZAÇÃO ==========
-document.addEventListener('DOMContentLoaded', () => {
-    console.log('📊 Relatórios.js carregado');
-    initializeUser();
+console.log('📊 Relatórios.js iniciando...');
+
+// Aguardar DOM carregar
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+} else {
+    init();
+}
+
+function init() {
+    console.log('📊 Inicializando sistema de relatórios...');
+    
+    if (!initializeUser()) {
+        return;
+    }
+    
     setupEventListeners();
-});
+    loadAllData();
+}
 
 function initializeUser() {
     const userData = localStorage.getItem('aquaflux-userdata') || localStorage.getItem('aquafluxuserdata');
+    
     if (!userData) {
         showNotification('Sessão expirada. Faça login novamente.', 'error');
         setTimeout(() => window.location.href = 'login.html', 2000);
@@ -59,7 +73,6 @@ function initializeUser() {
     try {
         currentUser = JSON.parse(userData);
         console.log('✅ Usuário autenticado:', currentUser.nome);
-        loadAllData();
         return true;
     } catch (error) {
         console.error('❌ Erro ao carregar usuário:', error);
@@ -71,11 +84,9 @@ function initializeUser() {
 async function loadAllData() {
     try {
         showNotification('Carregando dados...', 'info', 2000);
-        await Promise.all([
-            loadUserDevices(),
-            loadHistoryData(),
-            loadSavedReports()
-        ]);
+        await loadUserDevices();
+        await loadHistoryData();
+        await loadSavedReports();
         console.log('✅ Dados carregados com sucesso');
     } catch (error) {
         console.error('❌ Erro ao carregar dados:', error);
@@ -116,7 +127,10 @@ async function loadHistoryData() {
         const historyRef = ref(database, 'history');
         const snapshot = await get(historyRef);
         
-        if (!snapshot.exists()) return;
+        if (!snapshot.exists()) {
+            console.log('⚠️ Nenhum histórico encontrado');
+            return;
+        }
         
         const historyData = snapshot.val();
         allHistory = [];
@@ -153,26 +167,29 @@ async function loadSavedReports() {
         const reportsRef = ref(database, `users/${currentUser.userId}/reports`);
         const snapshot = await get(reportsRef);
         
+        savedReports = [];
+        
         if (snapshot.exists()) {
             const reports = snapshot.val();
             savedReports = Object.keys(reports).map(key => ({
                 id: key,
                 ...reports[key]
             }));
-            renderSavedReports();
+            console.log(`✅ ${savedReports.length} relatórios salvos encontrados`);
+        } else {
+            console.log('⚠️ Nenhum relatório salvo encontrado');
         }
+        
+        renderSavedReports();
     } catch (error) {
         console.error('❌ Erro ao carregar relatórios salvos:', error);
     }
 }
 
-// ========== CÁLCULOS DE ESTATÍSTICAS ==========
+// ========== CÁLCULOS ==========
 function calculateStatistics(startDate = null, endDate = null) {
-    const now = new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const thisMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-    
     let filteredHistory = allHistory;
+    
     if (startDate && endDate) {
         filteredHistory = allHistory.filter(record => {
             const recordDate = new Date(record.timestamp);
@@ -189,13 +206,10 @@ function calculateStatistics(startDate = null, endDate = null) {
         dailyAvg: 0,
         peakHour: 0,
         peakHourCount: 0,
-        activationsByDay: Array(7).fill(0),
-        activationsByHour: Array(24).fill(0),
         deviceStats: {}
     };
     
     filteredHistory.forEach(record => {
-        const recordDate = new Date(record.timestamp);
         const timeMinutes = parseTempoLigado(record.tempoLigado);
         const consumption = record.lm * timeMinutes;
         
@@ -207,20 +221,6 @@ function calculateStatistics(startDate = null, endDate = null) {
             stats.activationsAuto++;
         } else {
             stats.activationsManual++;
-        }
-        
-        // Por dia da semana
-        const dayOfWeek = recordDate.getDay();
-        stats.activationsByDay[dayOfWeek]++;
-        
-        // Por hora
-        const hour = recordDate.getHours();
-        if (!isNaN(hour) && hour >= 0 && hour < 24) {
-            stats.activationsByHour[hour]++;
-            if (stats.activationsByHour[hour] > stats.peakHourCount) {
-                stats.peakHourCount = stats.activationsByHour[hour];
-                stats.peakHour = hour;
-            }
         }
         
         // Por dispositivo
@@ -271,12 +271,14 @@ function calculateWaterCost(consumptionInLiters) {
     };
 }
 
-// ========== GERAÇÃO DE RELATÓRIOS PDF ==========
+// ========== GERAÇÃO DE RELATÓRIOS ==========
 async function generateReport(type) {
     try {
+        console.log(`📊 Gerando relatório tipo: ${type}`);
         showNotification(`Gerando relatório ${type}...`, 'info');
         
         let reportData;
+        
         switch (type) {
             case 'monthly':
                 reportData = await generateMonthlyReport();
@@ -294,6 +296,8 @@ async function generateReport(type) {
                 throw new Error('Tipo de relatório inválido');
         }
         
+        console.log('📊 Relatório gerado:', reportData);
+        
         // Salvar no Firebase
         await saveReportToDatabase(reportData);
         
@@ -305,7 +309,7 @@ async function generateReport(type) {
         
     } catch (error) {
         console.error('❌ Erro ao gerar relatório:', error);
-        showNotification('Erro ao gerar relatório', 'error');
+        showNotification('Erro ao gerar relatório: ' + error.message, 'error');
     }
 }
 
@@ -349,7 +353,6 @@ async function generateCostsReport() {
     const stats = calculateStatistics(monthStart, monthEnd);
     const costData = calculateWaterCost(stats.consumption);
     
-    // Calcular mês anterior para comparação
     const prevMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
     const prevMonthEnd = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59);
     const prevStats = calculateStatistics(prevMonthStart, prevMonthEnd);
@@ -387,7 +390,6 @@ async function generatePerformanceReport() {
     
     const stats = calculateStatistics(last30Days, now);
     
-    // Calcular eficiência
     const totalDevices = userDevices.length;
     const successRate = stats.activationsTotal > 0 ? 
         ((stats.activationsAuto / stats.activationsTotal) * 100).toFixed(1) : 0;
@@ -403,7 +405,7 @@ async function generatePerformanceReport() {
             activationsTotal: stats.activationsTotal,
             successRate: successRate,
             avgPerDay: (stats.activationsTotal / 30).toFixed(1),
-            peakHour: `${String(stats.peakHour).padStart(2, '0')}:00 - ${String(stats.peakHour + 1).padStart(2, '0')}:00`,
+            peakHour: `${String(stats.peakHour).padStart(2, '0')}:00`,
             consumption: stats.consumption,
             deviceStats: stats.deviceStats
         }
@@ -412,8 +414,6 @@ async function generatePerformanceReport() {
 
 // Relatório Customizado
 async function generateCustomReport() {
-    // Por enquanto, gera um relatório dos últimos 7 dias
-    // Você pode adicionar um modal para o usuário escolher o período
     const now = new Date();
     const last7Days = new Date(now.getTime() - (7 * 24 * 60 * 60 * 1000));
     
@@ -422,7 +422,7 @@ async function generateCustomReport() {
     
     return {
         type: 'custom',
-        title: 'Relatório Customizado',
+        title: 'Relatório Customizado - Últimos 7 Dias',
         period: `${last7Days.toLocaleDateString('pt-BR')} a ${now.toLocaleDateString('pt-BR')}`,
         generatedAt: new Date().toISOString(),
         data: {
@@ -430,8 +430,7 @@ async function generateCustomReport() {
             totalTime: stats.totalTime,
             consumption: stats.consumption,
             cost: costData.cost,
-            deviceStats: stats.deviceStats,
-            activationsByHour: stats.activationsByHour
+            deviceStats: stats.deviceStats
         }
     };
 }
@@ -456,157 +455,213 @@ async function saveReportToDatabase(reportData) {
     }
 }
 
-// ========== GERAR PDF E BAIXAR ==========
+// ========== GERAR PDF ==========
 async function downloadReportPDF(reportData) {
-    // Carregar jsPDF via CDN
-    if (typeof window.jspdf === 'undefined') {
-        await loadJsPDF();
-    }
-    
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF();
-    
-    // Configurações
-    const pageWidth = doc.internal.pageSize.getWidth();
-    let yPos = 20;
-    
-    // Cabeçalho
-    doc.setFontSize(20);
-    doc.setFont('helvetica', 'bold');
-    doc.text('AquaFlux', pageWidth / 2, yPos, { align: 'center' });
-    
-    yPos += 10;
-    doc.setFontSize(16);
-    doc.text(reportData.title, pageWidth / 2, yPos, { align: 'center' });
-    
-    yPos += 10;
-    doc.setFontSize(10);
-    doc.setFont('helvetica', 'normal');
-    doc.text(`Período: ${reportData.period}`, pageWidth / 2, yPos, { align: 'center' });
-    
-    yPos += 5;
-    doc.text(`Gerado em: ${new Date(reportData.generatedAt).toLocaleString('pt-BR')}`, pageWidth / 2, yPos, { align: 'center' });
-    
-    yPos += 15;
-    doc.line(20, yPos, pageWidth - 20, yPos);
-    yPos += 10;
-    
-    // Conteúdo baseado no tipo
-    doc.setFontSize(12);
-    doc.setFont('helvetica', 'normal');
-    
-    const data = reportData.data;
-    
-    switch (reportData.type) {
-        case 'monthly':
-            doc.text(`Total de Ativações: ${data.activationsTotal}`, 20, yPos);
-            yPos += 7;
-            doc.text(`Ativações Automáticas: ${data.activationsAuto}`, 20, yPos);
-            yPos += 7;
-            doc.text(`Ativações Manuais: ${data.activationsManual}`, 20, yPos);
-            yPos += 7;
-            doc.text(`Tempo Total: ${Math.round(data.totalTime)} minutos`, 20, yPos);
-            yPos += 7;
-            doc.text(`Consumo de Água: ${Math.round(data.consumption)} litros`, 20, yPos);
-            yPos += 7;
-            doc.text(`Custo Estimado: R$ ${data.cost.toFixed(2)} (${data.costCompany})`, 20, yPos);
-            yPos += 7;
-            doc.text(`Média Diária: ${data.dailyAvg} ativações/dia`, 20, yPos);
-            yPos += 7;
-            doc.text(`Horário de Pico: ${String(data.peakHour).padStart(2, '0')}:00`, 20, yPos);
-            break;
-            
-        case 'costs':
-            doc.text('Custo do Mês Atual:', 20, yPos);
-            yPos += 7;
-            doc.text(`  Consumo: ${Math.round(data.currentMonth.consumption)} litros`, 25, yPos);
-            yPos += 7;
-            doc.text(`  Custo: R$ ${data.currentMonth.cost.toFixed(2)}`, 25, yPos);
-            yPos += 7;
-            doc.text(`  Companhia: ${data.currentMonth.company} (R$ ${data.currentMonth.pricePerM3.toFixed(2)}/m³)`, 25, yPos);
-            yPos += 10;
-            doc.text('Comparação com Mês Anterior:', 20, yPos);
-            yPos += 7;
-            doc.text(`  Consumo Anterior: ${Math.round(data.previousMonth.consumption)} litros`, 25, yPos);
-            yPos += 7;
-            doc.text(`  Custo Anterior: R$ ${data.previousMonth.cost.toFixed(2)}`, 25, yPos);
-            yPos += 7;
-            const savingsText = data.savings >= 0 ? 'Economia' : 'Aumento';
-            doc.text(`  ${savingsText}: R$ ${Math.abs(data.savings).toFixed(2)} (${data.savingsPercent}%)`, 25, yPos);
-            break;
-            
-        case 'performance':
-            doc.text(`Total de Dispositivos: ${data.totalDevices}`, 20, yPos);
-            yPos += 7;
-            doc.text(`Dispositivos Online: ${data.onlineDevices}`, 20, yPos);
-            yPos += 7;
-            doc.text(`Total de Ativações: ${data.activationsTotal}`, 20, yPos);
-            yPos += 7;
-            doc.text(`Taxa de Sucesso: ${data.successRate}%`, 20, yPos);
-            yPos += 7;
-            doc.text(`Média por Dia: ${data.avgPerDay} ativações`, 20, yPos);
-            yPos += 7;
-            doc.text(`Horário de Pico: ${data.peakHour}`, 20, yPos);
-            yPos += 7;
-            doc.text(`Consumo Total: ${Math.round(data.consumption)} litros`, 20, yPos);
-            break;
-            
-        case 'custom':
-            doc.text(`Total de Ativações: ${data.activationsTotal}`, 20, yPos);
-            yPos += 7;
-            doc.text(`Tempo Total: ${Math.round(data.totalTime)} minutos`, 20, yPos);
-            yPos += 7;
-            doc.text(`Consumo: ${Math.round(data.consumption)} litros`, 20, yPos);
-            yPos += 7;
-            doc.text(`Custo: R$ ${data.cost.toFixed(2)}`, 20, yPos);
-            break;
-    }
-    
-    // Estatísticas por dispositivo
-    if (data.deviceStats && Object.keys(data.deviceStats).length > 0) {
-        yPos += 15;
-        doc.setFont('helvetica', 'bold');
-        doc.text('Estatísticas por Dispositivo:', 20, yPos);
-        yPos += 7;
-        doc.setFont('helvetica', 'normal');
+    try {
+        // Carregar jsPDF se ainda não estiver carregado
+        if (typeof window.jspdf === 'undefined') {
+            console.log('📥 Carregando jsPDF...');
+            await loadJsPDF();
+        }
         
-        Object.values(data.deviceStats).forEach(device => {
-            doc.text(`• ${device.name}: ${device.activations} ativações, ${Math.round(device.consumption)}L`, 25, yPos);
-            yPos += 6;
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        
+        const pageWidth = doc.internal.pageSize.getWidth();
+        let yPos = 20;
+        
+        // Cabeçalho
+        doc.setFontSize(22);
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(59, 130, 246);
+        doc.text('AquaFlux', pageWidth / 2, yPos, { align: 'center' });
+        
+        yPos += 12;
+        doc.setFontSize(16);
+        doc.setTextColor(0, 0, 0);
+        doc.text(reportData.title, pageWidth / 2, yPos, { align: 'center' });
+        
+        yPos += 10;
+        doc.setFontSize(10);
+        doc.setFont('helvetica', 'normal');
+        doc.setTextColor(100, 100, 100);
+        doc.text(`Período: ${reportData.period}`, pageWidth / 2, yPos, { align: 'center' });
+        
+        yPos += 5;
+        doc.text(`Gerado em: ${new Date(reportData.generatedAt).toLocaleString('pt-BR')}`, pageWidth / 2, yPos, { align: 'center' });
+        
+        yPos += 15;
+        doc.setDrawColor(59, 130, 246);
+        doc.setLineWidth(0.5);
+        doc.line(20, yPos, pageWidth - 20, yPos);
+        yPos += 15;
+        
+        // Conteúdo
+        doc.setFontSize(12);
+        doc.setFont('helvetica', 'normal');
+        doc.setTextColor(0, 0, 0);
+        
+        const data = reportData.data;
+        
+        switch (reportData.type) {
+            case 'monthly':
+                doc.setFont('helvetica', 'bold');
+                doc.text('Resumo Mensal:', 20, yPos);
+                yPos += 8;
+                doc.setFont('helvetica', 'normal');
+                
+                doc.text(`• Total de Ativações: ${data.activationsTotal}`, 25, yPos);
+                yPos += 7;
+                doc.text(`• Ativações Automáticas: ${data.activationsAuto}`, 25, yPos);
+                yPos += 7;
+                doc.text(`• Ativações Manuais: ${data.activationsManual}`, 25, yPos);
+                yPos += 7;
+                doc.text(`• Tempo Total: ${Math.round(data.totalTime)} minutos`, 25, yPos);
+                yPos += 7;
+                doc.text(`• Consumo de Água: ${Math.round(data.consumption).toLocaleString('pt-BR')} litros`, 25, yPos);
+                yPos += 7;
+                doc.text(`• Custo Estimado: R$ ${data.cost.toFixed(2)} (${data.costCompany})`, 25, yPos);
+                yPos += 7;
+                doc.text(`• Média Diária: ${data.dailyAvg} ativações/dia`, 25, yPos);
+                break;
+                
+            case 'costs':
+                doc.setFont('helvetica', 'bold');
+                doc.text('Análise de Custos:', 20, yPos);
+                yPos += 10;
+                
+                doc.text('Mês Atual:', 20, yPos);
+                yPos += 7;
+                doc.setFont('helvetica', 'normal');
+                doc.text(`• Consumo: ${Math.round(data.currentMonth.consumption).toLocaleString('pt-BR')} litros`, 25, yPos);
+                yPos += 7;
+                doc.text(`• Custo: R$ ${data.currentMonth.cost.toFixed(2)}`, 25, yPos);
+                yPos += 7;
+                doc.text(`• Companhia: ${data.currentMonth.company} (R$ ${data.currentMonth.pricePerM3.toFixed(2)}/m³)`, 25, yPos);
+                yPos += 10;
+                
+                doc.setFont('helvetica', 'bold');
+                doc.text('Mês Anterior:', 20, yPos);
+                yPos += 7;
+                doc.setFont('helvetica', 'normal');
+                doc.text(`• Consumo: ${Math.round(data.previousMonth.consumption).toLocaleString('pt-BR')} litros`, 25, yPos);
+                yPos += 7;
+                doc.text(`• Custo: R$ ${data.previousMonth.cost.toFixed(2)}`, 25, yPos);
+                yPos += 10;
+                
+                const savingsText = data.savings >= 0 ? '💰 Economia' : '📈 Aumento';
+                doc.setFont('helvetica', 'bold');
+                doc.setTextColor(data.savings >= 0 ? 22, 163, 74 : 239, 68, 68);
+                doc.text(`${savingsText}: R$ ${Math.abs(data.savings).toFixed(2)} (${data.savingsPercent}%)`, 20, yPos);
+                doc.setTextColor(0, 0, 0);
+                break;
+                
+            case 'performance':
+                doc.setFont('helvetica', 'bold');
+                doc.text('Análise de Performance:', 20, yPos);
+                yPos += 8;
+                doc.setFont('helvetica', 'normal');
+                
+                doc.text(`• Total de Dispositivos: ${data.totalDevices}`, 25, yPos);
+                yPos += 7;
+                doc.text(`• Dispositivos Online: ${data.onlineDevices}`, 25, yPos);
+                yPos += 7;
+                doc.text(`• Total de Ativações: ${data.activationsTotal}`, 25, yPos);
+                yPos += 7;
+                doc.text(`• Taxa de Sucesso: ${data.successRate}%`, 25, yPos);
+                yPos += 7;
+                doc.text(`• Média por Dia: ${data.avgPerDay} ativações`, 25, yPos);
+                yPos += 7;
+                doc.text(`• Horário de Pico: ${data.peakHour}`, 25, yPos);
+                yPos += 7;
+                doc.text(`• Consumo Total: ${Math.round(data.consumption).toLocaleString('pt-BR')} litros`, 25, yPos);
+                break;
+                
+            case 'custom':
+                doc.setFont('helvetica', 'bold');
+                doc.text('Relatório Customizado:', 20, yPos);
+                yPos += 8;
+                doc.setFont('helvetica', 'normal');
+                
+                doc.text(`• Total de Ativações: ${data.activationsTotal}`, 25, yPos);
+                yPos += 7;
+                doc.text(`• Tempo Total: ${Math.round(data.totalTime)} minutos`, 25, yPos);
+                yPos += 7;
+                doc.text(`• Consumo: ${Math.round(data.consumption).toLocaleString('pt-BR')} litros`, 25, yPos);
+                yPos += 7;
+                doc.text(`• Custo: R$ ${data.cost.toFixed(2)}`, 25, yPos);
+                break;
+        }
+        
+        // Estatísticas por dispositivo
+        if (data.deviceStats && Object.keys(data.deviceStats).length > 0) {
+            yPos += 15;
+            doc.setFont('helvetica', 'bold');
+            doc.text('Por Dispositivo:', 20, yPos);
+            yPos += 8;
+            doc.setFont('helvetica', 'normal');
             
-            // Nova página se necessário
-            if (yPos > 270) {
-                doc.addPage();
-                yPos = 20;
-            }
-        });
+            Object.values(data.deviceStats).forEach(device => {
+                if (yPos > 270) {
+                    doc.addPage();
+                    yPos = 20;
+                }
+                doc.text(`• ${device.name}: ${device.activations} ativações, ${Math.round(device.consumption).toLocaleString('pt-BR')} litros`, 25, yPos);
+                yPos += 6;
+            });
+        }
+        
+        // Rodapé
+        const pageCount = doc.internal.getNumberOfPages();
+        for (let i = 1; i <= pageCount; i++) {
+            doc.setPage(i);
+            doc.setFontSize(8);
+            doc.setTextColor(150, 150, 150);
+            doc.text(`AquaFlux - Sistema Inteligente de Irrigação | Página ${i} de ${pageCount}`, pageWidth / 2, 285, { align: 'center' });
+        }
+        
+        // Salvar PDF
+        const filename = `aquaflux-${reportData.type}-${Date.now()}.pdf`;
+        doc.save(filename);
+        
+        console.log('✅ PDF gerado:', filename);
+    } catch (error) {
+        console.error('❌ Erro ao gerar PDF:', error);
+        throw error;
     }
-    
-    // Rodapé
-    yPos = 280;
-    doc.setFontSize(8);
-    doc.text('AquaFlux - Sistema Inteligente de Irrigação', pageWidth / 2, yPos, { align: 'center' });
-    
-    // Salvar PDF
-    const filename = `aquaflux-${reportData.type}-${Date.now()}.pdf`;
-    doc.save(filename);
 }
 
 // Carregar jsPDF dinamicamente
 function loadJsPDF() {
     return new Promise((resolve, reject) => {
+        if (typeof window.jspdf !== 'undefined') {
+            resolve();
+            return;
+        }
+        
         const script = document.createElement('script');
         script.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
-        script.onload = resolve;
-        script.onerror = reject;
+        script.onload = () => {
+            console.log('✅ jsPDF carregado');
+            resolve();
+        };
+        script.onerror = () => {
+            console.error('❌ Erro ao carregar jsPDF');
+            reject(new Error('Falha ao carregar jsPDF'));
+        };
         document.head.appendChild(script);
     });
 }
 
 // ========== RENDERIZAR RELATÓRIOS SALVOS ==========
 function renderSavedReports() {
+    // Buscar o tbody dentro da seção de relatórios
     const tbody = document.querySelector('#relatorios tbody');
-    if (!tbody) return;
+    
+    if (!tbody) {
+        console.warn('⚠️ Elemento tbody não encontrado');
+        return;
+    }
     
     tbody.innerHTML = '';
     
@@ -614,35 +669,42 @@ function renderSavedReports() {
         tbody.innerHTML = `
             <tr>
                 <td colspan="5" style="text-align:center; padding:40px; color:#6b7280;">
-                    Nenhum relatório salvo ainda
+                    📭 Nenhum relatório salvo ainda<br>
+                    <small style="font-size:12px; color:#9ca3af;">Clique em "Gerar Relatório" acima para criar seu primeiro relatório</small>
                 </td>
             </tr>
         `;
         return;
     }
     
+    const typeLabels = {
+        'monthly': 'Mensal',
+        'costs': 'Custos',
+        'performance': 'Performance',
+        'custom': 'Customizado'
+    };
+    
+    const typeIcons = {
+        'monthly': '📈',
+        'costs': '💰',
+        'performance': '🏆',
+        'custom': '📊'
+    };
+    
     // Ordenar por data (mais recente primeiro)
     savedReports.sort((a, b) => new Date(b.generatedAt) - new Date(a.generatedAt));
     
     savedReports.forEach(report => {
         const row = document.createElement('tr');
-        
-        const typeLabels = {
-            'monthly': 'Mensal',
-            'costs': 'Custos',
-            'performance': 'Performance',
-            'custom': 'Customizado'
-        };
-        
         const date = new Date(report.generatedAt);
         
         row.innerHTML = `
             <td>${date.toLocaleDateString('pt-BR')}</td>
-            <td><span class="device-badge">${typeLabels[report.type]}</span></td>
+            <td><span class="device-badge">${typeIcons[report.type]} ${typeLabels[report.type]}</span></td>
             <td>${report.period}</td>
             <td><span class="status-badge status-success">✓ Completo</span></td>
             <td>
-                <button class="export-btn" style="padding: 8px 15px; font-size: 12px;" onclick="downloadSavedReport('${report.id}')">
+                <button class="export-btn download-report-btn" data-report-id="${report.id}" style="padding: 8px 15px; font-size: 12px;">
                     📥 Download
                 </button>
             </td>
@@ -650,10 +712,20 @@ function renderSavedReports() {
         
         tbody.appendChild(row);
     });
+    
+    // Adicionar event listeners aos botões de download
+    document.querySelectorAll('.download-report-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const reportId = this.getAttribute('data-report-id');
+            downloadSavedReport(reportId);
+        });
+    });
+    
+    console.log(`✅ ${savedReports.length} relatórios renderizados`);
 }
 
 // Baixar relatório salvo
-window.downloadSavedReport = async function(reportId) {
+async function downloadSavedReport(reportId) {
     try {
         showNotification('Gerando PDF...', 'info');
         
@@ -668,14 +740,20 @@ window.downloadSavedReport = async function(reportId) {
         console.error('❌ Erro ao baixar relatório:', error);
         showNotification('Erro ao baixar relatório', 'error');
     }
-};
+}
 
 // ========== EVENT LISTENERS ==========
 function setupEventListeners() {
+    console.log('⚙️ Configurando event listeners...');
+    
     // Botões de gerar relatório
-    document.querySelectorAll('.generate-report-btn').forEach(btn => {
+    const generateBtns = document.querySelectorAll('.generate-report-btn');
+    console.log(`📌 Encontrados ${generateBtns.length} botões de gerar relatório`);
+    
+    generateBtns.forEach(btn => {
         btn.addEventListener('click', function() {
             const type = this.getAttribute('data-type');
+            console.log(`🖱️ Clique detectado - Tipo: ${type}`);
             generateReport(type);
         });
     });
@@ -715,12 +793,12 @@ function parseTempoLigado(tempoStr) {
 }
 
 function showNotification(message, type = 'info', duration = 5000) {
-    // Reutilizar sistema de toast do dashboard
+    // Usar sistema de toast do dashboard se disponível
     if (typeof window.showToast === 'function') {
         window.showToast(message, type, null, duration);
     } else {
-        alert(message);
+        console.log(`[${type.toUpperCase()}] ${message}`);
     }
 }
 
-console.log('📊 Relatórios.js carregado com sucesso!');
+console.log('✅ Relatórios.js carregado com sucesso!');
