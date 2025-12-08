@@ -1,13 +1,14 @@
 // ============================================================
-// DADOS.JS - SISTEMA COMPLETO DE ANÁLISE AQUAFLUX v3.1
+// DADOS.JS - SISTEMA COMPLETO DE ANÁLISE AQUAFLUX v3.2
 // Data: 08/12/2025
 // Desenvolvido para análise 100% funcional de irrigação
+// Gráficos dinâmicos com alternância de períodos
 // ============================================================
 
 (function() {
   'use strict';
 
-  console.log("🚀 [DADOS.JS] Iniciando carregamento completo...");
+  console.log("🚀 [DADOS.JS] Iniciando carregamento completo v3.2...");
 
   // ============================================================
   // CONFIGURAÇÃO FIREBASE
@@ -42,6 +43,7 @@
   let statsCache = null;
   let isLoading = false;
   let chartsInitialized = false;
+  let selectedPeriod = "7d"; // Período padrão para gráfico de ativações
 
   let charts = {
     activations: null,
@@ -492,6 +494,59 @@
   }
 
   // ============================================================
+  // CALCULAR ESTATÍSTICAS POR PERÍODO DINÂMICO (7D/30D/90D)
+  // ============================================================
+  
+  function calculateStatisticsByPeriod(days) {
+    Logger.info(`Calculando estatísticas para ${days} dias...`);
+
+    const now = new Date();
+    const periodStart = new Date(now);
+    periodStart.setDate(now.getDate() - days);
+
+    let stats = {
+      activationsByDate: [],
+      labels: [],
+      totalActivations: 0,
+      avgPerDay: 0
+    };
+
+    // Criar mapa de datas
+    const dateMap = {};
+    
+    for (let i = days - 1; i >= 0; i--) {
+      const date = new Date(now);
+      date.setDate(now.getDate() - i);
+      const dateKey = date.toLocaleDateString("pt-BR");
+      dateMap[dateKey] = 0;
+      
+      if (days === 7) {
+        stats.labels.push(date.toLocaleDateString("pt-BR", { weekday: 'short' }));
+      } else {
+        stats.labels.push(date.toLocaleDateString("pt-BR", { day: '2-digit', month: '2-digit' }));
+      }
+    }
+
+    // Contar ativações por data
+    allHistory.forEach((record) => {
+      const recordDate = new Date(record.timestamp);
+      if (recordDate >= periodStart) {
+        const dateKey = recordDate.toLocaleDateString("pt-BR");
+        if (dateMap.hasOwnProperty(dateKey)) {
+          dateMap[dateKey]++;
+          stats.totalActivations++;
+        }
+      }
+    });
+
+    stats.activationsByDate = Object.values(dateMap);
+    stats.avgPerDay = stats.totalActivations > 0 ? (stats.totalActivations / days).toFixed(1) : "0";
+
+    Logger.debug(`Estatísticas do período (${days}d)`, stats);
+    return stats;
+  }
+
+  // ============================================================
   // CALCULAR CUSTO BASEADO NA LOCALIZAÇÃO
   // ============================================================
   
@@ -619,7 +674,49 @@
   }
 
   // ============================================================
-  // GRÁFICOS (Chart.js)
+  // ATUALIZAR GRÁFICO DE ATIVAÇÕES POR PERÍODO (7D/30D/90D)
+  // ============================================================
+  
+  function updateActivationsChartByPeriod(period) {
+    selectedPeriod = period;
+    
+    const days = period === "7d" ? 7 : period === "30d" ? 30 : 90;
+    const stats = calculateStatisticsByPeriod(days);
+
+    if (charts.activations) {
+      charts.activations.data.labels = stats.labels;
+      charts.activations.data.datasets[0].data = stats.activationsByDate;
+      charts.activations.update();
+      Logger.success(`Gráfico de ativações atualizado para ${days} dias`);
+    }
+
+    // Atualizar cards de rodapé
+    updateElement("chartTotalActivations", stats.totalActivations);
+    updateElement("chartAvgPerDay", stats.avgPerDay);
+    
+    // Calcular tendência (comparação com período anterior)
+    const previousPeriodStart = new Date();
+    previousPeriodStart.setDate(previousPeriodStart.getDate() - (days * 2));
+    const previousPeriodEnd = new Date();
+    previousPeriodEnd.setDate(previousPeriodEnd.getDate() - days);
+    
+    let previousCount = 0;
+    allHistory.forEach((record) => {
+      const recordDate = new Date(record.timestamp);
+      if (recordDate >= previousPeriodStart && recordDate < previousPeriodEnd) {
+        previousCount++;
+      }
+    });
+    
+    const trend = previousCount > 0 
+      ? (((stats.totalActivations - previousCount) / previousCount) * 100).toFixed(0)
+      : stats.totalActivations > 0 ? "+100" : "0";
+    
+    updateElement("chartTrend", `${trend > 0 ? '+' : ''}${trend}%`);
+  }
+
+  // ============================================================
+  // GRÁFICOS (Chart.js) - VERSÃO COMPLETA E CORRIGIDA
   // ============================================================
   
   function initializeCharts() {
@@ -640,16 +737,22 @@
       Chart.defaults.color = "#6b7280";
     }
 
+    // ============================================================
+    // 1. GRÁFICO DE ATIVAÇÕES POR PERÍODO (7D/30D/90D)
+    // ============================================================
+    
     if (activationsCanvas && !charts.activations) {
+      const stats7d = calculateStatisticsByPeriod(7);
+      
       charts.activations = new Chart(activationsCanvas, {
         type: "bar",
         data: {
-          labels: ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"],
+          labels: stats7d.labels,
           datasets: [{
             label: "Ativações",
-            data: Array(7).fill(0),
-            backgroundColor: "rgba(75, 129, 201, 0.8)",
-            borderColor: "rgba(75, 129, 201, 1)",
+            data: stats7d.activationsByDate,
+            backgroundColor: "rgba(59, 130, 246, 0.8)",
+            borderColor: "rgba(59, 130, 246, 1)",
             borderWidth: 2,
             borderRadius: 8
           }]
@@ -671,6 +774,12 @@
             y: {
               beginAtZero: true,
               ticks: { stepSize: 1 }
+            },
+            x: {
+              ticks: {
+                maxRotation: 45,
+                minRotation: 45
+              }
             }
           }
         }
@@ -678,7 +787,26 @@
       Logger.success("Gráfico de ativações criado.");
     }
 
+    // ============================================================
+    // 2. GRÁFICO DE TEMPO (MANUAL vs AUTOMÁTICO) - POR DIA DA SEMANA
+    // ============================================================
+    
     if (timeCanvas && !charts.time) {
+      const timeByDayManual = Array(7).fill(0);
+      const timeByDayAuto = Array(7).fill(0);
+      
+      allHistory.forEach((record) => {
+        const recordDate = new Date(record.timestamp);
+        const dayOfWeek = recordDate.getDay();
+        const timeMinutes = parseTempoLigado(record.tempoLigado);
+        
+        if (record.tipo === "automatico") {
+          timeByDayAuto[dayOfWeek] += timeMinutes;
+        } else {
+          timeByDayManual[dayOfWeek] += timeMinutes;
+        }
+      });
+
       charts.time = new Chart(timeCanvas, {
         type: "line",
         data: {
@@ -686,7 +814,7 @@
           datasets: [
             {
               label: "Automático",
-              data: Array(7).fill(0),
+              data: timeByDayAuto,
               backgroundColor: "rgba(59, 130, 246, 0.2)",
               borderColor: "rgba(59, 130, 246, 1)",
               borderWidth: 3,
@@ -697,7 +825,7 @@
             },
             {
               label: "Manual",
-              data: Array(7).fill(0),
+              data: timeByDayManual,
               backgroundColor: "rgba(16, 185, 129, 0.2)",
               borderColor: "rgba(16, 185, 129, 1)",
               borderWidth: 3,
@@ -726,20 +854,35 @@
           }
         }
       });
-      Logger.success("Gráfico de tempo criado.");
+      Logger.success("Gráfico de tempo criado com TODAS as ativações.");
     }
 
+    // ============================================================
+    // 3. GRÁFICO DE DISTRIBUIÇÃO HORÁRIA (TODAS as ativações)
+    // ============================================================
+    
     if (hourlyCanvas && !charts.hourly) {
+      const activationsByHour = Array(24).fill(0);
+      
+      allHistory.forEach((record) => {
+        const recordDate = new Date(record.timestamp);
+        const hour = recordDate.getHours();
+        if (!isNaN(hour) && hour >= 0 && hour < 24) {
+          activationsByHour[hour]++;
+        }
+      });
+
       charts.hourly = new Chart(hourlyCanvas, {
         type: "bar",
         data: {
           labels: Array.from({ length: 24 }, (_, i) => `${i}h`),
           datasets: [{
             label: "Ativações",
-            data: Array(24).fill(0),
-            backgroundColor: "rgba(75, 129, 201, 0.6)",
-            borderColor: "rgba(75, 129, 201, 1)",
-            borderWidth: 2
+            data: activationsByHour,
+            backgroundColor: "rgba(59, 130, 246, 0.6)",
+            borderColor: "rgba(59, 130, 246, 1)",
+            borderWidth: 2,
+            borderRadius: 4
           }]
         },
         options: {
@@ -763,9 +906,13 @@
           }
         }
       });
-      Logger.success("Gráfico horário criado.");
+      Logger.success("Gráfico horário criado com TODAS as ativações.");
     }
 
+    // ============================================================
+    // 4. GRÁFICO DE EFICIÊNCIA
+    // ============================================================
+    
     if (efficiencyCanvas && !charts.efficiency) {
       charts.efficiency = new Chart(efficiencyCanvas, {
         type: "doughnut",
@@ -792,15 +939,17 @@
     Logger.success("Todos os gráficos inicializados.");
   }
 
+  // ============================================================
+  // ATUALIZAR GRÁFICOS (VERSÃO FINAL)
+  // ============================================================
+  
   function updateChartsFixed(stats) {
-    Logger.info("Atualizando gráficos com dados corrigidos...");
+    Logger.info("Atualizando todos os gráficos...");
 
-    if (charts.activations) {
-      charts.activations.data.datasets[0].data = stats.activationsByDay;
-      charts.activations.update();
-      Logger.debug("Gráfico de ativações atualizado", stats.activationsByDay);
-    }
+    // 1. Gráfico de Ativações (respeita período selecionado)
+    updateActivationsChartByPeriod(selectedPeriod);
 
+    // 2. Gráfico de Tempo (Manual vs Automático) - TODAS as ativações
     if (charts.time) {
       const timeByDayManual = Array(7).fill(0);
       const timeByDayAuto = Array(7).fill(0);
@@ -817,49 +966,37 @@
         }
       });
 
-      charts.time.data.datasets = [
-        {
-          label: "Automático",
-          data: timeByDayAuto,
-          backgroundColor: "rgba(59, 130, 246, 0.2)",
-          borderColor: "rgba(59, 130, 246, 1)",
-          borderWidth: 3,
-          fill: true,
-          tension: 0.4,
-          pointRadius: 5,
-          pointBackgroundColor: "rgba(59, 130, 246, 1)"
-        },
-        {
-          label: "Manual",
-          data: timeByDayManual,
-          backgroundColor: "rgba(16, 185, 129, 0.2)",
-          borderColor: "rgba(16, 185, 129, 1)",
-          borderWidth: 3,
-          fill: true,
-          tension: 0.4,
-          pointRadius: 5,
-          pointBackgroundColor: "rgba(16, 185, 129, 1)"
-        }
-      ];
-      
+      charts.time.data.datasets[0].data = timeByDayAuto;
+      charts.time.data.datasets[1].data = timeByDayManual;
       charts.time.update();
-      Logger.debug("Gráfico de tempo atualizado com Manual/Automático", { manual: timeByDayManual, auto: timeByDayAuto });
+      Logger.debug("Gráfico de tempo atualizado", { manual: timeByDayManual, auto: timeByDayAuto });
     }
 
+    // 3. Gráfico Horário - TODAS as ativações
     if (charts.hourly) {
-      charts.hourly.data.datasets[0].data = stats.activationsByHour;
+      const activationsByHour = Array(24).fill(0);
+      
+      allHistory.forEach((record) => {
+        const recordDate = new Date(record.timestamp);
+        const hour = recordDate.getHours();
+        if (!isNaN(hour) && hour >= 0 && hour < 24) {
+          activationsByHour[hour]++;
+        }
+      });
+
+      charts.hourly.data.datasets[0].data = activationsByHour;
       charts.hourly.update();
-      Logger.debug("Gráfico horário atualizado", stats.activationsByHour);
+      Logger.debug("Gráfico horário atualizado", activationsByHour);
     }
 
+    // 4. Gráfico de Eficiência
     if (charts.efficiency) {
       const successRate = allHistory.length > 0 ? 98 : 100;
       charts.efficiency.data.datasets[0].data = [successRate, 100 - successRate];
       charts.efficiency.update();
-      Logger.debug("Gráfico de eficiência atualizado");
     }
 
-    Logger.success("Todos os gráficos atualizados com dados corrigidos.");
+    Logger.success("Todos os gráficos atualizados.");
   }
 
   // ============================================================
@@ -965,11 +1102,11 @@
   }
 
   // ============================================================
-  // PROCESSAR E EXIBIR DADOS (VERSÃO CORRIGIDA)
+  // PROCESSAR E EXIBIR DADOS
   // ============================================================
   
   function processAndDisplayData() {
-    Logger.info("Processando e exibindo dados corrigidos...");
+    Logger.info("Processando e exibindo dados...");
 
     const stats = calculateStatistics();
     statsCache = stats;
@@ -994,6 +1131,7 @@
   function setupEventListeners() {
     Logger.info("Configurando event listeners da aba Dados...");
 
+    // Botão de exportar
     const exportBtn = document.getElementById("exportBtn");
     if (exportBtn) {
       exportBtn.addEventListener("click", () => {
@@ -1002,6 +1140,7 @@
       });
     }
 
+    // Filtros
     const periodFilter = document.getElementById("periodFilter");
     if (periodFilter) {
       periodFilter.addEventListener("change", (e) => {
@@ -1015,6 +1154,28 @@
         Logger.info("Filtro de dispositivo alterado", e.target.value);
       });
     }
+
+    // ============================================================
+    // BOTÕES DE PERÍODO DO GRÁFICO (7D/30D/90D)
+    // ============================================================
+    
+    const periodTabs = document.querySelectorAll(".period-tab");
+    periodTabs.forEach((tab) => {
+      tab.addEventListener("click", (e) => {
+        const period = e.target.getAttribute("data-period");
+        
+        // Remover classe 'active' de todos
+        periodTabs.forEach(t => t.classList.remove("active"));
+        
+        // Adicionar 'active' no clicado
+        e.target.classList.add("active");
+        
+        // Atualizar gráfico
+        updateActivationsChartByPeriod(period);
+        
+        Logger.info(`Período alterado para: ${period}`);
+      });
+    });
 
     Logger.success("Event listeners configurados.");
   }
@@ -1094,7 +1255,7 @@
   async function initializeDataSection(forceReload = false) {
     try {
       Logger.info("============================================");
-      Logger.info("INICIALIZANDO SEÇÃO DE DADOS - VERSÃO 3.1");
+      Logger.info("INICIALIZANDO SEÇÃO DE DADOS - VERSÃO 3.2");
       Logger.info("============================================");
 
       if (!currentUser) {
@@ -1136,14 +1297,14 @@
 
   // Auto-inicializar se a aba Dados já estiver visível
   document.addEventListener("DOMContentLoaded", () => {
-    Logger.info("DOM carregado. dados.js v3.1 pronto.");
+    Logger.info("DOM carregado. dados.js v3.2 pronto.");
     
     const dadosSection = document.getElementById("dados");
     if (dadosSection && !dadosSection.classList.contains("active")) {
       Logger.info("Aguardando ativação da aba Dados...");
     }
 
-    Logger.success("📊 dados.js v3.1 CARREGADO E PRONTO! 🚀");
+    Logger.success("📊 dados.js v3.2 CARREGADO E PRONTO! 🚀");
   });
 
 })();
