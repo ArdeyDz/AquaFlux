@@ -448,51 +448,58 @@ Responda SEMPRE em português brasileiro, de forma técnica mas acessível.`;
         this.updateConversationsList();
         console.log('✅ Terra IA pronto!');
     }
-
-    setupEventListeners() {
-        const sendBtn = document.getElementById('sendBtn');
-        if (sendBtn) {
-            sendBtn.onclick = () => this.sendMessage();
-        }
-
-        const newChatBtn = document.getElementById('newChatBtn');
-        if (newChatBtn) {
-            newChatBtn.onclick = () => this.startNewChat();
-        }
-
-        const newChatMobile = document.getElementById('newChatMobile');
-        if (newChatMobile) {
-            newChatMobile.onclick = () => this.startNewChat();
-        }
-
-        const messageInput = document.getElementById('messageInput');
-        if (messageInput) {
-            messageInput.onkeydown = (e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                    e.preventDefault();
-                    this.sendMessage();
-                }
-            };
-            messageInput.oninput = (e) => {
-                if (sendBtn) {
-                    sendBtn.disabled = !e.target.value.trim();
-                }
-            };
-        }
-
-        const topicBtns = document.querySelectorAll('.topic-btn');
-        topicBtns.forEach(btn => {
-            btn.onclick = () => {
-                const topic = btn.getAttribute('data-topic');
-                if (messageInput) {
-                    messageInput.value = topic;
-                    this.sendMessage();
-                }
-            };
-        });
-
-        this.addClearHistoryButton();
+setupEventListeners() {
+    // Botão de enviar
+    const sendBtn = document.getElementById('sendBtn');
+    if (sendBtn) {
+        sendBtn.onclick = () => this.sendMessage();
     }
+
+    // Botão nova conversa
+    const newChatBtn = document.getElementById('newChatBtn');
+    if (newChatBtn) {
+        newChatBtn.onclick = () => this.startNewChat();
+    }
+
+    const newChatMobile = document.getElementById('newChatMobile');
+    if (newChatMobile) {
+        newChatMobile.onclick = () => this.startNewChat();
+    }
+
+    // Input de mensagem
+    const messageInput = document.getElementById('messageInput');
+    if (messageInput) {
+        messageInput.onkeydown = (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                this.sendMessage();
+            }
+        };
+
+        messageInput.oninput = (e) => {
+            if (sendBtn) {
+                sendBtn.disabled = !e.target.value.trim();
+            }
+        };
+    }
+
+    // Botões de tópicos sugeridos - CORRIGIDO SEM DUPLICAÇÃO
+    const topicBtns = document.querySelectorAll('.topic-btn');
+    topicBtns.forEach(btn => {
+        btn.onclick = (e) => {
+            e.preventDefault();
+            const topic = btn.getAttribute('data-topic');
+            if (topic && messageInput) {
+                messageInput.value = topic;
+                // Disparar apenas UMA VEZ
+                this.sendMessage();
+            }
+        };
+    });
+
+    this.addClearHistoryButton();
+}
+
 
     showWelcome() {
         const welcomeScreen = document.getElementById('welcomeScreen');

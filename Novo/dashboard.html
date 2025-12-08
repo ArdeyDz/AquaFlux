@@ -2208,7 +2208,7 @@
     <div class="header terra-ia-header">
         <div class="header-content">
             <div class="header-icon terra">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <svg viewBox="0 0 24 24">
                     <circle cx="12" cy="12" r="10"/>
                     <path d="M2 12h20"/>
                     <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
@@ -2216,21 +2216,57 @@
             </div>
             <div class="header-text">
                 <h2>Terra IA</h2>
-                <p>Seu assistente especializado em irrigação inteligente</p>
+                <p>Seu assistente especializado em irrigação e agricultura sustentável.</p>
             </div>
         </div>
-        <div class="header-badge terra">✨ ASSISTENTE IA</div>
+        <div class="header-badge terra">🤖 Assistente IA</div>
     </div>
 
     <!-- Container Principal do Chat -->
     <div class="terra-chat-wrapper">
+        <!-- Sidebar de Conversas -->
+        <aside class="terra-sidebar">
+            <div class="terra-sidebar-header">
+                <div class="terra-logo-sidebar">
+                    <div class="logo-icon-sidebar">🌍</div>
+                    <div class="logo-text-sidebar">Terra IA</div>
+                </div>
+                <button id="newChatBtn" class="new-chat-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"/>
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="conversations-section">
+                <h3>Conversas Recentes</h3>
+                <div class="conversations-list" id="conversationsList">
+                    <!-- Conversas serão carregadas aqui -->
+                </div>
+            </div>
+            
+            <div class="sidebar-footer-terra">
+                <button id="newChatMobile" class="new-chat-mobile">✨ Nova Conversa</button>
+            </div>
+        </aside>
+
         <!-- Área Principal do Chat -->
         <main class="terra-chat-main">
             <div class="chat-messages" id="chatMessages">
                 <!-- Tela de Boas-vindas -->
                 <div class="welcome-screen" id="welcomeScreen">
                     <div class="welcome-content">
-                        <div class="terra-avatar-big"></div>
+                        <!-- Logo Planeta Terra SEMPRE VISÍVEL -->
+                        <div class="terra-avatar-big">
+                            <div class="terra-globe">
+                                <div class="meridian"></div>
+                                <div class="meridian"></div>
+                                <div class="meridian"></div>
+                                <div class="equator"></div>
+                                <span class="globe-emoji">🌍</span>
+                            </div>
+                        </div>
                         
                         <h2>Olá! Eu sou o Terra IA 🌱</h2>
                         <p>Seu assistente especializado em irrigação inteligente, agricultura sustentável e gestão eficiente de recursos hídricos. Estou aqui para ajudar você a otimizar seu sistema AquaFlux!</p>
@@ -2240,7 +2276,7 @@
                             <div class="topics-grid">
                                 <button class="topic-btn" data-topic="Como calcular a vazão ideal para meu sistema de irrigação?">
                                     <div class="topic-icon">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
                                             <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
                                         </svg>
                                     </div>
@@ -2249,7 +2285,7 @@
                                 
                                 <button class="topic-btn" data-topic="Qual o melhor horário para irrigar minhas plantas?">
                                     <div class="topic-icon">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
                                             <circle cx="12" cy="12" r="10"/>
                                             <polyline points="12 6 12 12 16 14"/>
                                         </svg>
@@ -2259,7 +2295,7 @@
                                 
                                 <button class="topic-btn" data-topic="Como economizar água com irrigação inteligente?">
                                     <div class="topic-icon">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
                                             <path d="M12 2v4"/>
                                             <path d="M12 18v4"/>
                                             <path d="M4.93 4.93l2.83 2.83"/>
@@ -2275,7 +2311,7 @@
                                 
                                 <button class="topic-btn" data-topic="Quais sensores devo usar no meu sistema IoT?">
                                     <div class="topic-icon">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
                                             <rect x="2" y="2" width="20" height="8" rx="2" ry="2"/>
                                             <rect x="2" y="14" width="20" height="8" rx="2" ry="2"/>
                                             <line x1="6" y1="6" x2="6.01" y2="6"/>
@@ -2291,24 +2327,20 @@
 
                 <!-- Container de Mensagens -->
                 <div class="messages-container" id="messagesContainer" style="display: none;">
-                    <!-- Mensagens aparecerão aqui dinamicamente -->
+                    <!-- Mensagens aparecerão aqui -->
                 </div>
             </div>
 
             <!-- Área de Input -->
             <div class="chat-input-area">
                 <div class="input-container">
-                    <textarea 
-                        id="messageInput" 
-                        placeholder="Pergunte sobre irrigação, bombas, sensores, economia de água..." 
-                        rows="1"
-                    ></textarea>
+                    <textarea id="messageInput" placeholder="Digite sua mensagem sobre irrigação, bombas ou agricultura..." rows="1"></textarea>
                     <button id="sendBtn" class="send-btn" disabled>
                         <span class="send-icon"></span>
                     </button>
                 </div>
                 <div class="input-footer">
-                    Terra IA pode cometer erros. Verifique informações importantes.
+                    <small>Terra IA - Especialista em irrigação e agricultura sustentável</small>
                 </div>
             </div>
         </main>
