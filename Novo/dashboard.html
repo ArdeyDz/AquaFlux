@@ -98,116 +98,61 @@
                 <div class="header-badge">Sistema Operacional</div>
             </div>
   <!-- 3 CARDS PRINCIPAIS -->
-    <div class="cards-vertical-container">
-      
-      <!-- CARD 1: RELATÓRIOS -->
-      <div class="card-vertical card-minimized reports-card" tabindex="0">
-        <div class="card-vertical-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-            <polyline points="7 10 12 15 17 10"/>
-            <line x1="12" y1="15" x2="12" y2="23"/>
-          </svg>
-        </div>
-        <div class="card-vertical-title">
-          <div>R</div><div>E</div><div>L</div><div>A</div><div>T</div><div>Ó</div><div>R</div><div>I</div><div>O</div><div>S</div>
-        </div>
-        <!-- EXPANDIDO -->
-        <div class="card-expanded reports-expanded">
-          <h3 class="card-title">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-              <polyline points="7 10 12 15 17 10"/>
-              <line x1="12" y1="15" x2="12" y2="23"/>
-            </svg>
-            Relatórios Gerados
-          </h3>
-          <div class="reports-stats">
-            <div class="stat-item">
-              <span class="stat-value" id="totalReportsCount">24</span>
-              <span class="stat-label">Total este mês</span>
-            </div>
-            <div class="stat-trend positive">+12% <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg></span>
-          </div>
-        </div>
+  <div class="cards-grid">
+    
+    <!-- CARD 1: TOTAL RELATÓRIOS -->
+    <div class="card reports-card">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="23"/>
+        </svg>
       </div>
-
-      <!-- CARD 2: CONTROLE BOMBAS -->
-      <div class="card-vertical card-minimized pump-control-card" tabindex="0">
-        <div class="card-vertical-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="2" y="2" width="20" height="8" rx="2"/>
-            <rect x="2" y="14" width="20" height="8" rx="2"/>
-            <line x1="16" y1="16" x2="26" y2="26"/>
-            <line x1="16" y1="8" x2="26" y2="18"/>
-          </svg>
-        </div>
-        <div class="card-vertical-title">
-          <div>B</div><div>O</div><div>M</div><div>B</div><div>A</div><div>S</div>
-        </div>
-        <!-- EXPANDIDO -->
-        <div class="card-expanded pump-control-expanded">
-          <h3 class="card-title">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="2" y="2" width="20" height="8" rx="2"/>
-              <rect x="2" y="14" width="20" height="8" rx="2"/>
-            </svg>
-            Controle Bombas
-          </h3>
-          <div class="system-status">
-            <div class="esp-status" id="espStatus">
-              <span class="status-dot offline" id="statusDot"></span>
-              <span id="statusText">ESP Offline</span>
-            </div>
-            <div class="last-seen" id="lastConnection">Aguardando conexão...</div>
-          </div>
-          <div class="main-control">
-            <label class="power-switch">
-              <input type="checkbox" id="systemToggle">
-              <span class="switch-slider">
-                <span class="switch-button"></span>
-              </span>
-            </label>
-            <div class="control-status">
-              <span id="statusLabel" class="status-text off">DESLIGADO</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- CARD 3: METEOROLOGIA -->
-      <div class="card-vertical card-minimized weather-card" tabindex="0">
-        <div class="card-vertical-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
-          </svg>
-        </div>
-        <div class="card-vertical-title">
-          <div>C</div><div>L</div><div>I</div><div>M</div><div>A</div>
-        </div>
-        <!-- EXPANDIDO -->
-        <div class="card-expanded weather-expanded">
-          <h3 class="card-title">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
-            </svg>
-            Dados Meteorológicos
-          </h3>
-          <div class="weather-main">
-            <span class="temp-main" id="temperature">--°C</span>
-            <span id="weatherIcon" class="weather-emoji">🌤️</span>
-          </div>
-          <div class="weather-details">
-            <span id="weatherDescription">Carregando...</span>
-            | <span id="humidity">--%</span> | <span id="rainChance">Chuva --%</span>
-          </div>
-          <div class="location-info">
-            <span id="locationName">São Paulo, SP</span>
-          </div>
-        </div>
-      </div>
-      </div>
+      <h3>Relatórios Gerados</h3>
+      <div class="card-value" id="totalReports">24</div>
+      <p>Este mês <span class="trend-positive">+12%</span></p>
     </div>
+
+    <!-- CARD 2: CONTROLE BOMBAS (home.js integração) -->
+    <div class="card status-card pump-control">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24">
+          <rect x="2" y="2" width="20" height="8" rx="2" ry="2"/>
+          <rect x="2" y="14" width="20" height="8" rx="2" ry="2"/>
+          <line x1="16" y1="16" x2="26.01" y2="26"/>
+          <line x1="16" y1="8" x2="26.01" y2="18"/>
+        </svg>
+      </div>
+      <h3>Controle Bombas</h3>
+      <div class="status-info">
+        <div class="status-indicator">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="statusText">EspCasa Offline</span>
+        </div>
+      </div>
+      <div class="status-time" id="lastConnection">Última conexão 08/12/2025, 10:28</div>
+      <div class="toggle-switch" id="systemToggle"></div>
+      <div class="status-label offline" id="statusLabel">DESLIGADO</div>
+    </div>
+
+    <!-- CARD 3: DADOS METEOROLÓGICOS (home.js integração) -->
+    <div class="card weather-card">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+        </svg>
+      </div>
+      <h3>Dados Meteorológicos</h3>
+      <div class="card-value" id="temperature">--°C</div>
+      <div class="weather-details">
+        <span id="weatherDescription">Carregando...</span>
+        <span id="humidity">--%</span>
+      </div>
+      <div class="location-name" id="locationName">São Paulo, SP</div>
+    </div>
+
+  </div>
             <div class="terra-promo-card" onclick="navigateToTerra()">
                 <div class="terra-promo-icon">
                     <svg viewBox="0 0 24 24">
@@ -3122,8 +3067,6 @@
      <script type="module" src="javascript/infouser.js"></script>
      <script type="module" src="javascript/ia.js"></script>
      <script type="module" src="javascript/relatorios.js"></script>
-     <script type="module" src="js/dashboard-reports.js"></script>
-
 
 
 
