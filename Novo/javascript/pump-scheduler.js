@@ -1145,44 +1145,9 @@ console.log('✅ Funções expostas:', {
   addDevice: typeof window.addDevice
 });
 // ====================================================================
-// 📊 ATUALIZAR CARDS DE RESUMO DO TOPO
-// Usando os IDs exatos do HTML: activeDevices, totalDevices, activeSchedules, totalFlow
+// 📊 SISTEMA DE ESTATÍSTICAS DOS CARDS - VERSÃO SEGURA
+// Adicionar ao FINAL do pump-scheduler.js
 // ====================================================================
-
-/**
- * Atualiza os 4 cards principais do dashboard de bombas
- */
-async function updateDashboardCards() {
-    console.log('📊 Atualizando cards do dashboard...');
-    
-    try {
-        // 1️⃣ DISPOSITIVOS ATIVOS (Online)
-        const activeDevices = await countActiveDevices();
-        updateCardValue('activeDevices', activeDevices);
-        
-        // 2️⃣ TOTAL DE DISPOSITIVOS
-        const totalDevices = userDevices.length;
-        updateCardValue('totalDevices', totalDevices);
-        
-        // 3️⃣ AGENDAMENTOS ATIVOS
-        const activeSchedules = countActiveSchedules();
-        updateCardValue('activeSchedules', activeSchedules);
-        
-        // 4️⃣ VAZÃO TOTAL (L/min)
-        const totalFlow = await calculateTotalFlow();
-        updateCardValue('totalFlow', totalFlow.toFixed(1));
-        
-        console.log('✅ Cards atualizados:', {
-            activeDevices,
-            totalDevices,
-            activeSchedules,
-            totalFlow: totalFlow.toFixed(1)
-        });
-        
-    } catch (error) {
-        console.error('❌ Erro ao atualizar cards:', error);
-    }
-}
 
 /**
  * Conta quantos dispositivos estão online
@@ -1194,13 +1159,11 @@ async function countActiveDevices() {
         if (!device.arduinoId) continue;
         
         try {
-            // Verificar status online no Firebase
             const arduinoRef = ref(database, `arduinos/${device.arduinoId}`);
             const snapshot = await get(arduinoRef);
             
             if (snapshot.exists()) {
                 const arduinoData = snapshot.val();
-                // Considerar online se o campo online === true
                 if (arduinoData.online === true) {
                     activeCount++;
                 }
@@ -1230,21 +1193,19 @@ async function calculateTotalFlow() {
         if (!device.arduinoId) continue;
         
         try {
-            // Verificar se está online
             const arduinoRef = ref(database, `arduinos/${device.arduinoId}`);
             const snapshot = await get(arduinoRef);
             
             if (snapshot.exists()) {
                 const arduinoData = snapshot.val();
                 
-                // Só somar se estiver online
                 if (arduinoData.online === true) {
                     const deviceFlow = parseFloat(device.waterFlow) || 5.0;
                     totalFlow += deviceFlow;
                 }
             }
         } catch (error) {
-            console.error(`Erro ao calcular vazão do dispositivo ${device.arduinoId}:`, error);
+            console.error(`Erro ao calcular vazão:`, error);
         }
     }
     
@@ -1258,115 +1219,73 @@ function updateCardValue(elementId, value) {
     const element = document.getElementById(elementId);
     if (element) {
         element.textContent = value;
-    } else {
-        console.warn(`⚠️ Elemento #${elementId} não encontrado no HTML`);
     }
 }
 
-// ====================================================================
-// 🔄 MONITORAMENTO EM TEMPO REAL DOS CARDS
-// ====================================================================
+/**
+ * Atualiza os 4 cards principais do dashboard
+ */
+async function updateDashboardCards() {
+    console.log('📊 Atualizando cards do dashboard...');
+    
+    try {
+        // 1. Dispositivos Ativos
+        const activeDevices = await countActiveDevices();
+        updateCardValue('activeDevices', activeDevices);
+        
+        // 2. Total de Dispositivos
+        updateCardValue('totalDevices', userDevices.length);
+        
+        // 3. Agendamentos Ativos
+        const activeSchedules = countActiveSchedules();
+        updateCardValue('activeSchedules', activeSchedules);
+        
+        // 4. Vazão Total
+        const totalFlow = await calculateTotalFlow();
+        updateCardValue('totalFlow', totalFlow.toFixed(1));
+        
+        console.log('✅ Cards atualizados:', {
+            activeDevices,
+            totalDevices: userDevices.length,
+            activeSchedules,
+            totalFlow: totalFlow.toFixed(1)
+        });
+        
+    } catch (error) {
+        console.error('❌ Erro ao atualizar cards:', error);
+    }
+}
 
 /**
- * Configura listeners para atualizar cards automaticamente
+ * Configura atualização automática dos cards
  */
-function setupRealtimeCardUpdates() {
-    console.log('🔄 Configurando atualização em tempo real dos cards...');
+function setupDashboardCardsAutoUpdate() {
+    console.log('🔄 Configurando atualização automática dos cards...');
     
-    // Atualizar quando houver mudanças nos dispositivos
-    userDevices.forEach(device => {
-        if (!device.arduinoId) return;
-        
-        const arduinoRef = ref(database, `arduinos/${device.arduinoId}/online`);
-        
-        onValue(arduinoRef, (snapshot) => {
-            console.log(`🔔 Status alterado: ${device.arduinoId} = ${snapshot.val()}`);
-            // Atualizar cards quando status mudar
-            updateDashboardCards();
-        });
-    });
-    
-    // Atualizar a cada 10 segundos também (backup)
-    setInterval(() => {
-        updateDashboardCards();
+    // Atualizar a cada 10 segundos
+    setInterval(async () => {
+        await updateDashboardCards();
     }, 10000);
 }
 
 // ====================================================================
-// 🔧 INTEGRAR COM A INICIALIZAÇÃO EXISTENTE
+// 🚀 INICIALIZAR SISTEMA DE CARDS (executar automaticamente)
 // ====================================================================
-
-// MODIFICAR O DOMContentLoaded EXISTENTE para incluir atualização dos cards:
-document.addEventListener('DOMContentLoaded', async () => {
-    console.log('🔧 Pump Scheduler: DOM carregado');
+(async function initializeDashboardCards() {
+    console.log('🚀 Inicializando sistema de cards...');
     
-    const sessionReady = await waitForSession();
-    
-    if (sessionReady) {
-        console.log('✅ Sessão encontrada - inicializando...');
-        
-        setupMainEvents();
-        setupSlider();
-        
-        await loadUserDevices();
-        renderDevicesList();
-        
-        await loadSchedules();
-        renderSchedulesList();
-        
-        // ⭐ ADICIONAR: Atualizar cards do dashboard
-        await updateDashboardCards();
-        
-        // ⭐ ADICIONAR: Configurar atualização em tempo real
-        setupRealtimeCardUpdates();
-        
-    } else {
-        console.error('❌ Sessão não encontrada');
-        showNotification('Sessão expirada. Redirecionando...', 'error');
-        setTimeout(() => window.location.href = 'login.html', 2000);
-    }
-});
+    // Aguardar um pouco para garantir que tudo carregou
+    setTimeout(async () => {
+        if (currentUser && userDevices.length >= 0) {
+            await updateDashboardCards();
+            setupDashboardCardsAutoUpdate();
+            console.log('✅ Sistema de cards inicializado!');
+        } else {
+            console.log('⏳ Aguardando carregamento dos dados...');
+            // Tentar novamente após 2 segundos
+            setTimeout(initializeDashboardCards, 2000);
+        }
+    }, 1500);
+})();
 
-// ====================================================================
-// 🔄 ATUALIZAR CARDS APÓS AÇÕES DO USUÁRIO
-// ====================================================================
-
-// Modificar a função addDevice existente para atualizar cards após adicionar
-const originalAddDevice = window.addDevice;
-window.addDevice = async function() {
-    await originalAddDevice?.();
-    await loadUserDevices(); // Recarregar lista
-    await updateDashboardCards(); // Atualizar cards
-};
-
-// Modificar a função removeDevice existente
-const originalRemoveDevice = window.removeDevice;
-window.removeDevice = async function(deviceId) {
-    await originalRemoveDevice?.(deviceId);
-    await loadUserDevices(); // Recarregar lista
-    await updateDashboardCards(); // Atualizar cards
-};
-
-// Modificar a função saveSchedule existente
-const originalSaveSchedule = saveSchedule;
-async function saveSchedule() {
-    await originalSaveSchedule();
-    await loadSchedules(); // Recarregar agendamentos
-    await updateDashboardCards(); // Atualizar cards
-}
-
-// Modificar a função deleteSchedule existente
-const originalDeleteSchedule = window.deleteSchedule;
-window.deleteSchedule = async function(scheduleId) {
-    await originalDeleteSchedule?.(scheduleId);
-    await loadSchedules(); // Recarregar agendamentos
-    await updateDashboardCards(); // Atualizar cards
-};
-
-// Modificar a função toggleScheduleActive existente
-const originalToggleScheduleActive = window.toggleScheduleActive;
-window.toggleScheduleActive = async function(scheduleId) {
-    await originalToggleScheduleActive?.(scheduleId);
-    await loadSchedules(); // Recarregar agendamentos
-    await updateDashboardCards(); // Atualizar cards
-};
+console.log('✅ Módulo de estatísticas dos cards carregado!');
