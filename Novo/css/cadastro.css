@@ -1,6 +1,17 @@
-/* General Reset and body setup */
-/* MODAL DE VERIFICAÇÃO DE E-MAIL - ESTILO MODERNO */
+/* Reset básico */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 
+html, body {
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+}
+
+/* Modal de verificação - CORRIGIDO */
 .email-verify-overlay {
     position: fixed;
     top: 0;
@@ -13,20 +24,7 @@
     align-items: center;
 }
 
-.email-verify-overlay[style*="display: flex"] {
-    animation: fadeIn 0.3s ease;
-}
-
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-    }
-    to {
-        opacity: 1;
-    }
-}
-
-.email-verify-backdrop {
+email-verify-backdrop {
     position: absolute;
     top: 0;
     left: 0;
@@ -36,7 +34,7 @@
     z-index: 1;
 }
 
-.email-verify-modal {
+email-verify-modal {
     position: relative;
     background: white;
     border-radius: 20px;
@@ -60,6 +58,9 @@
         opacity: 1;
     }
 }
+
+/* Resto do CSS continua normal... */
+
 
 .email-verify-modal .spinner {
     width: 60px;

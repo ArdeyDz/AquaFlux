@@ -300,13 +300,89 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 
   function showMessage(text, type) {
+    const msg = document.getElementById('msg');
     if (msg) {
-      msg.innerHTML = `<div class="alert ${type}">${text}</div>`;
-      if (type === 'error' || type === 'warning') {
+        msg.textContent = text;
+        msg.className = `msg ${type}`;
+        msg.style.display = 'block';
         setTimeout(() => {
-          msg.innerHTML = '';
+            msg.style.display = 'none';
         }, 5000);
-      }
     }
+}
+
+});
+
+/*/<script>
+// Coloque em um arquivo js comum, ex: transition.js, e chame em todas as páginas
+
+function showWaveTransition(reverse, callback) {
+  const el = document.getElementById('waveTransition');
+  el.style.display = 'block';
+  el.classList.remove('show','reverse');
+  setTimeout(() => {
+    el.classList.add(reverse ? 'reverse' : 'show');
+    setTimeout(() => { callback && callback(); }, 780);
+  }, 10);
+}
+
+document.querySelectorAll('a').forEach(link => {
+  link.addEventListener('click', e => {
+    if (link.target === '_blank' || !link.href || link.href[0] === '#') return;
+    e.preventDefault();
+    // Decide direção: se indo para login.html, use 'reverse', se indo para cadastro.html, use 'show'
+    const reverse = link.href.includes('login.html');
+    showWaveTransition(reverse, () => window.location.href = link.href);
+  });
+});
+
+window.addEventListener('DOMContentLoaded', () => {
+  document.body.classList.add('visible');
+
+  // Máscara para documento (movido para dentro do DOMContentLoaded)
+  const docInput = document.getElementById('documento');
+  if (docInput) {
+    docInput.addEventListener('input', function(e) {
+      let v = e.target.value.replace(/\D/g, '');
+      if (v.length > 11) {
+        v = v.slice(0, 11);
+      }
+
+      if (v.length > 9) {
+        v = v.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, '$1.$2.$3-$4');
+      } else if (v.length > 6) {
+        v = v.replace(/(\d{3})(\d{3})(\d{1,3})/, '$1.$2.$3');
+      } else if (v.length > 3) {
+        v = v.replace(/(\d{3})(\d{1,3})/, '$1.$2');
+      }
+
+      e.target.value = v;
+    });
   }
 });
+
+
+
+document.getElementById('documento').addEventListener('input', function(e) {
+  let v = e.target.value.replace(/\D/g, ''); // remove tudo que não for número
+  if (v.length > 11) {
+    v = v.slice(0, 11);
+  }
+  
+  if (v.length > 9) {
+    v = v.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, '$1.$2.$3-$4');
+  } else if (v.length > 6) {
+    v = v.replace(/(\d{3})(\d{3})(\d{1,3})/, '$1.$2.$3');
+  } else if (v.length > 3) {
+    v = v.replace(/(\d{3})(\d{1,3})/, '$1.$2');
+  }
+  
+  e.target.value = v;
+});
+
+
+
+
+
+
+</script>/*/
