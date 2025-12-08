@@ -1,15 +1,13 @@
 // ============================================================
-// DADOS.JS - SISTEMA COMPLETO DE ANÁLISE AQUAFLUX v3.3 FINAL
+// DADOS.JS - SISTEMA COMPLETO DE ANÁLISE AQUAFLUX v3.4 FINAL
 // Data: 08/12/2025
-// Desenvolvido para análise 100% funcional de irrigação
-// Gráficos dinâmicos com alternância de períodos
-// SEM ERROS DE DUPLICAÇÃO DE CANVAS
+// CORREÇÃO DEFINITIVA - SEM DUPLICAÇÃO DE CANVAS
 // ============================================================
 
 (function() {
   'use strict';
 
-  console.log("🚀 [DADOS.JS] Iniciando carregamento completo v3.3...");
+  console.log("🚀 [DADOS.JS] Iniciando carregamento completo v3.4...");
 
   // ============================================================
   // CONFIGURAÇÃO FIREBASE
@@ -44,7 +42,9 @@
   let statsCache = null;
   let isLoading = false;
   let chartsInitialized = false;
-  let selectedPeriod = "7d"; // Período padrão para gráfico de ativações
+  let selectedPeriod = "7d";
+  let isFirstLoad = true; // NOVO: Controla primeira carga
+  let eventListenersSetup = false; // NOVO: Controla event listeners
 
   let charts = {
     activations: null,
@@ -204,7 +204,7 @@
   }
 
   // ============================================================
-  // CARREGAR DADOS DO USUÁRIO (LOCALIZAÇÃO PARA TARIFA)
+  // CARREGAR DADOS DO USUÁRIO
   // ============================================================
   
   async function loadUserData() {
@@ -263,7 +263,6 @@
         Logger.warning("Nenhum dispositivo encontrado no nó 'arduinos'");
       }
 
-      // Preencher select de dispositivos
       const deviceFilter = document.getElementById("deviceFilter");
       if (deviceFilter) {
         deviceFilter.innerHTML = `<option value="all">Todos os Dispositivos</option>`;
@@ -281,7 +280,7 @@
   }
 
   // ============================================================
-  // CARREGAR HISTÓRICO COMPLETO
+  // CARREGAR HISTÓRICO
   // ============================================================
   
   async function loadHistoryData() {
@@ -336,13 +335,11 @@
           };
 
           allHistory.push(historyRecord);
-          Logger.debug("Registro processado", historyRecord);
         });
       });
 
       allHistory.sort((a, b) => b.timestamp - a.timestamp);
       Logger.success(`Total de registros carregados: ${allHistory.length}`);
-      Logger.debug("Primeiros 5 registros", allHistory.slice(0, 5));
     } catch (error) {
       Logger.error("Erro ao carregar histórico", error);
       throw error;
@@ -356,34 +353,22 @@
   function parseDateTime(dateStr, timeStr) {
     try {
       if (!dateStr || typeof dateStr !== "string") {
-        Logger.warning("Data inválida recebida", dateStr);
         return Date.now();
       }
 
       const dateParts = dateStr.split("/");
       if (dateParts.length !== 3) {
-        Logger.warning("Formato de data inválido", dateStr);
         return Date.now();
       }
 
       const [day, month, year] = dateParts.map((n) => Number(n) || 0);
-
       const cleanTime = (timeStr || "00:00:00.00").split(".")[0];
       const timeParts = cleanTime.split(":").map((n) => Number(n) || 0);
-      const [hour, minute, second] = [
-        timeParts[0] || 0,
-        timeParts[1] || 0,
-        timeParts[2] || 0
-      ];
+      const [hour, minute, second] = [timeParts[0] || 0, timeParts[1] || 0, timeParts[2] || 0];
 
       const ts = new Date(year, month - 1, day, hour, minute, second).getTime();
-      if (isNaN(ts)) {
-        Logger.warning("Timestamp gerado inválido", { dateStr, timeStr });
-        return Date.now();
-      }
-      return ts;
+      return isNaN(ts) ? Date.now() : ts;
     } catch (error) {
-      Logger.error("Erro ao converter data/hora", error);
       return Date.now();
     }
   }
@@ -392,23 +377,17 @@
     try {
       const cleanTime = (tempoStr || "00:00:00").split(".")[0];
       const parts = cleanTime.split(":").map((n) => Number(n) || 0);
-      const hours = parts[0] || 0;
-      const minutes = parts[1] || 0;
-      const seconds = parts[2] || 0;
-      return hours * 60 + minutes + seconds / 60;
+      return parts[0] * 60 + parts[1] + parts[2] / 60;
     } catch (error) {
-      Logger.error("Erro ao processar tempo ligado", error);
       return 0;
     }
   }
 
   // ============================================================
-  // CÁLCULO DE ESTATÍSTICAS COMPLETO
+  // ESTATÍSTICAS
   // ============================================================
   
   function calculateStatistics() {
-    Logger.info("Calculando estatísticas completas...");
-
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const thisWeekStart = new Date(today);
@@ -479,28 +458,17 @@
 
       const dateKey = recordDate.toLocaleDateString("pt-BR");
       if (!stats.dailyData[dateKey]) {
-        stats.dailyData[dateKey] = {
-          activations: 0,
-          time: 0,
-          consumption: 0
-        };
+        stats.dailyData[dateKey] = { activations: 0, time: 0, consumption: 0 };
       }
       stats.dailyData[dateKey].activations++;
       stats.dailyData[dateKey].time += timeMinutes;
       stats.dailyData[dateKey].consumption += consumption;
     });
 
-    Logger.success("Estatísticas calculadas", stats);
     return stats;
   }
 
-  // ============================================================
-  // CALCULAR ESTATÍSTICAS POR PERÍODO DINÂMICO (7D/30D/90D)
-  // ============================================================
-  
   function calculateStatisticsByPeriod(days) {
-    Logger.info(`Calculando estatísticas para ${days} dias...`);
-
     const now = new Date();
     const periodStart = new Date(now);
     periodStart.setDate(now.getDate() - days);
@@ -512,7 +480,6 @@
       avgPerDay: 0
     };
 
-    // Criar mapa de datas
     const dateMap = {};
     
     for (let i = days - 1; i >= 0; i--) {
@@ -528,7 +495,6 @@
       }
     }
 
-    // Contar ativações por data
     allHistory.forEach((record) => {
       const recordDate = new Date(record.timestamp);
       if (recordDate >= periodStart) {
@@ -543,14 +509,9 @@
     stats.activationsByDate = Object.values(dateMap);
     stats.avgPerDay = stats.totalActivations > 0 ? (stats.totalActivations / days).toFixed(1) : "0";
 
-    Logger.debug(`Estatísticas do período (${days}d)`, stats);
     return stats;
   }
 
-  // ============================================================
-  // CALCULAR CUSTO BASEADO NA LOCALIZAÇÃO
-  // ============================================================
-  
   function calculateWaterCost(consumptionInLiters) {
     let tariffInfo = WATER_TARIFFS.default;
 
@@ -560,24 +521,13 @@
 
       if (WATER_TARIFFS[userCity]) {
         tariffInfo = WATER_TARIFFS[userCity];
-        Logger.debug("Tarifa encontrada para cidade", { userCity, tariffInfo });
       } else if (WATER_TARIFFS[userState]) {
         tariffInfo = WATER_TARIFFS[userState];
-        Logger.debug("Tarifa encontrada para estado", { userState, tariffInfo });
-      } else {
-        Logger.warning(`Tarifa não encontrada para ${userCity}/${userState}, usando média nacional`);
       }
     }
 
     const consumptionInM3 = consumptionInLiters / 1000;
     const cost = consumptionInM3 * tariffInfo.pricePerM3;
-
-    Logger.debug("Cálculo de custo", {
-      consumptionLiters: consumptionInLiters,
-      consumptionM3: consumptionInM3,
-      tariff: tariffInfo,
-      cost: cost
-    });
 
     return {
       cost: cost,
@@ -593,11 +543,7 @@
   
   function updateElement(id, value) {
     const el = document.getElementById(id);
-    if (el) {
-      el.textContent = value;
-    } else {
-      Logger.warning(`Elemento não encontrado para atualização: ${id}`);
-    }
+    if (el) el.textContent = value;
   }
 
   function updateProgressCircle(elementId, value, max) {
@@ -608,8 +554,6 @@
   }
 
   function updateStatCards(stats) {
-    Logger.info("Atualizando cards de estatísticas...");
-
     updateElement("totalActivationsMonth", stats.activationsMonth);
     updateElement("activationsToday", stats.activationsToday);
     updateElement("timeTodayMinutes", Math.round(stats.timeToday));
@@ -643,13 +587,9 @@
     updateElement("chartTotalActivations", stats.activationsMonth);
     const avgPerDay = stats.activationsMonth > 0 ? (stats.activationsMonth / 30).toFixed(1) : "0";
     updateElement("chartAvgPerDay", avgPerDay);
-
-    Logger.success("Cards de estatísticas atualizados.");
   }
 
   function updateWaterConsumption(stats) {
-    Logger.info("Atualizando consumo de água manual x automático...");
-
     updateElement("autoConsumption", `${Math.round(stats.autoConsumption)}L`);
     updateElement("manualConsumption", `${Math.round(stats.manualConsumption)}L`);
 
@@ -670,12 +610,10 @@
     updateProgressCircle("dailyProgress", stats.consumptionDaily, 50);
     updateProgressCircle("weeklyProgress", stats.consumptionWeekly, 350);
     updateProgressCircle("monthlyProgress", stats.consumptionMonthly, 1500);
-
-    Logger.success("Consumo de água atualizado.");
   }
 
   // ============================================================
-  // ATUALIZAR GRÁFICO DE ATIVAÇÕES POR PERÍODO (7D/30D/90D)
+  // ATUALIZAR GRÁFICO DE ATIVAÇÕES
   // ============================================================
   
   function updateActivationsChartByPeriod(period) {
@@ -688,14 +626,12 @@
       charts.activations.data.labels = stats.labels;
       charts.activations.data.datasets[0].data = stats.activationsByDate;
       charts.activations.update();
-      Logger.success(`Gráfico de ativações atualizado para ${days} dias`);
+      Logger.success(`Gráfico atualizado para ${days} dias`);
     }
 
-    // Atualizar cards de rodapé
     updateElement("chartTotalActivations", stats.totalActivations);
     updateElement("chartAvgPerDay", stats.avgPerDay);
     
-    // Calcular tendência (comparação com período anterior)
     const previousPeriodStart = new Date();
     previousPeriodStart.setDate(previousPeriodStart.getDate() - (days * 2));
     const previousPeriodEnd = new Date();
@@ -717,19 +653,19 @@
   }
 
   // ============================================================
-  // GRÁFICOS (Chart.js) - VERSÃO CORRIGIDA SEM DUPLICAÇÃO
+  // INICIALIZAR GRÁFICOS (APENAS UMA VEZ)
   // ============================================================
   
   function initializeCharts() {
-    Logger.info("Inicializando gráficos da seção Dados...");
+    Logger.info("🎨 Inicializando gráficos...");
 
     const activationsCanvas = document.getElementById("activationsChart");
     const timeCanvas = document.getElementById("timeChart");
     const hourlyCanvas = document.getElementById("hourlyChart");
     const efficiencyCanvas = document.getElementById("efficiencyChart");
 
-    if (!activationsCanvas && !timeCanvas && !hourlyCanvas && !efficiencyCanvas) {
-      Logger.warning("Nenhum canvas de gráfico disponível no momento.");
+    if (!activationsCanvas) {
+      Logger.warning("Canvas não encontrado");
       return;
     }
 
@@ -738,35 +674,11 @@
       Chart.defaults.color = "#6b7280";
     }
 
-    // ============================================================
-    // DESTRUIR GRÁFICOS EXISTENTES ANTES DE RECRIAR
-    // ============================================================
-    
-    if (charts.activations) {
-      charts.activations.destroy();
-      charts.activations = null;
-    }
-    if (charts.time) {
-      charts.time.destroy();
-      charts.time = null;
-    }
-    if (charts.hourly) {
-      charts.hourly.destroy();
-      charts.hourly = null;
-    }
-    if (charts.efficiency) {
-      charts.efficiency.destroy();
-      charts.efficiency = null;
-    }
-
-    // ============================================================
-    // 1. GRÁFICO DE ATIVAÇÕES POR PERÍODO (7D/30D/90D)
-    // ============================================================
-    
+    // 1. Gráfico de Ativações
     if (activationsCanvas) {
       const stats7d = calculateStatisticsByPeriod(7);
       
-      charts.activations = new Chart(activationsCanvas, {
+      charts.activations = new Chart(activationsCanvas.getContext('2d'), {
         type: "bar",
         data: {
           labels: stats7d.labels,
@@ -798,9 +710,7 @@
               ticks: { 
                 stepSize: 1,
                 callback: function(value) {
-                  if (Number.isInteger(value)) {
-                    return value;
-                  }
+                  return Number.isInteger(value) ? value : null;
                 }
               }
             },
@@ -813,13 +723,9 @@
           }
         }
       });
-      Logger.success("Gráfico de ativações criado.");
     }
 
-    // ============================================================
-    // 2. GRÁFICO DE TEMPO (MANUAL vs AUTOMÁTICO) - POR DIA DA SEMANA
-    // ============================================================
-    
+    // 2. Gráfico de Tempo
     if (timeCanvas) {
       const timeByDayManual = Array(7).fill(0);
       const timeByDayAuto = Array(7).fill(0);
@@ -836,7 +742,7 @@
         }
       });
 
-      charts.time = new Chart(timeCanvas, {
+      charts.time = new Chart(timeCanvas.getContext('2d'), {
         type: "line",
         data: {
           labels: ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"],
@@ -849,8 +755,7 @@
               borderWidth: 3,
               fill: true,
               tension: 0.4,
-              pointRadius: 5,
-              pointBackgroundColor: "rgba(59, 130, 246, 1)"
+              pointRadius: 5
             },
             {
               label: "Manual",
@@ -860,8 +765,7 @@
               borderWidth: 3,
               fill: true,
               tension: 0.4,
-              pointRadius: 5,
-              pointBackgroundColor: "rgba(16, 185, 129, 1)"
+              pointRadius: 5
             }
           ]
         },
@@ -869,46 +773,25 @@
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
-            legend: { display: true, position: 'bottom' },
-            tooltip: {
-              callbacks: {
-                label: function(context) {
-                  return `${context.dataset.label}: ${context.parsed.y.toFixed(1)} min`;
-                }
-              }
-            }
+            legend: { display: true, position: 'bottom' }
           },
           scales: {
-            y: { 
-              beginAtZero: true,
-              ticks: {
-                callback: function(value) {
-                  return value.toFixed(0) + ' min';
-                }
-              }
-            }
+            y: { beginAtZero: true }
           }
         }
       });
-      Logger.success("Gráfico de tempo criado com TODAS as ativações.");
     }
 
-    // ============================================================
-    // 3. GRÁFICO DE DISTRIBUIÇÃO HORÁRIA (TODAS as ativações)
-    // ============================================================
-    
+    // 3. Gráfico Horário
     if (hourlyCanvas) {
       const activationsByHour = Array(24).fill(0);
       
       allHistory.forEach((record) => {
-        const recordDate = new Date(record.timestamp);
-        const hour = recordDate.getHours();
-        if (!isNaN(hour) && hour >= 0 && hour < 24) {
-          activationsByHour[hour]++;
-        }
+        const hour = new Date(record.timestamp).getHours();
+        if (hour >= 0 && hour < 24) activationsByHour[hour]++;
       });
 
-      charts.hourly = new Chart(hourlyCanvas, {
+      charts.hourly = new Chart(hourlyCanvas.getContext('2d'), {
         type: "bar",
         data: {
           labels: Array.from({ length: 24 }, (_, i) => `${i}h`),
@@ -917,47 +800,31 @@
             data: activationsByHour,
             backgroundColor: "rgba(59, 130, 246, 0.6)",
             borderColor: "rgba(59, 130, 246, 1)",
-            borderWidth: 2,
-            borderRadius: 4
+            borderWidth: 2
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              callbacks: {
-                label: function(context) {
-                  return `Ativações: ${context.parsed.y}`;
-                }
-              }
-            }
-          },
+          plugins: { legend: { display: false } },
           scales: {
             y: {
               beginAtZero: true,
               ticks: { 
                 stepSize: 1,
                 callback: function(value) {
-                  if (Number.isInteger(value)) {
-                    return value;
-                  }
+                  return Number.isInteger(value) ? value : null;
                 }
               }
             }
           }
         }
       });
-      Logger.success("Gráfico horário criado com TODAS as ativações.");
     }
 
-    // ============================================================
-    // 4. GRÁFICO DE EFICIÊNCIA
-    // ============================================================
-    
+    // 4. Gráfico de Eficiência
     if (efficiencyCanvas) {
-      charts.efficiency = new Chart(efficiencyCanvas, {
+      charts.efficiency = new Chart(efficiencyCanvas.getContext('2d'), {
         type: "doughnut",
         data: {
           labels: ["Sucesso", "Falhas"],
@@ -970,82 +837,13 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: {
-            legend: { position: "bottom" }
-          }
+          plugins: { legend: { position: "bottom" } }
         }
       });
-      Logger.success("Gráfico de eficiência criado.");
     }
 
     chartsInitialized = true;
-    Logger.success("Todos os gráficos inicializados.");
-  }
-
-  // ============================================================
-  // ATUALIZAR GRÁFICOS (VERSÃO FINAL E SEGURA)
-  // ============================================================
-  
-  function updateChartsFixed(stats) {
-    Logger.info("Atualizando todos os gráficos...");
-
-    // Só atualizar se os gráficos já existirem
-    if (!chartsInitialized) {
-      Logger.warning("Gráficos ainda não foram inicializados.");
-      return;
-    }
-
-    // 1. Gráfico de Ativações (respeita período selecionado)
-    updateActivationsChartByPeriod(selectedPeriod);
-
-    // 2. Gráfico de Tempo (Manual vs Automático) - TODAS as ativações
-    if (charts.time) {
-      const timeByDayManual = Array(7).fill(0);
-      const timeByDayAuto = Array(7).fill(0);
-      
-      allHistory.forEach((record) => {
-        const recordDate = new Date(record.timestamp);
-        const dayOfWeek = recordDate.getDay();
-        const timeMinutes = parseTempoLigado(record.tempoLigado);
-        
-        if (record.tipo === "automatico") {
-          timeByDayAuto[dayOfWeek] += timeMinutes;
-        } else {
-          timeByDayManual[dayOfWeek] += timeMinutes;
-        }
-      });
-
-      charts.time.data.datasets[0].data = timeByDayAuto;
-      charts.time.data.datasets[1].data = timeByDayManual;
-      charts.time.update();
-      Logger.debug("Gráfico de tempo atualizado", { manual: timeByDayManual, auto: timeByDayAuto });
-    }
-
-    // 3. Gráfico Horário - TODAS as ativações
-    if (charts.hourly) {
-      const activationsByHour = Array(24).fill(0);
-      
-      allHistory.forEach((record) => {
-        const recordDate = new Date(record.timestamp);
-        const hour = recordDate.getHours();
-        if (!isNaN(hour) && hour >= 0 && hour < 24) {
-          activationsByHour[hour]++;
-        }
-      });
-
-      charts.hourly.data.datasets[0].data = activationsByHour;
-      charts.hourly.update();
-      Logger.debug("Gráfico horário atualizado", activationsByHour);
-    }
-
-    // 4. Gráfico de Eficiência
-    if (charts.efficiency) {
-      const successRate = allHistory.length > 0 ? 98 : 100;
-      charts.efficiency.data.datasets[0].data = [successRate, 100 - successRate];
-      charts.efficiency.update();
-    }
-
-    Logger.success("Todos os gráficos atualizados.");
+    Logger.success("✅ Gráficos inicializados");
   }
 
   // ============================================================
@@ -1059,26 +857,14 @@
   }
 
   function updateHistoryTable() {
-    Logger.info("Atualizando tabela de histórico detalhado...");
-
     const tableBody = document.getElementById("historyTableBody");
-    if (!tableBody) {
-      Logger.warning("Elemento 'historyTableBody' não encontrado.");
-      return;
-    }
+    if (!tableBody) return;
 
     tableBody.innerHTML = "";
 
     const recentHistory = allHistory.slice(0, 50);
     if (recentHistory.length === 0) {
-      tableBody.innerHTML = `
-        <tr>
-          <td colspan="7" style="text-align:center;padding:20px;color:#6b7280;">
-            Nenhum registro de histórico disponível.
-          </td>
-        </tr>
-      `;
-      Logger.info("Nenhum histórico para exibir.");
+      tableBody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:20px;color:#6b7280;">Nenhum registro disponível</td></tr>`;
       return;
     }
 
@@ -1098,43 +884,34 @@
         <td><span class="origin-badge">ESP</span></td>
         <td><span class="status-badge status-success">✓ Concluído</span></td>
       `;
-
       tableBody.appendChild(row);
     });
 
     const historyCount = document.getElementById("historyCount");
-    if (historyCount) {
-      historyCount.textContent = `${allHistory.length} registros`;
-    }
-
-    Logger.success(`Tabela de histórico atualizada com ${recentHistory.length} registros.`);
+    if (historyCount) historyCount.textContent = `${allHistory.length} registros`;
   }
 
-  // ============================================================
-  // TOGGLE DO HISTÓRICO
-  // ============================================================
-  
   function setupHistoryToggle() {
     const historyToggle = document.getElementById('historyToggle');
     const historyContent = document.getElementById('historyContent');
     const historyToggleBtn = document.getElementById('historyToggleBtn');
     
     if (historyToggle && historyContent) {
-      historyToggle.addEventListener('click', () => {
+      // Remover listeners antigos
+      const newToggle = historyToggle.cloneNode(true);
+      historyToggle.parentNode.replaceChild(newToggle, historyToggle);
+      
+      newToggle.addEventListener('click', () => {
         const isExpanded = historyContent.style.maxHeight && historyContent.style.maxHeight !== '0px';
         
         if (isExpanded) {
           historyContent.style.maxHeight = '0px';
           historyContent.style.opacity = '0';
-          if (historyToggleBtn) {
-            historyToggleBtn.style.transform = 'rotate(0deg)';
-          }
+          if (historyToggleBtn) historyToggleBtn.style.transform = 'rotate(0deg)';
         } else {
           historyContent.style.maxHeight = historyContent.scrollHeight + 'px';
           historyContent.style.opacity = '1';
-          if (historyToggleBtn) {
-            historyToggleBtn.style.transform = 'rotate(180deg)';
-          }
+          if (historyToggleBtn) historyToggleBtn.style.transform = 'rotate(180deg)';
         }
       });
       
@@ -1142,21 +919,17 @@
         setTimeout(() => {
           historyContent.style.maxHeight = historyContent.scrollHeight + 'px';
           historyContent.style.opacity = '1';
-          if (historyToggleBtn) {
-            historyToggleBtn.style.transform = 'rotate(180deg)';
-          }
+          if (historyToggleBtn) historyToggleBtn.style.transform = 'rotate(180deg)';
         }, 500);
       }
     }
   }
 
   // ============================================================
-  // PROCESSAR E EXIBIR DADOS
+  // PROCESSAR DADOS
   // ============================================================
   
   function processAndDisplayData() {
-    Logger.info("Processando e exibindo dados...");
-
     const stats = calculateStatistics();
     statsCache = stats;
 
@@ -1164,81 +937,54 @@
     updateWaterConsumption(stats);
     updateHistoryTable();
     setupHistoryToggle();
-
-    Logger.success("Dados processados e exibidos com sucesso.");
   }
 
   // ============================================================
-  // EVENT LISTENERS
+  // EVENT LISTENERS (APENAS UMA VEZ)
   // ============================================================
   
   function setupEventListeners() {
-    Logger.info("Configurando event listeners da aba Dados...");
+    if (eventListenersSetup) {
+      Logger.info("⚠️ Event listeners já configurados, pulando...");
+      return;
+    }
 
-    // Botão de exportar
+    Logger.info("🔧 Configurando event listeners...");
+
     const exportBtn = document.getElementById("exportBtn");
     if (exportBtn) {
       exportBtn.addEventListener("click", () => {
-        Logger.info("Exportação de dados solicitada.");
-        exportData();
+        try {
+          const csvContent = generateCSV();
+          const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8" });
+          const link = document.createElement("a");
+          link.href = URL.createObjectURL(blob);
+          link.download = `aquaflux-dados-${Date.now()}.csv`;
+          link.click();
+          showNotification("Dados exportados com sucesso!", "success");
+        } catch (error) {
+          showNotification("Erro ao exportar dados.", "error");
+        }
       });
     }
 
-    // Filtros
-    const periodFilter = document.getElementById("periodFilter");
-    if (periodFilter) {
-      periodFilter.addEventListener("change", (e) => {
-        Logger.info("Filtro de período alterado", e.target.value);
-      });
-    }
-
-    const deviceFilter = document.getElementById("deviceFilter");
-    if (deviceFilter) {
-      deviceFilter.addEventListener("change", (e) => {
-        Logger.info("Filtro de dispositivo alterado", e.target.value);
-      });
-    }
-
-    // ============================================================
-    // BOTÕES DE PERÍODO DO GRÁFICO (7D/30D/90D)
-    // ============================================================
-    
     const periodTabs = document.querySelectorAll(".period-tab");
     periodTabs.forEach((tab) => {
       tab.addEventListener("click", (e) => {
         const period = e.target.getAttribute("data-period");
-        
-        // Remover classe 'active' de todos
         periodTabs.forEach(t => t.classList.remove("active"));
-        
-        // Adicionar 'active' no clicado
         e.target.classList.add("active");
-        
-        // Atualizar gráfico
         updateActivationsChartByPeriod(period);
-        
-        Logger.info(`Período alterado para: ${period}`);
+        Logger.info(`📊 Período alterado: ${period}`);
       });
     });
 
-    Logger.success("Event listeners configurados.");
+    eventListenersSetup = true;
+    Logger.success("✅ Event listeners configurados");
   }
 
-  // ============================================================
-  // EXPORTAÇÃO CSV
-  // ============================================================
-  
   function generateCSV() {
-    const headers = [
-      "Data",
-      "Hora",
-      "Dispositivo",
-      "Tipo",
-      "Tempo Ligado",
-      "Vazão (L/min)",
-      "Consumo (L)",
-      "Custo Estimado (R$)"
-    ];
+    const headers = ["Data", "Hora", "Dispositivo", "Tipo", "Tempo", "Vazão", "Consumo", "Custo"];
     const rows = [headers.join(",")];
 
     allHistory.forEach((record) => {
@@ -1246,115 +992,76 @@
       const consumption = (record.lm * timeMinutes).toFixed(2);
       const costData = calculateWaterCost(parseFloat(consumption));
       const dateObj = new Date(record.timestamp);
-      const date = dateObj.toLocaleDateString("pt-BR");
-      const time = dateObj.toLocaleTimeString("pt-BR", {
-        hour: "2-digit",
-        minute: "2-digit"
-      });
 
-      const row = [
-        date,
-        time,
+      rows.push([
+        dateObj.toLocaleDateString("pt-BR"),
+        dateObj.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
         record.espName || record.espId,
         record.tipo === "automatico" ? "Automático" : "Manual",
         record.tempoLigado || "",
         record.lm.toFixed(1),
         consumption,
         costData.cost.toFixed(2)
-      ];
-
-      rows.push(row.join(","));
+      ].join(","));
     });
 
     return rows.join("\n");
   }
 
-  function exportData() {
-    try {
-      const csvContent = generateCSV();
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8" });
-      const link = document.createElement("a");
-      const url = URL.createObjectURL(blob);
-
-      link.setAttribute("href", url);
-      link.setAttribute("download", `aquaflux-dados-${Date.now()}.csv`);
-      link.style.visibility = "hidden";
-
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-
-      Logger.success("Dados exportados com sucesso.");
-      showNotification("Dados exportados com sucesso!", "success");
-    } catch (error) {
-      Logger.error("Erro ao exportar dados", error);
-      showNotification("Erro ao exportar dados.", "error");
-    }
-  }
-
   // ============================================================
-  // INICIALIZAÇÃO DA SEÇÃO DE DADOS (CORRIGIDA)
+  // INICIALIZAÇÃO PRINCIPAL (CONTROLE DE PRIMEIRA CARGA)
   // ============================================================
   
   async function initializeDataSection(forceReload = false) {
     try {
       Logger.info("============================================");
-      Logger.info("INICIALIZANDO SEÇÃO DE DADOS - VERSÃO 3.3");
+      Logger.info(`📊 INICIALIZANDO DADOS v3.4 (First: ${isFirstLoad})`);
       Logger.info("============================================");
 
       if (!currentUser) {
         if (!initializeUser()) {
-          Logger.error("Falha na autenticação.");
+          Logger.error("Falha na autenticação");
           return;
         }
       }
 
-      if (forceReload || !statsCache) {
+      // CARREGAR DADOS (sempre ou forçado)
+      if (isFirstLoad || forceReload || !statsCache) {
         showNotification("Carregando dados...", "info", 2000);
         await loadUserData();
         await loadUserDevices();
         await loadHistoryData();
+        processAndDisplayData();
+        isFirstLoad = false;
+      } else {
+        // Só atualizar UI
+        Logger.info("♻️ Reutilizando dados em cache...");
+        processAndDisplayData();
       }
 
-      // Processar dados ANTES de inicializar gráficos
-      processAndDisplayData();
-
-      // Inicializar gráficos SOMENTE UMA VEZ
+      // INICIALIZAR GRÁFICOS (apenas na primeira vez)
       if (!chartsInitialized) {
         setTimeout(() => {
           initializeCharts();
           setupEventListeners();
         }, 300);
-      } else {
-        // Se já foram inicializados, só atualizar
-        if (statsCache) {
-          updateChartsFixed(statsCache);
-        }
       }
 
-      Logger.success("============================================");
-      Logger.success("SEÇÃO DE DADOS INICIALIZADA COM SUCESSO!");
-      Logger.success("============================================");
-      showNotification("Dados carregados com sucesso!", "success", 3000);
+      Logger.success("✅ SEÇÃO DE DADOS PRONTA!");
+      if (isFirstLoad === false && chartsInitialized) {
+        showNotification("Dados carregados!", "success", 2000);
+      }
     } catch (error) {
-      Logger.error("Falha crítica na inicialização da seção de dados", error);
-      showNotification("Erro ao carregar dados. Tente novamente.", "error");
+      Logger.error("Erro crítico", error);
+      showNotification("Erro ao carregar dados.", "error");
     }
   }
 
   // Exportar globalmente
   window.initializeDataSection = initializeDataSection;
 
-  // Auto-inicializar se a aba Dados já estiver visível
   document.addEventListener("DOMContentLoaded", () => {
-    Logger.info("DOM carregado. dados.js v3.3 pronto.");
-    
-    const dadosSection = document.getElementById("dados");
-    if (dadosSection && !dadosSection.classList.contains("active")) {
-      Logger.info("Aguardando ativação da aba Dados...");
-    }
-
-    Logger.success("📊 dados.js v3.3 CARREGADO E PRONTO! 🚀");
+    Logger.success("📊 dados.js v3.4 CARREGADO! 🚀");
   });
 
 })();
