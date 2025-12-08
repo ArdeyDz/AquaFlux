@@ -819,36 +819,54 @@ Qual é sua dúvida ou projeto?`;
             this.conversations = [];
         }
     }
+updateConversationsList() {
+    const conversationsList = document.getElementById('conversationsList');
+    if (!conversationsList) return;
 
-    updateConversationsList() {
-        const conversationsList = document.getElementById('conversationsList');
-        if (!conversationsList) return;
+    if (this.conversations.length === 0) {
+        conversationsList.innerHTML = `<p style="color: #999; padding: 20px; text-align: center; font-size: 14px">Nenhuma conversa ainda</p>`;
+        return;
+    }
 
-        if (this.conversations.length === 0) {
-            conversationsList.innerHTML = '<p style="color: #999; padding: 20px; text-align: center; font-size: 14px;">Nenhuma conversa ainda</p>';
-            return;
-        }
-
-        conversationsList.innerHTML = '';
-
-        this.conversations.forEach(conversation => {
-            const conversationDiv = document.createElement('div');
-            conversationDiv.className = `conversation-item ${conversation.id === this.currentConversationId ? 'active' : ''}`;
-            
-            conversationDiv.innerHTML = `
+    conversationsList.innerHTML = '';
+    
+    this.conversations.forEach(conversation => {
+        const conversationDiv = document.createElement('div');
+        conversationDiv.className = `conversation-item ${conversation.id === this.currentConversationId ? 'active' : ''}`;
+        
+        conversationDiv.innerHTML = `
+            <div class="conversation-content">
                 <div class="conversation-title">${conversation.title}</div>
                 <div class="conversation-preview">${new Date(conversation.updatedAt).toLocaleDateString('pt-BR')}</div>
-            `;
+            </div>
+            <button class="delete-conversation-btn" data-conversation-id="${conversation.id}" title="Deletar conversa">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    <line x1="10" y1="11" x2="10" y2="17"></line>
+                    <line x1="14" y1="11" x2="14" y2="17"></line>
+                </svg>
+            </button>
+        `;
+        
+        // Click na conversa para abrir
+        conversationDiv.querySelector('.conversation-content').onclick = () => {
+            this.currentConversationId = conversation.id;
+            this.showConversation();
+            this.updateConversationsList();
+        };
+        
+        // Click no botão de deletar
+        const deleteBtn = conversationDiv.querySelector('.delete-conversation-btn');
+        deleteBtn.onclick = (e) => {
+            e.stopPropagation();
+            this.deleteConversation(conversation.id);
+        };
+        
+        conversationsList.appendChild(conversationDiv);
+    });
+}
 
-            conversationDiv.onclick = () => {
-                this.currentConversationId = conversation.id;
-                this.showConversation();
-                this.updateConversationsList();
-            };
-
-            conversationsList.appendChild(conversationDiv);
-        });
-    }
 
     addClearHistoryButton() {
         if (document.getElementById('clearHistoryBtn')) return;

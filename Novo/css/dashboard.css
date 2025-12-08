@@ -12506,8 +12506,7 @@ body.dark-mode .terra-chat-wrapper {
     background: #1e2433;
     box-shadow: 0 -4px 30px rgba(0, 0, 0, 0.4);
 }
-
-/* === SIDEBAR === */
+/* === SIDEBAR FIXA === */
 .terra-sidebar {
     width: 280px;
     background: #f9fafb;
@@ -12521,12 +12520,13 @@ body.dark-mode .terra-sidebar {
     border-right-color: #2a3142;
 }
 
+/* Header da sidebar SEM botão + */
 .terra-sidebar-header {
     padding: 20px;
     border-bottom: 1px solid #e5e7eb;
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
 }
 
 body.dark-mode .terra-sidebar-header {
@@ -12555,30 +12555,6 @@ body.dark-mode .terra-sidebar-header {
     color: #10b981;
 }
 
-.new-chat-btn {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-    background: #10b981;
-    border: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all 0.3s;
-}
-
-.new-chat-btn:hover {
-    background: #059669;
-    transform: scale(1.1);
-}
-
-.new-chat-btn svg {
-    width: 18px;
-    height: 18px;
-    stroke: white;
-}
-
 .conversations-section {
     flex: 1;
     overflow-y: auto;
@@ -12600,6 +12576,7 @@ body.dark-mode .terra-sidebar-header {
     gap: 8px;
 }
 
+/* Conversation item com botão de deletar */
 .conversation-item {
     padding: 12px 15px;
     border-radius: 12px;
@@ -12607,6 +12584,10 @@ body.dark-mode .terra-sidebar-header {
     border: 1px solid #e5e7eb;
     cursor: pointer;
     transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: relative;
 }
 
 body.dark-mode .conversation-item {
@@ -12617,7 +12598,6 @@ body.dark-mode .conversation-item {
 .conversation-item:hover {
     background: #f0fdf4;
     border-color: #10b981;
-    transform: translateX(4px);
 }
 
 body.dark-mode .conversation-item:hover {
@@ -12631,6 +12611,12 @@ body.dark-mode .conversation-item:hover {
 
 body.dark-mode .conversation-item.active {
     background: #064e3b;
+}
+
+/* Conteúdo da conversa */
+.conversation-content {
+    flex: 1;
+    min-width: 0;
 }
 
 .conversation-title {
@@ -12652,6 +12638,54 @@ body.dark-mode .conversation-title {
     color: #6b7280;
 }
 
+/* Botão de deletar conversa - ÍCONE DE LIXEIRA */
+.delete-conversation-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: transparent;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0;
+    transition: all 0.3s;
+    flex-shrink: 0;
+}
+
+.conversation-item:hover .delete-conversation-btn {
+    opacity: 1;
+}
+
+.delete-conversation-btn:hover {
+    background: #fee2e2;
+    transform: scale(1.1);
+}
+
+body.dark-mode .delete-conversation-btn:hover {
+    background: #7f1d1d;
+}
+
+.delete-conversation-btn svg {
+    width: 18px;
+    height: 18px;
+    stroke: #ef4444;
+    fill: none;
+    stroke-width: 2;
+}
+
+.delete-conversation-btn:hover svg {
+    stroke: #dc2626;
+    animation: shake 0.5s ease;
+}
+
+@keyframes shake {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-10deg); }
+    75% { transform: rotate(10deg); }
+}
+
 .sidebar-footer-terra {
     padding: 15px;
     border-top: 1px solid #e5e7eb;
@@ -12671,6 +12705,7 @@ body.dark-mode .sidebar-footer-terra {
     font-weight: 700;
     cursor: pointer;
     transition: all 0.3s;
+    font-size: 14px;
 }
 
 .new-chat-mobile:hover {
@@ -12678,6 +12713,9 @@ body.dark-mode .sidebar-footer-terra {
     box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
 }
 
+.new-chat-mobile:active {
+    transform: translateY(0);
+}
 /* === ÁREA PRINCIPAL === */
 .terra-chat-main {
     flex: 1;
