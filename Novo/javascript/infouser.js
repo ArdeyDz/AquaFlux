@@ -1014,3 +1014,301 @@ function showNotification(text, type = 'info') {
 
   console.log(`Mensagem exibida: ${text} (${type})`);
 }
+
+// =======================
+// INFOUSER.JS - MELHORIAS
+// =======================
+
+// 📸 SISTEMA DE UPLOAD DE FOTO DE PERFIL
+import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-storage.js";
+
+const storage = getStorage();
+
+// Adicionar ao infouser.js:
+
+function initializeProfilePhoto() {
+    const photoInput = document.getElementById('profile-photo-input');
+    const photoPreview = document.getElementById('profile-photo-preview');
+    const uploadBtn = document.getElementById('upload-photo-btn');
+    
+    if (uploadBtn) {
+        uploadBtn.addEventListener('click', () => {
+            photoInput.click();
+        });
+    }
+    
+    if (photoInput) {
+        photoInput.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            // Validar tipo e tamanho
+            if (!file.type.startsWith('image/')) {
+                showToast('Por favor, selecione uma imagem válida', 'error');
+                return;
+            }
+            
+            if (file.size > 5 * 1024 * 1024) { // 5MB
+                showToast('A imagem deve ter no máximo 5MB', 'error');
+                return;
+            }
+            
+            try {
+                await uploadProfilePhoto(file);
+            } catch (error) {
+                console.error('Erro ao fazer upload:', error);
+                showToast('Erro ao fazer upload da foto', 'error');
+            }
+        });
+    }
+}
+
+async function uploadProfilePhoto(file) {
+    const userId = localStorage.getItem('userId');
+    if (!userId) return;
+    
+    // Mostrar loading
+    showToast('Fazendo upload da foto...', 'info', null, 10000);
+    
+    try {
+        // Upload para Firebase Storage
+        const photoRef = storageRef(storage, `profile-photos/${userId}/profile.jpg`);
+        await uploadBytes(photoRef, file);
+        
+        // Obter URL da foto
+        const photoURL = await getDownloadURL(photoRef);
+        
+        // Salvar URL no Realtime Database
+        const db = getDatabase();
+        const userRef = ref(db, `usuarios/${userId}/profile/photoURL`);
+        await set(userRef, photoURL);
+        
+        // Atualizar preview
+        const photoPreview = document.getElementById('profile-photo-preview');
+        if (photoPreview) {
+            photoPreview.src = photoURL;
+        }
+        
+        // Atualizar sidebar também
+        updateSidebarPhoto(photoURL);
+        
+        showToast('Foto atualizada com sucesso!', 'success');
+        
+    } catch (error) {
+        console.error('Erro no upload:', error);
+        showToast('Erro ao fazer upload da foto', 'error');
+    }
+}
+
+function updateSidebarPhoto(photoURL) {
+    const sidebarPhoto = document.querySelector('.sidebar .user-photo');
+    if (sidebarPhoto) {
+        sidebarPhoto.src = photoURL;
+    }
+}
+
+// 📝 SISTEMA DE EDIÇÃO DE ENDEREÇO
+function initializeAddressEdit() {
+    const addressDisplay = document.getElementById('address-display');
+    const addressForm = document.getElementById('address-form');
+    const editAddressBtn = document.getElementById('edit-address-btn');
+    const saveAddressBtn = document.getElementById('save-address-btn');
+    const cancelAddressBtn = document.getElementById('cancel-address-btn');
+    
+    if (editAddressBtn) {
+        editAddressBtn.addEventListener('click', () => {
+            addressDisplay.style.display = 'none';
+            addressForm.style.display = 'block';
+            editAddressBtn.style.display = 'none';
+        });
+    }
+    
+    if (saveAddressBtn) {
+        saveAddressBtn.addEventListener('click', async () => {
+            await saveAddress();
+        });
+    }
+    
+    if (cancelAddressBtn) {
+        cancelAddressBtn.addEventListener('click', () => {
+            addressDisplay.style.display = 'block';
+            addressForm.style.display = 'none';
+            editAddressBtn.style.display = 'inline-flex';
+        });
+    }
+}
+
+async function saveAddress() {
+    const userId = localStorage.getItem('userId');
+    if (!userId) return;
+    
+    const addressData = {
+        street: document.getElementById('address-street').value,
+        number: document.getElementById('address-number').value,
+        complement: document.getElementById('address-complement').value,
+        neighborhood: document.getElementById('address-neighborhood').value,
+        city: document.getElementById('address-city').value,
+        state: document.getElementById('address-state').value,
+        zipCode: document.getElementById('address-zip').value
+    };
+    
+    try {
+        const db = getDatabase();
+        const addressRef = ref(db, `usuarios/${userId}/profile/address`);
+        await set(addressRef, addressData);
+        
+        // Atualizar display
+        updateAddressDisplay(addressData);
+        
+        // Voltar para modo visualização
+        document.getElementById('address-display').style.display = 'block';
+        document.getElementById('address-form').style.display = 'none';
+        document.getElementById('edit-address-btn').style.display = 'inline-flex';
+        
+        showToast('Endereço atualizado com sucesso!', 'success');
+        
+    } catch (error) {
+        console.error('Erro ao salvar endereço:', error);
+        showToast('Erro ao salvar endereço', 'error');
+    }
+}
+
+function updateAddressDisplay(addressData) {
+    const addressDisplay = document.getElementById('address-display');
+    if (addressDisplay) {
+        addressDisplay.innerHTML = `
+            <p>${addressData.street}, ${addressData.number} ${addressData.complement || ''}</p>
+            <p>${addressData.neighborhood} - ${addressData.city}/${addressData.state}</p>
+            <p>CEP: ${addressData.zipCode}</p>
+        `;
+    }
+}
+
+// 🔔 MELHORAR SISTEMA DE NOTIFICAÇÕES
+function initializeNotificationSettings() {
+    const notificationToggles = document.querySelectorAll('.notification-toggle');
+    
+    notificationToggles.forEach(toggle => {
+        toggle.addEventListener('change', async (e) => {
+            const notificationType = e.target.dataset.type;
+            const enabled = e.target.checked;
+            
+            await saveNotificationPreference(notificationType, enabled);
+        });
+    });
+}
+
+async function saveNotificationPreference(type, enabled) {
+    const userId = localStorage.getItem('userId');
+    if (!userId) return;
+    
+    try {
+        const db = getDatabase();
+        const prefRef = ref(db, `usuarios/${userId}/preferences/notifications/${type}`);
+        await set(prefRef, enabled);
+        
+        showToast(`Notificações de ${type} ${enabled ? 'ativadas' : 'desativadas'}`, 'success');
+        
+    } catch (error) {
+        console.error('Erro ao salvar preferência:', error);
+        showToast('Erro ao salvar preferência', 'error');
+    }
+}
+
+// 🔐 MELHORAR POP-UP DE ALTERAR SENHA
+function initializeChangePassword() {
+    const changePasswordBtn = document.getElementById('change-password-btn');
+    const passwordModal = document.getElementById('password-modal');
+    const closeModalBtn = document.querySelector('.close-modal');
+    const savePasswordBtn = document.getElementById('save-password-btn');
+    
+    if (changePasswordBtn) {
+        changePasswordBtn.addEventListener('click', () => {
+            passwordModal.classList.add('active');
+        });
+    }
+    
+    if (closeModalBtn) {
+        closeModalBtn.addEventListener('click', () => {
+            passwordModal.classList.remove('active');
+            clearPasswordFields();
+        });
+    }
+    
+    if (savePasswordBtn) {
+        savePasswordBtn.addEventListener('click', async () => {
+            await changePassword();
+        });
+    }
+}
+
+async function changePassword() {
+    const currentPassword = document.getElementById('current-password').value;
+    const newPassword = document.getElementById('new-password').value;
+    const confirmPassword = document.getElementById('confirm-password').value;
+    
+    // Validações
+    if (!currentPassword || !newPassword || !confirmPassword) {
+        showToast('Preencha todos os campos', 'error');
+        return;
+    }
+    
+    if (newPassword !== confirmPassword) {
+        showToast('As senhas não coincidem', 'error');
+        return;
+    }
+    
+    if (newPassword.length < 6) {
+        showToast('A senha deve ter no mínimo 6 caracteres', 'error');
+        return;
+    }
+    
+    try {
+        // Aqui você implementaria a lógica de verificação e mudança de senha
+        // Por enquanto, vou simular
+        
+        const userId = localStorage.getItem('userId');
+        const db = getDatabase();
+        const userRef = ref(db, `usuarios/${userId}`);
+        const snapshot = await get(userRef);
+        
+        if (snapshot.exists()) {
+            const userData = snapshot.val();
+            
+            // Verificar senha atual
+            if (userData.password !== currentPassword) {
+                showToast('Senha atual incorreta', 'error');
+                return;
+            }
+            
+            // Atualizar senha
+            await update(userRef, {
+                password: newPassword
+            });
+            
+            showToast('Senha alterada com sucesso!', 'success');
+            
+            // Fechar modal
+            document.getElementById('password-modal').classList.remove('active');
+            clearPasswordFields();
+        }
+        
+    } catch (error) {
+        console.error('Erro ao alterar senha:', error);
+        showToast('Erro ao alterar senha', 'error');
+    }
+}
+
+function clearPasswordFields() {
+    document.getElementById('current-password').value = '';
+    document.getElementById('new-password').value = '';
+    document.getElementById('confirm-password').value = '';
+}
+
+// ✅ INICIALIZAR TUDO
+document.addEventListener('DOMContentLoaded', function() {
+    initializeProfilePhoto();
+    initializeAddressEdit();
+    initializeNotificationSettings();
+    initializeChangePassword();
+});
