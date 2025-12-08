@@ -112,35 +112,24 @@ async function initializeUser() {
             throw new Error('Dados de usuário inválidos');
         }
         
-       // 🔍 VERIFICAR SE O USUÁRIO EXISTE NO FIREBASE (com timeout)
+ // 🔍 VERIFICAR SE O USUÁRIO EXISTE NO FIREBASE
 try {
     const userRef = ref(database, `users/${currentUser.userId}`);
-    
-    // ⭐ Timeout de 5 segundos
-    const timeoutPromise = new Promise((_, reject) => 
-        setTimeout(() => reject(new Error('Network error')), 5000)
-    );
-    
-    const userSnapshot = await Promise.race([
-        get(userRef),
-        timeoutPromise
-    ]);
+    const userSnapshot = await get(userRef);
 
     if (!userSnapshot.exists()) {
-        throw new Error('Usuário não encontrado no Firebase');
-    }
-    
-    const userData = userSnapshot.val();
-    if (!userData.ativo) {
-        throw new Error('Usuário inativo no sistema');
-    }
-    
-} catch (firebaseError) {
-    if (firebaseError.message === 'Network error') {
-        console.log('⚠️ Firebase indisponível - modo offline ativado');
+        console.warn('⚠️ Usuário não encontrado no Firebase - continuando com localStorage');
+        // NÃO BLOQUEIA - deixa entrar mesmo assim
     } else {
-        throw firebaseError;
+        const userData = userSnapshot.val();
+        if (!userData.ativo) {
+            console.warn('⚠️ Usuário inativo - mas permitindo acesso');
+        }
+        console.log('✅ Usuário verificado no Firebase:', userData);
     }
+} catch (firebaseError) {
+    console.error('⚠️ Erro ao verificar Firebase - continuando offline:', firebaseError);
+    // NÃO BLOQUEIA - continua mesmo com erro
 }
 
         
