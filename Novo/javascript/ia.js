@@ -449,24 +449,17 @@ Responda SEMPRE em português brasileiro, de forma técnica mas acessível.`;
         console.log('✅ Terra IA pronto!');
     }
 setupEventListeners() {
-    // Botão de enviar
     const sendBtn = document.getElementById('sendBtn');
     if (sendBtn) {
         sendBtn.onclick = () => this.sendMessage();
     }
 
-    // Botão nova conversa
-    const newChatBtn = document.getElementById('newChatBtn');
-    if (newChatBtn) {
-        newChatBtn.onclick = () => this.startNewChat();
-    }
-
+    // Botão nova conversa do rodapé
     const newChatMobile = document.getElementById('newChatMobile');
     if (newChatMobile) {
         newChatMobile.onclick = () => this.startNewChat();
     }
 
-    // Input de mensagem
     const messageInput = document.getElementById('messageInput');
     if (messageInput) {
         messageInput.onkeydown = (e) => {
@@ -483,7 +476,6 @@ setupEventListeners() {
         };
     }
 
-    // Botões de tópicos sugeridos - CORRIGIDO SEM DUPLICAÇÃO
     const topicBtns = document.querySelectorAll('.topic-btn');
     topicBtns.forEach(btn => {
         btn.onclick = (e) => {
@@ -491,14 +483,14 @@ setupEventListeners() {
             const topic = btn.getAttribute('data-topic');
             if (topic && messageInput) {
                 messageInput.value = topic;
-                // Disparar apenas UMA VEZ
                 this.sendMessage();
             }
         };
     });
 
-    this.addClearHistoryButton();
+    // NÃO chamar mais addClearHistoryButton
 }
+
 
 
     showWelcome() {
@@ -866,58 +858,40 @@ updateConversationsList() {
         conversationsList.appendChild(conversationDiv);
     });
 }
-
-
-    addClearHistoryButton() {
-        if (document.getElementById('clearHistoryBtn')) return;
-
-        const sidebar = document.querySelector('.terra-sidebar-header');
-        if (!sidebar) return;
-
-        const clearBtn = document.createElement('button');
-        clearBtn.id = 'clearHistoryBtn';
-        clearBtn.innerHTML = '🗑️ Limpar Histórico';
-        clearBtn.style.cssText = `
-            background: #f44336;
-            color: white;
-            border: none;
-            padding: 10px 15px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 500;
-            font-size: 13px;
-            margin-top: 10px;
-            width: 100%;
-            transition: all 0.3s;
-        `;
-        
-        clearBtn.onmouseover = () => clearBtn.style.background = '#da190b';
-        clearBtn.onmouseout = () => clearBtn.style.background = '#f44336';
-        clearBtn.onclick = () => this.clearAllConversations();
-
-        sidebar.appendChild(clearBtn);
+async deleteConversation(conversationId) {
+    if (!confirm('Tem certeza que deseja deletar esta conversa? Esta ação não pode ser desfeita.')) {
+        return;
     }
 
-    async clearAllConversations() {
-        if (!confirm('Tem certeza que deseja apagar TODO o histórico? Esta ação não pode ser desfeita.')) return;
+    try {
+        // Remover do Firebase
+        if (this.currentUser && this.currentUser.uid) {
+            const conversationRef = ref(database, `conversations/${this.currentUser.uid}/${conversationId}`);
+            await remove(conversationRef);
+        }
 
-        try {
-            if (this.currentUser && this.currentUser.uid) {
-                const conversationsRef = ref(database, `conversations/${this.currentUser.uid}`);
-                await remove(conversationsRef);
-            }
+        // Remover do array local
+        this.conversations = this.conversations.filter(c => c.id !== conversationId);
 
-            this.conversations = [];
+        // Se era a conversa ativa, resetar
+        if (this.currentConversationId === conversationId) {
             this.currentConversationId = null;
-            this.updateConversationsList();
             this.showWelcome();
-            
-            alert('✅ Histórico limpo com sucesso!');
-        } catch (error) {
-            console.error('❌ Erro ao limpar histórico:', error);
-            alert('❌ Erro ao limpar histórico.');
+        }
+
+        this.updateConversationsList();
+        
+        // Feedback visual
+        if (window.showToast) {
+            window.showToast('Conversa deletada com sucesso!', 'success');
+        }
+    } catch (error) {
+        console.error('Erro ao deletar conversa:', error);
+        if (window.showToast) {
+            window.showToast('Erro ao deletar conversa.', 'error');
         }
     }
+}
 }
 
 // ========== TERRA IA - FUNCIONALIDADE CORRIGIDA ==========
