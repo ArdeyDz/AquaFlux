@@ -112,13 +112,37 @@ async function initializeUser() {
             throw new Error('Dados de usuário inválidos');
         }
         
-        // 🔍 VERIFICAR SE O USUÁRIO EXISTE NO FIREBASE
-        const userRef = ref(database, `users/${currentUser.userId}`);
-        const userSnapshot = await get(userRef);
-        
-        if (!userSnapshot.exists() || !userSnapshot.val().ativo) {
-            throw new Error('Usuário não encontrado ou inativo');
-        }
+       // 🔍 VERIFICAR SE O USUÁRIO EXISTE NO FIREBASE (com timeout)
+try {
+    const userRef = ref(database, `users/${currentUser.userId}`);
+    
+    // ⭐ Timeout de 5 segundos
+    const timeoutPromise = new Promise((_, reject) => 
+        setTimeout(() => reject(new Error('Network error')), 5000)
+    );
+    
+    const userSnapshot = await Promise.race([
+        get(userRef),
+        timeoutPromise
+    ]);
+
+    if (!userSnapshot.exists()) {
+        throw new Error('Usuário não encontrado no Firebase');
+    }
+    
+    const userData = userSnapshot.val();
+    if (!userData.ativo) {
+        throw new Error('Usuário inativo no sistema');
+    }
+    
+} catch (firebaseError) {
+    if (firebaseError.message === 'Network error') {
+        console.log('⚠️ Firebase indisponível - modo offline ativado');
+    } else {
+        throw firebaseError;
+    }
+}
+
         
         // ⭐ SALVAR SESSÃO
         console.log('✅ Salvando sessão no localStorage...');
@@ -137,11 +161,25 @@ async function initializeUser() {
         return true;  // ✅ RETORNA TRUE QUANDO ENCONTRAR
         
     } catch (error) {
-        console.error('❌ Erro na verificação do usuário:', error);
+    console.error('❌ Erro na verificação do usuário:', error);
+    
+    // ⭐ NÃO APAGAR SESSÃO - só avisar
+    if (error.message === 'Network error' || error.code === 'unavailable') {
+        console.log('⚠️ Erro de rede - mantendo sessão e tentando novamente...');
+        return false;
+    }
+    
+    // ⭐ SÓ REDIRECIONAR se for erro crítico
+    if (error.message.includes('inválido') || error.message.includes('não encontrado')) {
+        console.error('❌ Sessão inválida - limpando e redirecionando');
         localStorage.removeItem('aquaflux-userdata');
         redirectToLogin();
+    } else {
+        console.log('⚠️ Erro temporário - continuando com sessão local');
+        updateUserInterface();
+        return true;
     }
-}
+}}
 
 
 
@@ -970,15 +1008,14 @@ function formatDateTime(date) {
     minute: '2-digit'
   });
 }
-
-// Verificação periódica de sessão
+// ✅ Verificação periódica LEVE - só avisa
 setInterval(() => {
-  const userData = localStorage.getItem('aquaflux_user_data');
-  if (!userData) {
-    console.log('⏰ Sessão expirada, redirecionando...');
-    redirectToLogin();
-  }
-}, 30000);
+    const userData = localStorage.getItem('aquaflux-userdata');
+    if (!userData) {
+        console.warn('⚠️ Sessão não encontrada no localStorage');
+    }
+}, 60000);
+
 
 // Limpeza ao sair da página
 window.addEventListener('beforeunload', () => {
