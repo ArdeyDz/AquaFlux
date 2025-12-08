@@ -55,7 +55,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         renderSchedulesList();
     } else {
         console.error('❌ Sessão não encontrada');
-        showMessage('Sessão expirada. Redirecionando...', 'error');
+        showNotification('Sessão expirada. Redirecionando...', 'error');
         setTimeout(() => window.location.href = 'login.html', 2000);
     }
 });
@@ -127,7 +127,7 @@ function initializeUser() {
 // ============================
 // NOTIFICAÇÕES HTML
 // ============================
-function showMessage(message, type = 'success') {
+function showNotification(message, type = 'success') {
   console.log(`[${type.toUpperCase()}] ${message}`);
   
   const container = document.getElementById('messageContainer');
@@ -168,7 +168,7 @@ function setupMainEvents() {
   if (logoutBtn) {
     logoutBtn.onclick = () => {
      localStorage.removeItem('aquaflux-userdata'); // ✅ CORRETO
-      showMessage('Logout realizado com sucesso', 'success');
+      showNotification('Logout realizado com sucesso', 'success');
       setTimeout(() => window.location.href = 'login.html', 1000);
     };
   }
@@ -295,7 +295,7 @@ async function loadUserDevices() {
     
   } catch (error) {
     console.error('Erro ao carregar dispositivos:', error);
-    showMessage('Erro ao carregar dispositivos', 'error');
+    showNotification('Erro ao carregar dispositivos', 'error');
   }
 }
 
@@ -476,12 +476,12 @@ async function saveConfigurations() {
   const weather = weatherSync?.checked || false;
   
   if (!deviceId) {
-    showMessage('Selecione um dispositivo para configurar', 'error');
+    showNotification('Selecione um dispositivo para configurar', 'error');
     return;
   }
   
   if (!name) {
-    showMessage('Nome do dispositivo é obrigatório', 'error');
+    showNotification('Nome do dispositivo é obrigatório', 'error');
     return;
   }
   
@@ -505,14 +505,14 @@ async function saveConfigurations() {
     await update(deviceRef, updates);
     
     console.log('✅ Configurações salvas');
-    showMessage('✅ Configurações salvas com sucesso!', 'success');
+    showNotification('✅ Configurações salvas com sucesso!', 'success');
     
     await loadUserDevices();
     renderDevicesList();
     
   } catch (error) {
     console.error('Erro ao salvar:', error);
-    showMessage('❌ Erro ao salvar configurações', 'error');
+    showNotification('❌ Erro ao salvar configurações', 'error');
   } finally {
     if (saveBtn) {
       saveBtn.disabled = false;
@@ -530,7 +530,7 @@ window.openDeviceModal = function() {
   
   const modal = document.getElementById('deviceModal');
   if (!modal) {
-    showMessage('Erro: Modal não encontrado', 'error');
+    showNotification('Erro: Modal não encontrado', 'error');
     console.error('❌ Modal #deviceModal não existe no DOM');
     return;
   }
@@ -573,7 +573,7 @@ window.openDeviceModalForEdit = function(deviceId) {
   
   const device = userDevices.find(d => d.id === deviceId);
   if (!device) {
-    showMessage('Dispositivo não encontrado', 'error');
+    showNotification('Dispositivo não encontrado', 'error');
     return;
   }
   
@@ -640,13 +640,13 @@ window.addDevice = async function() {
   
   // VALIDAR SE OS CAMPOS EXISTEM
   if (!nameField) {
-    showMessage('❌ Campo "Nome" não encontrado no HTML', 'error');
+    showNotification('❌ Campo "Nome" não encontrado no HTML', 'error');
     console.error('Campo #newDeviceName não existe');
     return;
   }
   
   if (!idField) {
-    showMessage('❌ Campo "ID do ESP" não encontrado no HTML', 'error');
+    showNotification('❌ Campo "ID do ESP" não encontrado no HTML', 'error');
     console.error('Campo #deviceId não existe');
     
     // Debug: mostrar todos os inputs
@@ -670,19 +670,19 @@ window.addDevice = async function() {
   
   // VALIDAÇÃO
   if (!name) {
-    showMessage('⚠️ Digite o nome do dispositivo', 'error');
+    showNotification('⚠️ Digite o nome do dispositivo', 'error');
     nameField.focus();
     return;
   }
   
   if (!arduinoId) {
-    showMessage('⚠️ Digite o ID do ESP\n\nExemplo: ESP-001', 'error');
+    showNotification('⚠️ Digite o ID do ESP\n\nExemplo: ESP-001', 'error');
     idField.focus();
     return;
   }
   
   if (!arduinoId.match(/^[A-Z0-9_-]+$/)) {
-    showMessage('⚠️ ID deve conter apenas letras maiúsculas, números, underscore (_) e hífen (-)', 'error');
+    showNotification('⚠️ ID deve conter apenas letras maiúsculas, números, underscore (_) e hífen (-)', 'error');
     idField.focus();
     return;
   }
@@ -735,7 +735,7 @@ window.addDevice = async function() {
     });
     
     console.log('✅ Dispositivo adicionado com sucesso');
-    showMessage(`✅ Dispositivo "${name}" adicionado com sucesso!`, 'success');
+    showNotification(`✅ Dispositivo "${name}" adicionado com sucesso!`, 'success');
     
     window.closeDeviceModal();
     await loadUserDevices();
@@ -743,7 +743,7 @@ window.addDevice = async function() {
     
   } catch (error) {
     console.error('❌ Erro ao adicionar:', error);
-    showMessage(`❌ ${error.message}`, 'error');
+    showNotification(`❌ ${error.message}`, 'error');
   } finally {
     if (confirmBtn) {
       confirmBtn.disabled = false;
@@ -766,7 +766,7 @@ window.configureDevice = function(deviceId) {
       block: 'start'
     });
     
-    showMessage('Dispositivo selecionado para configuração', 'success');
+    showNotification('Dispositivo selecionado para configuração', 'success');
   }
 };
 
@@ -798,7 +798,7 @@ window.removeDevice = async function(deviceId) {
     await remove(deviceRef);
     
     console.log('✅ Dispositivo removido');
-    showMessage(`✅ Dispositivo "${device.name}" removido com sucesso!`, 'success');
+    showNotification(`✅ Dispositivo "${device.name}" removido com sucesso!`, 'success');
     
     await loadUserDevices();
     renderDevicesList();
@@ -825,7 +825,7 @@ window.removeDevice = async function(deviceId) {
     
   } catch (error) {
     console.error('Erro ao remover:', error);
-    showMessage('❌ Erro ao remover dispositivo', 'error');
+    showNotification('❌ Erro ao remover dispositivo', 'error');
   }
 };
 
@@ -857,7 +857,7 @@ async function loadSchedules() {
     
   } catch (error) {
     console.error('Erro ao carregar agendamentos:', error);
-    showMessage('Erro ao carregar agendamentos', 'error');
+    showNotification('Erro ao carregar agendamentos', 'error');
   }
 }
 
@@ -926,7 +926,7 @@ function openScheduleModal(editMode = false, schedule = null) {
   const title = document.getElementById('modalTitle');
   
   if (!modal) {
-    showMessage('Erro: Modal não encontrado', 'error');
+    showNotification('Erro: Modal não encontrado', 'error');
     return;
   }
   
@@ -995,17 +995,17 @@ async function saveSchedule() {
   const days = Array.from(dayCheckboxes).map(cb => cb.value);
   
   if (!deviceId) {
-    showMessage('⚠️ Selecione um dispositivo', 'error');
+    showNotification('⚠️ Selecione um dispositivo', 'error');
     return;
   }
   
   if (!start || !end) {
-    showMessage('⚠️ Defina horário de início e fim', 'error');
+    showNotification('⚠️ Defina horário de início e fim', 'error');
     return;
   }
   
   if (days.length === 0) {
-    showMessage('⚠️ Selecione pelo menos um dia da semana', 'error');
+    showNotification('⚠️ Selecione pelo menos um dia da semana', 'error');
     return;
   }
   
@@ -1029,14 +1029,14 @@ async function saveSchedule() {
       // Editar existente
       const scheduleRef = ref(database, `users/${currentUser.userId}/schedules/${currentEditingScheduleId}`);
       await update(scheduleRef, scheduleData);
-      showMessage('✅ Agendamento atualizado com sucesso!', 'success');
+      showNotification('✅ Agendamento atualizado com sucesso!', 'success');
     } else {
       // Criar novo
       scheduleData.createdAt = new Date().toISOString();
       const schedulesRef = ref(database, `users/${currentUser.userId}/schedules`);
       const newScheduleRef = push(schedulesRef);
       await set(newScheduleRef, scheduleData);
-      showMessage('✅ Agendamento criado com sucesso!', 'success');
+      showNotification('✅ Agendamento criado com sucesso!', 'success');
     }
     
     closeScheduleModal();
@@ -1045,7 +1045,7 @@ async function saveSchedule() {
     
   } catch (error) {
     console.error('Erro ao salvar agendamento:', error);
-    showMessage('❌ Erro ao salvar agendamento', 'error');
+    showNotification('❌ Erro ao salvar agendamento', 'error');
   } finally {
     if (saveBtn) {
       saveBtn.disabled = false;
@@ -1069,7 +1069,7 @@ window.toggleScheduleActive = async function(scheduleId) {
   
   const schedule = userSchedules.find(s => s.id === scheduleId);
   if (!schedule) {
-    showMessage('❌ Agendamento não encontrado', 'error');
+    showNotification('❌ Agendamento não encontrado', 'error');
     return;
   }
   
@@ -1081,7 +1081,7 @@ window.toggleScheduleActive = async function(scheduleId) {
       updatedAt: new Date().toISOString()
     });
     
-    showMessage(
+    showNotification(
       newActiveState ? '✅ Agendamento ativado!' : '⏸️ Agendamento desativado!', 
       'success'
     );
@@ -1091,7 +1091,7 @@ window.toggleScheduleActive = async function(scheduleId) {
     
   } catch (error) {
     console.error('Erro ao alternar status:', error);
-    showMessage('❌ Erro ao alterar status do agendamento', 'error');
+    showNotification('❌ Erro ao alterar status do agendamento', 'error');
   }
 };
 
@@ -1119,14 +1119,14 @@ window.deleteSchedule = async function(scheduleId) {
     await remove(scheduleRef);
     
     console.log('✅ Agendamento excluído');
-    showMessage('✅ Agendamento excluído com sucesso!', 'success');
+    showNotification('✅ Agendamento excluído com sucesso!', 'success');
     
     await loadSchedules();
     renderSchedulesList();
     
   } catch (error) {
     console.error('Erro ao excluir:', error);
-    showMessage('❌ Erro ao excluir agendamento', 'error');
+    showNotification('❌ Erro ao excluir agendamento', 'error');
   }
 };
 

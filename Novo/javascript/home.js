@@ -87,12 +87,12 @@ document.addEventListener('DOMContentLoaded', async () => {
                 console.log('✅ Dashboard carregado com sucesso!');
             } catch (error) {
                 console.error('❌ Erro na inicialização:', error);
-                showMessage('Erro na inicialização do sistema', 'error');
+                showNotification('Erro na inicialização do sistema', 'error');
             }
         } else if (attempts >= maxAttempts) {
             clearInterval(waitForSession);
             console.error('❌ Sessão não encontrada após 20 tentativas');
-            showMessage('Sessão expirada. Redirecionando...', 'error');
+            showNotification('Sessão expirada. Redirecionando...', 'error');
             setTimeout(() => redirectToLogin(), 2000);
         }
     }, 500); // Tentar a cada 500ms
@@ -369,7 +369,7 @@ async function getWeatherData() {
     
   } catch (error) {
     console.error('❌ Erro ao obter dados meteorológicos:', error);
-    showMessage('Erro ao carregar dados meteorológicos. Usando dados de exemplo.', 'warning');
+    showNotification('Erro ao carregar dados meteorológicos. Usando dados de exemplo.', 'warning');
     useSimulatedWeatherData();
     updateLocationDisplay(`${userAddress.cidade}, ${userAddress.estado}`);
   }
@@ -518,7 +518,7 @@ async function loadUserDevices() {
     
   } catch (error) {
     console.error('❌ Erro ao carregar dispositivos:', error);
-    showMessage('Erro ao carregar dispositivos: ' + error.message, 'error');
+    showNotification('Erro ao carregar dispositivos: ' + error.message, 'error');
   }
 }
 
@@ -681,7 +681,7 @@ async function toggleRelay() {
   const newState = relaySwitch.checked;
 
   if (!currentActiveDevice || !currentActiveDevice.arduinoId) {
-    showMessage('Nenhum dispositivo Arduino configurado!', 'error');
+    showNotification('Nenhum dispositivo Arduino configurado!', 'error');
     relaySwitch.checked = false;
     return;
   }
@@ -718,14 +718,14 @@ async function toggleRelay() {
     currentActiveDevice.lastUpdated = currentTime;
 
     console.log('✅ Estado do Arduino e Device atualizados:', newState);
-    showMessage(
+    showNotification(
       `${currentActiveDevice.name} ${newState ? 'LIGADO' : 'DESLIGADO'} com sucesso!`,
       'success'
     );
 
   } catch (error) {
     console.error('❌ Erro ao controlar Arduino:', error);
-    showMessage('Erro ao alterar estado do sistema!', 'error');
+    showNotification('Erro ao alterar estado do sistema!', 'error');
     relaySwitch.checked = !newState;
   } finally {
     relaySwitch.disabled = false;
@@ -983,7 +983,7 @@ function redirectToLogin() {
 }
 
 // Sistema de mensagens otimizado
-function showMessage(text, type) {
+function showNotification(text, type) {
   const msgContainer = document.getElementById('messageContainer');
   if (!msgContainer) {
     console.log(`📢 Mensagem (${type}):`, text);
@@ -1178,7 +1178,7 @@ function initializeRelayButtonControl() {
     relaySwitch.addEventListener('click', (e) => {
       if (relaySwitch.disabled) {
         e.preventDefault();
-        showMessage('⚠️ ESP8266 está offline! Aguarde a reconexão para controlar o sistema.', 'warning');
+        showNotification('⚠️ ESP8266 está offline! Aguarde a reconexão para controlar o sistema.', 'warning');
       }
     });
   }
@@ -1187,6 +1187,200 @@ function initializeRelayButtonControl() {
 if (window.location.hostname !== 'localhost') {
     console.log = () => {};
 }
+// 🔔 SISTEMA UNIFICADO DE NOTIFICAÇÕES
+class NotificationSystem {
+    constructor() {
+        this.notifications = [];
+        this.container = null;
+        this.init();
+    }
+
+    init() {
+        // Criar container de toasts se não existir
+        if (!document.getElementById('toast-container')) {
+            this.container = document.createElement('div');
+            this.container.id = 'toast-container';
+            this.container.className = 'toast-container';
+            document.body.appendChild(this.container);
+        } else {
+            this.container = document.getElementById('toast-container');
+        }
+    }
+
+    // Ícones SVG
+    getIcon(type) {
+        const icons = {
+            success: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 20px; height: 20px;">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>`,
+            error: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 20px; height: 20px;">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="15" y1="9" x2="9" y2="15"></line>
+                <line x1="9" y1="9" x2="15" y2="15"></line>
+            </svg>`,
+            warning: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 20px; height: 20px;">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>`,
+            info: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 20px; height: 20px;">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>`
+        };
+        return icons[type] || icons.info;
+    }
+
+    // Mostrar toast
+    show(message, type = 'info', duration = 5000) {
+        const id = Date.now();
+        
+        // Criar toast
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.dataset.id = id;
+        
+        toast.innerHTML = `
+            <div class="toast-icon">
+                ${this.getIcon(type)}
+            </div>
+            <div class="toast-content">
+                <div class="toast-title">${this.getTitle(type)}</div>
+                <div class="toast-message">${message}</div>
+            </div>
+            <button class="toast-close" aria-label="Fechar">×</button>
+        `;
+
+        // Adicionar ao container
+        this.container.appendChild(toast);
+
+        // Salvar na lista de notificações
+        const notification = {
+            id,
+            message,
+            type,
+            time: new Date(),
+            read: false
+        };
+        this.notifications.unshift(notification);
+
+        // Adicionar ao painel de notificações
+        this.addToPanel(notification);
+
+        // Eventos
+        const closeBtn = toast.querySelector('.toast-close');
+        closeBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this.removeToast(toast);
+        });
+
+        // Clicar no toast abre o painel
+        toast.addEventListener('click', () => {
+            this.openNotificationPanel();
+            this.removeToast(toast);
+        });
+
+        // Auto-remover
+        setTimeout(() => {
+            this.removeToast(toast);
+        }, duration);
+    }
+
+    // Remover toast
+    removeToast(toast) {
+        if (!toast || !toast.parentNode) return;
+        
+        toast.style.animation = 'slideOutRight 0.4s ease-out';
+        setTimeout(() => {
+            if (toast.parentNode) {
+                toast.parentNode.removeChild(toast);
+            }
+        }, 400);
+    }
+
+    // Título baseado no tipo
+    getTitle(type) {
+        const titles = {
+            success: 'Sucesso!',
+            error: 'Erro!',
+            warning: 'Atenção!',
+            info: 'Informação'
+        };
+        return titles[type] || 'Notificação';
+    }
+
+    // Adicionar ao painel de notificações
+    addToPanel(notification) {
+        const panel = document.querySelector('.notification-list');
+        if (!panel) return;
+
+        const item = document.createElement('div');
+        item.className = 'notification-item unread';
+        item.dataset.id = notification.id;
+
+        const timeStr = this.formatTime(notification.time);
+
+        item.innerHTML = `
+            <div class="notification-icon ${notification.type}">
+                ${this.getIcon(notification.type)}
+            </div>
+            <div class="notification-content">
+                <div class="notification-title">${this.getTitle(notification.type)}</div>
+                <div class="notification-text">${notification.message}</div>
+                <div class="notification-time">${timeStr}</div>
+            </div>
+        `;
+
+        // Adicionar no topo da lista
+        panel.insertBefore(item, panel.firstChild);
+
+        // Atualizar badge
+        this.updateBadge();
+    }
+
+    // Abrir painel de notificações
+    openNotificationPanel() {
+        const panel = document.querySelector('.notification-panel');
+        if (panel) {
+            panel.classList.add('active');
+        }
+    }
+
+    // Atualizar badge de contador
+    updateBadge() {
+        const badge = document.querySelector('.notification-badge');
+        if (!badge) return;
+
+        const unreadCount = this.notifications.filter(n => !n.read).length;
+        badge.textContent = unreadCount;
+        badge.style.display = unreadCount > 0 ? 'flex' : 'none';
+    }
+
+    // Formatar tempo
+    formatTime(date) {
+        const now = new Date();
+        const diff = Math.floor((now - date) / 1000);
+
+        if (diff < 60) return 'Agora mesmo';
+        if (diff < 3600) return `${Math.floor(diff / 60)} min atrás`;
+        if (diff < 86400) return `${Math.floor(diff / 3600)} h atrás`;
+        return date.toLocaleDateString('pt-BR');
+    }
+}
+
+// ⭐ Criar instância global
+window.notificationSystem = new NotificationSystem();
+
+// ⭐ Função global simplificada (substituir todas as showNotification)
+window.showNotification = (message, type = 'info') => {
+    window.notificationSystem.show(message, type);
+};
+
+// ⭐ Aliases para compatibilidade
+window.showNotification = window.showNotification;
+window.showNotification = window.showNotification;
 
 
 console.log('✅ Sistema de monitoramento visual inicializado');

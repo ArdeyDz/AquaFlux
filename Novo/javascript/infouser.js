@@ -110,12 +110,12 @@ async function loadUserData() {
       loadDevices(firebaseUserData);
     } else {
       console.error('Dados do usuário não encontrados no servidor');
-      showMessage('Dados do usuário não encontrados no servidor', 'error');
+      showNotification('Dados do usuário não encontrados no servidor', 'error');
     }
     
   } catch (error) {
     console.error('Erro ao carregar dados:', error);
-    showMessage('Erro ao carregar informações do usuário', 'error');
+    showNotification('Erro ao carregar informações do usuário', 'error');
   }
 }
 
@@ -506,7 +506,7 @@ async function saveBasicInfoHandler() {
     
     // Validações
     if (!updateData.nome) {
-      showMessage('Nome completo é obrigatório!', 'error');
+      showNotification('Nome completo é obrigatório!', 'error');
       return;
     }
     
@@ -521,7 +521,7 @@ async function saveBasicInfoHandler() {
       const age = today.getFullYear() - birthDateObj.getFullYear();
       
       if (age < 13 || age > 120) {
-        showMessage('Data de nascimento inválida!', 'error');
+        showNotification('Data de nascimento inválida!', 'error');
         return;
       }
     }
@@ -546,11 +546,11 @@ async function saveBasicInfoHandler() {
     // Sair do modo de edição
     cancelBasicInfoEdit();
     
-    showMessage('Informações básicas atualizadas com sucesso!', 'success');
+    showNotification('Informações básicas atualizadas com sucesso!', 'success');
     
   } catch (error) {
     console.error('Erro ao salvar informações básicas:', error);
-    showMessage('Erro ao salvar informações: ' + error.message, 'error');
+    showNotification('Erro ao salvar informações: ' + error.message, 'error');
   }
 }
 
@@ -580,7 +580,7 @@ async function saveAddress() {
     
     // Validação básica
     if (addressData.endereco.cep && addressData.endereco.cep.replace(/\D/g, '').length !== 8) {
-      showMessage('CEP deve ter 8 dígitos!', 'error');
+      showNotification('CEP deve ter 8 dígitos!', 'error');
       return;
     }
     
@@ -592,11 +592,11 @@ async function saveAddress() {
       firebaseUserData.endereco = addressData.endereco;
     }
     
-    showMessage('Endereço salvo com sucesso!', 'success');
+    showNotification('Endereço salvo com sucesso!', 'success');
     
   } catch (error) {
     console.error('Erro ao salvar endereço:', error);
-    showMessage('Erro ao salvar endereço: ' + error.message, 'error');
+    showNotification('Erro ao salvar endereço: ' + error.message, 'error');
   }
 }
 
@@ -624,11 +624,11 @@ async function savePreferences() {
       firebaseUserData.preferencias = preferencesData.preferencias;
     }
     
-    showMessage('Preferências salvas com sucesso!', 'success');
+    showNotification('Preferências salvas com sucesso!', 'success');
     
   } catch (error) {
     console.error('Erro ao salvar preferências:', error);
-    showMessage('Erro ao salvar preferências: ' + error.message, 'error');
+    showNotification('Erro ao salvar preferências: ' + error.message, 'error');
   }
 }
 
@@ -645,7 +645,7 @@ async function lookupCEP() {
     const data = await response.json();
     
     if (data.erro) {
-      showMessage('CEP não encontrado!', 'error');
+      showNotification('CEP não encontrado!', 'error');
       return;
     }
     
@@ -660,11 +660,11 @@ async function lookupCEP() {
     if (city) city.value = data.localidade || '';
     if (state) state.value = data.uf || '';
     
-    showMessage('Endereço preenchido automaticamente!', 'success');
+    showNotification('Endereço preenchido automaticamente!', 'success');
     
   } catch (error) {
     console.error('Erro ao buscar CEP:', error);
-    showMessage('Erro ao buscar CEP', 'error');
+    showNotification('Erro ao buscar CEP', 'error');
   }
 }
 
@@ -715,17 +715,17 @@ async function changePassword() {
   const confirmPass = confirmPassword?.value || '';
   
   if (!currentPass || !newPass || !confirmPass) {
-    showMessage('Preencha todos os campos de senha!', 'error');
+    showNotification('Preencha todos os campos de senha!', 'error');
     return;
   }
   
   if (newPass !== confirmPass) {
-    showMessage('Nova senha e confirmação não coincidem!', 'error');
+    showNotification('Nova senha e confirmação não coincidem!', 'error');
     return;
   }
   
   if (!senhaForte(newPass)) {
-    showMessage('A nova senha deve conter pelo menos 1 letra maiúscula, 1 número e 1 caractere especial!', 'error');
+    showNotification('A nova senha deve conter pelo menos 1 letra maiúscula, 1 número e 1 caractere especial!', 'error');
     return;
   }
   
@@ -735,7 +735,7 @@ async function changePassword() {
     const snapshot = await get(userRef);
     
     if (!snapshot.exists() || snapshot.val().senha !== currentPass) {
-      showMessage('Senha atual incorreta!', 'error');
+      showNotification('Senha atual incorreta!', 'error');
       return;
     }
     
@@ -743,11 +743,11 @@ async function changePassword() {
     await update(userRef, { senha: newPass });
     
     closePasswordModalHandler();
-    showMessage('Senha alterada com sucesso!', 'success');
+    showNotification('Senha alterada com sucesso!', 'success');
     
   } catch (error) {
     console.error('Erro ao alterar senha:', error);
-    showMessage('Erro ao alterar senha: ' + error.message, 'error');
+    showNotification('Erro ao alterar senha: ' + error.message, 'error');
   }
 }
 
@@ -818,7 +818,7 @@ async function sendSupportMessage() {
   const message = supportMessage?.value.trim() || '';
   
   if (!message) {
-    showMessage('Digite uma mensagem!', 'error');
+    showNotification('Digite uma mensagem!', 'error');
     return;
   }
   
@@ -835,11 +835,11 @@ async function sendSupportMessage() {
     });
     
     closeSupportModalHandler();
-    showMessage('Mensagem enviada com sucesso! Entraremos em contato em breve.', 'success');
+    showNotification('Mensagem enviada com sucesso! Entraremos em contato em breve.', 'success');
     
   } catch (error) {
     console.error('Erro ao enviar mensagem de suporte:', error);
-    showMessage('Erro ao enviar mensagem. Tente novamente.', 'error');
+    showNotification('Erro ao enviar mensagem. Tente novamente.', 'error');
   }
 }
 
@@ -850,7 +850,7 @@ function confirmDeleteAccount() {
   if (confirmMessage === 'EXCLUIR') {
     deleteAccount();
   } else if (confirmMessage !== null) {
-    showMessage('Texto de confirmação incorreto. Exclusão cancelada.', 'error');
+    showNotification('Texto de confirmação incorreto. Exclusão cancelada.', 'error');
   }
 }
 
@@ -864,7 +864,7 @@ async function deleteAccount() {
     // Limpar dados locais
     localStorage.removeItem('aquaflux_user_data');
     
-    showMessage('Conta excluída com sucesso. Redirecionando...', 'success');
+    showNotification('Conta excluída com sucesso. Redirecionando...', 'success');
     
     setTimeout(() => {
       window.location.href = 'index.html';
@@ -872,7 +872,7 @@ async function deleteAccount() {
     
   } catch (error) {
     console.error('Erro ao excluir conta:', error);
-    showMessage('Erro ao excluir conta: ' + error.message, 'error');
+    showNotification('Erro ao excluir conta: ' + error.message, 'error');
   }
 }
 
@@ -882,7 +882,7 @@ function logout() {
   // Limpar dados locais
   localStorage.removeItem('aquaflux_user_data');
   
-  showMessage('Logout realizado com sucesso!', 'success');
+  showNotification('Logout realizado com sucesso!', 'success');
   
   setTimeout(() => {
     window.location.href = 'index.html';
@@ -918,7 +918,7 @@ function senhaForte(senha) {
   return regex.test(senha);
 }
 
-function showMessage(text, type = 'info') {
+function showNotification(text, type = 'info') {
   // Remover mensagem anterior se existir
   const existingMessage = document.querySelector('.message');
   if (existingMessage) {

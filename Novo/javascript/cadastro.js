@@ -153,7 +153,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
       // Verificar se os termos foram aceitos
       if (!acceptTerms || !acceptTerms.checked) {
-        showMessage('Você precisa aceitar os Termos de Uso para continuar.', 'error');
+        showNotification('Você precisa aceitar os Termos de Uso para continuar.', 'error');
         return;
       }
 
@@ -166,22 +166,22 @@ window.addEventListener('DOMContentLoaded', () => {
 
       // Validações básicas
       if (!nome || !documento || !email || !telefone || !senha) {
-        showMessage('Preencha todos os campos!', 'error');
+        showNotification('Preencha todos os campos!', 'error');
         return;
       }
 
       if (!validarEmail(email)) {
-        showMessage('Formato de e-mail inválido!', 'error');
+        showNotification('Formato de e-mail inválido!', 'error');
         return;
       }
 
       if (senha.length < 6) {
-        showMessage('A senha deve ter pelo menos 6 caracteres!', 'error');
+        showNotification('A senha deve ter pelo menos 6 caracteres!', 'error');
         return;
       }
 
       if (!senhaForte(senha)) {
-        showMessage('A senha deve conter pelo menos 1 letra maiúscula, 1 número e 1 caractere especial!', 'error');
+        showNotification('A senha deve conter pelo menos 1 letra maiúscula, 1 número e 1 caractere especial!', 'error');
         return;
       }
 
@@ -191,26 +191,26 @@ window.addEventListener('DOMContentLoaded', () => {
       // Validar CPF/CNPJ
       if (tipoCadastro === 'pessoal') {
         if (docNumbers.length !== 11) {
-          showMessage('CPF deve conter 11 dígitos!', 'error');
+          showNotification('CPF deve conter 11 dígitos!', 'error');
           return;
         }
         if (!validarCPF(docNumbers)) {
-          showMessage('CPF inválido!', 'error');
+          showNotification('CPF inválido!', 'error');
           return;
         }
       } else {
         if (docNumbers.length !== 14) {
-          showMessage('CNPJ deve conter 14 dígitos!', 'error');
+          showNotification('CNPJ deve conter 14 dígitos!', 'error');
           return;
         }
         if (!validarCNPJ(docNumbers)) {
-          showMessage('CNPJ inválido!', 'error');
+          showNotification('CNPJ inválido!', 'error');
           return;
         }
       }
 
       if (!validarTelefone(phoneNumbers)) {
-        showMessage('Telefone inválido!', 'error');
+        showNotification('Telefone inválido!', 'error');
         return;
       }
 
@@ -226,7 +226,7 @@ window.addEventListener('DOMContentLoaded', () => {
           const users = allUsersSnapshot.val();
           for (const key in users) {
             if (users[key].documento === docNumbers) {
-              showMessage('CPF/CNPJ já cadastrado!', 'error');
+              showNotification('CPF/CNPJ já cadastrado!', 'error');
               submitBtn.disabled = !acceptTerms.checked;
               submitBtn.innerHTML = 'Cadastrar';
               return;
@@ -244,7 +244,7 @@ window.addEventListener('DOMContentLoaded', () => {
           console.log('E-mail de verificação enviado com sucesso');
         } catch (emailError) {
           console.error('Erro ao enviar e-mail de verificação:', emailError);
-          showMessage('Conta criada, mas houve um problema ao enviar o e-mail de verificação. Tente reenviá-lo mais tarde.', 'warning');
+          showNotification('Conta criada, mas houve um problema ao enviar o e-mail de verificação. Tente reenviá-lo mais tarde.', 'warning');
         }
 
         // PASSO 4: Salvar dados extras no Realtime Database
@@ -258,7 +258,7 @@ window.addEventListener('DOMContentLoaded', () => {
           ativo: true
         });
 
-        showMessage('Cadastro realizado com sucesso! Enviamos um e-mail de verificação.', 'success');
+        showNotification('Cadastro realizado com sucesso! Enviamos um e-mail de verificação.', 'success');
 
         // Mostrar overlay com instruções
         const overlay = document.getElementById('emailVerifyOverlay');
@@ -291,7 +291,7 @@ window.addEventListener('DOMContentLoaded', () => {
           errorMessage += error.message;
         }
 
-        showMessage(errorMessage, 'error');
+        showNotification(errorMessage, 'error');
       } finally {
         submitBtn.disabled = !acceptTerms.checked;
         submitBtn.innerHTML = 'Cadastrar';
@@ -299,7 +299,7 @@ window.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  function showMessage(text, type) {
+  function showNotification(text, type) {
     const msg = document.getElementById('msg');
     if (msg) {
         msg.textContent = text;

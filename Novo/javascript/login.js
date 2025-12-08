@@ -177,7 +177,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
     if (!usuario || !senha) {
-      showMessage('Preencha todos os campos!', 'error');
+      showNotification('Preencha todos os campos!', 'error');
       return;
     }
 
@@ -185,14 +185,14 @@ document.addEventListener('DOMContentLoaded', () => {
     // VALIDAÇÃO: APENAS CPF OU CNPJ
     const cleanInputDocumento = usuario.replace(/\D/g, '');
     if (cleanInputDocumento.length !== 11 && cleanInputDocumento.length !== 14) {
-      showMessage('Digite um CPF (11 dígitos) ou CNPJ (14 dígitos) válido!', 'error');
+      showNotification('Digite um CPF (11 dígitos) ou CNPJ (14 dígitos) válido!', 'error');
       return;
     }
 
 
     // Validar formato básico para evitar sequências iguais
     if (/^(\d)\1+$/.test(cleanInputDocumento)) {
-      showMessage('CPF/CNPJ inválido! Não é possível ter todos os dígitos iguais.', 'error');
+      showNotification('CPF/CNPJ inválido! Não é possível ter todos os dígitos iguais.', 'error');
       return;
     }
 
@@ -210,7 +210,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
       if (!snapshot.exists()) {
-        showMessage('Nenhum usuário encontrado no sistema!', 'error');
+        showNotification('Nenhum usuário encontrado no sistema!', 'error');
         return;
       }
 
@@ -241,7 +241,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
       if (!userFound || !emailFound) {
-        showMessage('CPF/CNPJ não encontrado no sistema!', 'error');
+        showNotification('CPF/CNPJ não encontrado no sistema!', 'error');
         return;
       }
 
@@ -264,14 +264,14 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
 
-        showMessage(errorMsg, 'error');
+        showNotification(errorMsg, 'error');
         return;
       }
 
 
       // BLOQUEAR LOGIN SE E-MAIL NÃO VERIFICADO
       if (!userCredential.user.emailVerified) {
-        showMessage('Você precisa verificar seu e-mail antes de fazer login! Verifique sua caixa de entrada e spam.', 'error');
+        showNotification('Você precisa verificar seu e-mail antes de fazer login! Verifique sua caixa de entrada e spam.', 'error');
         // Deslogar o usuário
         await auth.signOut();
         return;
@@ -279,7 +279,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
       if (!userFound.ativo) {
-        showMessage('Conta desativada. Entre em contato com o suporte.', 'error');
+        showNotification('Conta desativada. Entre em contato com o suporte.', 'error');
         return;
       }
 
@@ -294,7 +294,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
       console.log('Login bem-sucedido! Contador atualizado:', currentLogins + 1);
-      showMessage('Login realizado com sucesso! Redirecionando...', 'success');
+      showNotification('Login realizado com sucesso! Redirecionando...', 'success');
 
 
       // SALVAR COM CHAVE ÚNICA E CONSISTENTE
@@ -322,7 +322,7 @@ console.log('✅ Sessão salva com chave aquaflux-userdata:', userData);
 
     } catch (error) {
       console.error('Erro no login:', error);
-      showMessage('Erro ao fazer login: ' + error.message, 'error');
+      showNotification('Erro ao fazer login: ' + error.message, 'error');
     } finally {
       submitBtn.disabled = false;
       submitBtn.innerHTML = 'Entrar';
@@ -330,7 +330,7 @@ console.log('✅ Sessão salva com chave aquaflux-userdata:', userData);
   });
 
 
-  function showMessage(text, type) {
+  function showNotification(text, type) {
     msg.innerHTML = `<div class="alert ${type}">${text}</div>`;
     if (type === 'error') {
       setTimeout(() => {
