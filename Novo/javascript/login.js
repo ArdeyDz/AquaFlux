@@ -310,7 +310,7 @@ document.addEventListener('DOMContentLoaded', () => {
       };
 
 
-      localStorage.setItem('aquaflux_user_data', JSON.stringify(userData));
+    localStorage.setItem('aquaflux-userdata', JSON.stringify(userData)); // ✅ COM HÍFEN
       console.log('Dados salvos no localStorage:', userData);
 
 
