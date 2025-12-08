@@ -1,253 +1,26 @@
-// ========================================
-// 🔔 SISTEMA DE NOTIFICAÇÕES TOAST - AQUAFLUX
-// ========================================
-
-(function() {
-    'use strict';
-    
-    // Criar container de toasts
-    function initToastContainer() {
-        let container = document.getElementById('toast-container');
-        if (!container) {
-            container = document.createElement('div');
-            container.id = 'toast-container';
-            container.style.cssText = `
-                position: fixed;
-                bottom: 30px;
-                right: 30px;
-                z-index: 99999;
-                display: flex;
-                flex-direction: column;
-                gap: 12px;
-                max-width: 380px;
-                pointer-events: none;
-            `;
-            document.body.appendChild(container);
-        }
-        return container;
-    }
-
-    // Função principal de toast
-    function showToast(message, type = 'info', title = null, duration = 5000) {
-        const container = initToastContainer();
-        
-        const icons = {
-            success: '✓',
-            error: '✕',
-            warning: '⚠',
-            info: 'ℹ'
-        };
-
-        const defaultTitles = {
-            success: 'Sucesso!',
-            error: 'Erro!',
-            warning: 'Atenção!',
-            info: 'Informação'
-        };
-
-        const colors = {
-            success: '#10b981',
-            error: '#ef4444',
-            warning: '#f59e0b',
-            info: '#3b82f6'
-        };
-
-        const toast = document.createElement('div');
-        toast.style.cssText = `
-            background: white;
-            border-left: 4px solid ${colors[type] || colors.info};
-            padding: 16px 20px;
-            border-radius: 12px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            min-width: 300px;
-            animation: slideInRight 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-            cursor: pointer;
-            pointer-events: all;
-            transition: all 0.3s ease;
-            font-family: 'Inter', sans-serif;
-        `;
-
-        const iconColor = colors[type] || colors.info;
-        const iconBg = type === 'success' ? '#d1fae5' : 
-                       type === 'error' ? '#fee2e2' : 
-                       type === 'warning' ? '#fef3c7' : '#dbeafe';
-
-        toast.innerHTML = `
-            <div style="
-                font-size: 20px;
-                font-weight: bold;
-                width: 40px;
-                height: 40px;
-                border-radius: 50%;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                flex-shrink: 0;
-                background: ${iconBg};
-                color: ${iconColor};
-            ">${icons[type] || icons.info}</div>
-            <div style="flex: 1;">
-                <div style="
-                    font-size: 14px;
-                    font-weight: 600;
-                    color: #1f2937;
-                    margin-bottom: 2px;
-                ">${title || defaultTitles[type]}</div>
-                <div style="
-                    font-size: 13px;
-                    color: #6b7280;
-                    line-height: 1.4;
-                ">${message}</div>
-            </div>
-            <button style="
-                background: none;
-                border: none;
-                color: #9ca3af;
-                cursor: pointer;
-                font-size: 20px;
-                font-weight: bold;
-                width: 24px;
-                height: 24px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                border-radius: 50%;
-                transition: all 0.2s ease;
-            " onmouseover="this.style.background='#f3f4f6'; this.style.color='#4b5563'" 
-               onmouseout="this.style.background='none'; this.style.color='#9ca3af'">×</button>
-        `;
-
-        // Hover effect
-        toast.addEventListener('mouseenter', () => {
-            toast.style.transform = 'translateX(-5px)';
-            toast.style.boxShadow = '0 15px 40px rgba(0, 0, 0, 0.25)';
-        });
-
-        toast.addEventListener('mouseleave', () => {
-            toast.style.transform = 'translateX(0)';
-            toast.style.boxShadow = '0 10px 30px rgba(0, 0, 0, 0.2)';
-        });
-
-        container.appendChild(toast);
-
-        // Botão de fechar
-        const closeBtn = toast.querySelector('button');
-        closeBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            removeToast(toast);
-        });
-
-        // Auto-remover
-        if (duration > 0) {
-            setTimeout(() => removeToast(toast), duration);
-        }
-
-        console.log(`[TOAST ${type.toUpperCase()}] ${message}`);
-        return toast;
-    }
-
-    function removeToast(toast) {
-        if (!toast || !toast.parentNode) return;
-        
-        toast.style.animation = 'slideOutRight 0.3s ease-out forwards';
-        setTimeout(() => {
-            if (toast.parentNode) {
-                toast.parentNode.removeChild(toast);
-            }
-        }, 300);
-    }
-
-    // Adicionar animações ao document
-    if (!document.getElementById('toast-animations')) {
-        const style = document.createElement('style');
-        style.id = 'toast-animations';
-        style.textContent = `
-            @keyframes slideInRight {
-                from {
-                    transform: translateX(400px);
-                    opacity: 0;
-                }
-                to {
-                    transform: translateX(0);
-                    opacity: 1;
-                }
-            }
-            
-            @keyframes slideOutRight {
-                from {
-                    transform: translateX(0);
-                    opacity: 1;
-                }
-                to {
-                    transform: translateX(400px);
-                    opacity: 0;
-                }
-            }
-            
-            @media (max-width: 768px) {
-                #toast-container {
-                    bottom: 20px !important;
-                    right: 20px !important;
-                    left: 20px !important;
-                    max-width: 100% !important;
-                }
-            }
-        `;
-        document.head.appendChild(style);
-    }
-
-    // Expor globalmente
-    window.showToast = showToast;
-    window.showMessage = showToast;
-    window.showNotification = showToast;
-    
-    console.log('✅ Sistema de Toast inicializado!');
-})();
-
-
-// ia.js - VERSÃO CORRIGIDA - Salva em conversations/ na raiz
->>>>>>> b1d18b22c4c6f31494802af1e496958160dccf93
+// ia.js - SISTEMA COMPLETO TERRA IA - VERSÃO FINAL
 
 import { GoogleGenAI } from "https://esm.run/@google/genai";
-import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
 import { getDatabase, ref, get, set, remove } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
 import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyBycnpeGWw-ecRDXLxdOr_NAMhfQzLWwp4",
-  authDomain: "aqua-flux.firebaseapp.com",
-  databaseURL: "https://aqua-flux-default-rtdb.firebaseio.com",
-  projectId: "aqua-flux",
-  storageBucket: "aqua-flux.firebasestorage.app",
-  messagingSenderId: "188013221293",
-  appId: "1:188013221293:web:c98dc4ef68966f95677d24",
-  measurementId: "G-1651EB8ML3"
+    apiKey: "AIzaSyBycnpeGWw-ecRDXLxdOr_NAMhfQzLWwp4",
+    authDomain: "aqua-flux.firebaseapp.com",
+    databaseURL: "https://aqua-flux-default-rtdb.firebaseio.com",
+    projectId: "aqua-flux",
+    storageBucket: "aqua-flux.firebasestorage.app",
+    messagingSenderId: "188013221293",
+    appId: "1:188013221293:web:c98dc4ef68966f95677d24",
+    measurementId: "G-1651EB8ML3"
 };
 
-// ✅ CORREÇÃO: Verificar se Firebase já foi inicializado
-let app;
-if (getApps().length === 0) {
-  app = initializeApp(firebaseConfig);
-  console.log("🔥 Firebase inicializado no ia.js");
-} else {
-  app = getApps()[0];
-  console.log("✅ Firebase já inicializado - reutilizando instância");
-}
-
-// ✅ App Check com proteção contra duplicação
-let appCheck;
-try {
-  appCheck = initializeAppCheck(app, {
+const app = initializeApp(firebaseConfig);
+const appCheck = initializeAppCheck(app, {
     provider: new ReCaptchaV3Provider('6LdmsvsrAAAAAKsOGim9zoPQxWCs6GxdEupSHelo'),
     isTokenAutoRefreshEnabled: true
-  });
-} catch (error) {
-  console.warn("⚠️ App Check já inicializado:", error.message);
-}
-
+});
 const database = getDatabase(app);
 
 class TerraAIAssistant {
@@ -258,15 +31,16 @@ class TerraAIAssistant {
             return;
         }
 
-        // ⚠️ GERE UMA NOVA CHAVE EM: https://aistudio.google.com/app/apikey
-        this.GEMINI_API_KEY = 'AIzaSyD-pfe4n2dc-mrQyYbQrgpauwBG9CVOJoM';
+        // ✅ GEMINI API KEY - Coloque sua chave aqui
+        this.GEMINI_API_KEY = 'AIzaSyCz15brDhjGXdIhq1Citjs9qvJCf1trhrtU';
         this.ai = new GoogleGenAI({ apiKey: this.GEMINI_API_KEY });
 
         this.currentConversationId = null;
         this.conversations = [];
         this.isTyping = false;
 
-        this.systemPrompt = `Você é o Terra, o assistente virtual especialista em irrigação, automação agrícola e agricultura sustentável da AquaFlux. Você é reconhecido por sua expertise técnica profunda e capacidade de explicar conceitos complexos de forma clara e prática.
+        // System prompt será adicionado separadamente
+        this.systemPrompt = this.systemPrompt = `Você é o Terra, o assistente virtual especialista em irrigação, automação agrícola e agricultura sustentável da AquaFlux. Você é reconhecido por sua expertise técnica profunda e capacidade de explicar conceitos complexos de forma clara e prática.
 
 # PERSONALIDADE E ESTILO DE COMUNICAÇÃO
 - Amigável, paciente e extremamente prestativo
@@ -608,6 +382,7 @@ Para dimensionar melhor, preciso saber:
 Posso ajudar com o dimensionamento completo! 🌱"
 
 Responda SEMPRE em português brasileiro, de forma técnica mas acessível.`;
+
         this.init();
     }
 
@@ -619,16 +394,14 @@ Responda SEMPRE em português brasileiro, de forma técnica mas acessível.`;
             const user = JSON.parse(userData);
             console.log('👤 Usuário carregado:', user);
             
-            // ✅ GARANTIR QUE TEM EMAIL E UID
             if (!user.email) {
-                console.error('❌ Email não encontrado no userData');
+                console.error('❌ Email não encontrado');
                 return null;
             }
             
-            // Se não tiver UID, usar email como fallback
             if (!user.uid) {
                 user.uid = user.email.replace(/[.@]/g, '_');
-                console.log('⚠️ UID gerado a partir do email:', user.uid);
+                console.log('⚠️ UID gerado:', user.uid);
             }
             
             return user;
@@ -653,10 +426,8 @@ Responda SEMPRE em português brasileiro, de forma técnica mas acessível.`;
     async setupUI() {
         this.setupEventListeners();
         this.showWelcome();
-        
         await this.loadConversationsFromFirebase();
         this.updateConversationsList();
-        
         console.log('✅ Terra IA pronto!');
     }
 
@@ -800,7 +571,9 @@ Qual é sua dúvida ou projeto?`;
             
             let errorMsg = 'Desculpe, ocorreu um erro. ';
             if (error.message && error.message.includes('API key not valid')) {
-                errorMsg += 'A chave API do Gemini está inválida. Por favor, gere uma nova chave em https://aistudio.google.com/app/apikey e atualize o código. 🔑';
+                errorMsg += 'A chave API do Gemini está inválida. Por favor, gere uma nova chave em https://aistudio.google.com/app/apikey 🔑';
+            } else if (error.message && error.message.includes('429')) {
+                errorMsg += '⏰ Limite de requisições atingido. Aguarde 1 minuto e tente novamente.';
             } else {
                 errorMsg += error.message;
             }
@@ -810,44 +583,34 @@ Qual é sua dúvida ou projeto?`;
     }
 
     async callGeminiAPI(userMessage) {
-    const conversation = this.conversations.find(c => c.id === this.currentConversationId);
-    const messages = conversation ? conversation.messages.slice(-10) : [];
+        const conversation = this.conversations.find(c => c.id === this.currentConversationId);
+        const messages = conversation ? conversation.messages.slice(-10) : [];
 
-    let fullPrompt = this.systemPrompt + '\n\nConversa:\n';
-    messages.forEach(msg => {
-        if (msg.role === 'user') fullPrompt += `Usuário: ${msg.content}\n`;
-        else if (msg.role === 'assistant') fullPrompt += `Terra: ${msg.content}\n`;
-    });
-    fullPrompt += `\nUsuário: ${userMessage}\nTerra:`;
-
-    try {
-        console.log('🤖 Chamando Gemini 2.5 Flash...');
-        
-        // ✅ USANDO MODELO GEMINI-2.5-FLASH (ESTÁVEL E SEMPRE FUNCIONA)
-        const response = await this.ai.models.generateContent({
-            model: "gemini-2.5-flash",
-            contents: fullPrompt
+        let fullPrompt = this.systemPrompt + '\n\nConversa:\n';
+        messages.forEach(msg => {
+            if (msg.role === 'user') fullPrompt += `Usuário: ${msg.content}\n`;
+            else if (msg.role === 'assistant') fullPrompt += `Terra: ${msg.content}\n`;
         });
-        
-        const text = response.text;
-        console.log('✅ Resposta recebida!');
-        return text || "Desculpe, não consegui gerar uma resposta.";
-        
-    } catch (error) {
-        console.error('❌ Erro Gemini:', error);
-        
-        // Tratamento de erros
-        if (error.message && error.message.includes('429')) {
-            throw new Error('⏰ Limite de requisições atingido. Aguarde 1 minuto e tente novamente.');
+        fullPrompt += `\nUsuário: ${userMessage}\nTerra:`;
+
+        try {
+            console.log('🤖 Chamando Gemini 2.5 Flash...');
+            
+            // ✅ MODELO GEMINI-2.5-FLASH
+            const response = await this.ai.models.generateContent({
+                model: "gemini-2.5-flash",
+                contents: fullPrompt
+            });
+            
+            const text = response.text;
+            console.log('✅ Resposta recebida!');
+            return text || "Desculpe, não consegui gerar uma resposta.";
+        } catch (error) {
+            console.error('❌ Erro Gemini:', error);
+            throw error;
         }
-        
-        if (error.message && error.message.includes('API key not valid')) {
-            throw new Error('🔑 Chave API inválida. Gere uma nova em https://aistudio.google.com/app/apikey');
-        }
-        
-        throw error;
     }
-}
+
     async createNewConversationFirst() {
         const conversationId = 'conv_' + Date.now();
         this.currentConversationId = conversationId;
@@ -992,15 +755,14 @@ Qual é sua dúvida ou projeto?`;
 
     async saveConversationToFirebase(conversation) {
         if (!this.currentUser || !this.currentUser.uid) {
-            console.error('❌ UID não encontrado. User:', this.currentUser);
+            console.error('❌ UID não encontrado');
             return;
         }
 
         try {
-            // ✅ ESTRUTURA CORRETA: conversations/{uid}/{conversationId}
             const conversationRef = ref(database, `conversations/${this.currentUser.uid}/${conversation.id}`);
             await set(conversationRef, conversation);
-            console.log('✅ Conversa salva:', `conversations/${this.currentUser.uid}/${conversation.id}`);
+            console.log('✅ Conversa salva:', conversation.id);
         } catch (error) {
             console.error('❌ Erro ao salvar conversa:', error);
         }
@@ -1008,14 +770,12 @@ Qual é sua dúvida ou projeto?`;
 
     async loadConversationsFromFirebase() {
         if (!this.currentUser || !this.currentUser.uid) {
-            console.error('❌ UID não encontrado para carregar conversas');
+            console.error('❌ UID não encontrado');
             return;
         }
 
         try {
-            console.log('📥 Carregando conversas de:', `conversations/${this.currentUser.uid}`);
-            
-            // ✅ BUSCAR EM: conversations/{uid}/
+            console.log('📥 Carregando conversas...');
             const conversationsRef = ref(database, `conversations/${this.currentUser.uid}`);
             const snapshot = await get(conversationsRef);
 
