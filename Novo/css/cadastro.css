@@ -1,5 +1,316 @@
 /* General Reset and body setup */
 /* MODAL DE VERIFICAÇÃO DE E-MAIL - ESTILO MODERNO */
+
+body {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+body.visible {
+  opacity: 1;
+}
+
+
+/* Define altura e largura totais da página, sem margens ou padding */
+html, body {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+/* Corpo principal: centraliza conteúdo e define fonte e fundo */
+body {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;  /* centraliza horizontalmente */
+  align-items: center;      /* centraliza verticalmente */
+  background: #e5f1fb;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Container principal da tela de cadastro */
+.cadastro-wrapper {
+  display: flex;            /* divide em colunas lado a lado */
+  width: 100vw;
+  height: 100vh;            /* ocupa tela inteira */
+  max-width: none;          /* sem limite máximo de largura */
+  border-radius: 0;         /* sem cantos arredondados */
+  box-shadow: none;         /* sem sombra */
+  overflow: hidden;         /* esconde overflow que atrapalha */
+  background: white;        /* fundo branco */
+}
+
+/* Lado do formulário (esquerda ou direita dependendo da tela) */
+.form-side {
+  flex: 1;                  /* ocupa metade da tela */
+  background: white;
+  display: flex;
+  align-items: center;      /* alinhamento vertical */
+  justify-content: center;  /* alinhamento horizontal */
+  padding: 3rem 4rem;       /* espaçamento interno */
+  position: relative;       /* para posicionar botão X */
+  min-width: 360px;         /* largura mínima */
+  box-sizing: border-box;   /* inclui padding dentro da largura */
+}
+
+/* Botão X para fechar o formulário */
+.btn-sair {
+  position: absolute;       /* posicionado relativo ao pai */
+  top: 18px;
+  right: 18px;
+  border: none;
+  background: none;
+  font-size: 1.8rem;
+  font-weight: 700;
+  cursor: pointer;          /* cursor pointer para UX */
+  color: #2471A3;
+  transition: color 0.3s ease;
+  line-height: 1;
+  padding: 0;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;       /* botão redondo */
+}
+.btn-sair:hover {
+  color: #0d3b66;
+  background: #d1e7ff;
+}
+
+/* Container interno do formulário para alinhar itens */
+.container {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;  /* elementos um embaixo do outro */
+  align-items: stretch;    /* elementos ocupam largura cheia */
+  text-align: left;
+  gap: 16px;               /* distância natural entre elementos */
+  margin: 0 auto;          /* centraliza horizontalmente */
+  padding: 0;
+}
+
+/* Centraliza e estiliza o título e subtítulo da página */
+/* Área do logo com alinhamento centralizado */
+.logo {
+  text-align: center;
+  margin-bottom: 20px;
+}
+.FotoLogo {
+  width: 80px;
+  margin-bottom: -20px;
+}
+
+.logo h1 {
+  color: #26a7e1;
+  font-size: 2.8em;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.logo h2 {
+  color: #666;
+  font-size: 1.3em;
+  font-weight: normal;
+}
+
+
+
+/* Contêiner dos botões para tipo de cadastro */
+.tipo-cadastro {
+  display: flex;
+  justify-content: flex-start;  /* alinha os botões à esquerda */
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+/* Botões de opção para tipo de cadastro */
+.tipo-option {
+  flex: 1 1 auto;
+  min-width: 120px;
+  padding: 1rem 0;
+  border-radius: 16px;
+  border: 1px solid #a8c0e8;
+  background: white;
+  color: #2471A3;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  margin: 0;
+  text-align: center;
+}
+.tipo-option:last-child {
+  margin-left: auto; /* empurra o último botão para direita */
+}
+
+/* Estado ativo e hover para botões */
+.tipo-option.active,
+.tipo-option:hover {
+  background-color: #2471A3;
+  color: white;
+  border-color: #2471A3;
+}
+
+/* Grupos de formulário para espaçamento */
+.form-group {
+  margin-bottom: 18px;
+  margin-right: 30px;
+}
+
+/* Estilos para campos de entrada de dados */
+input {
+  width: 100%;
+  padding: 14px 18px;
+  border: 1.8px solid #7ea0e9;
+  border-radius: 16px;
+  font-size: 1rem;
+  color: #1a3d7c;
+  transition: border-color 0.3s ease;
+}
+input::placeholder {
+  color: #aac3f8;
+}
+input:focus {
+  outline: none;
+  border-color: #1a3d7c;
+}
+
+/* Botão de envio do formulário */
+.btn-primary {
+  width: 100%;
+  min-height: 48px;
+  font-size: 1.18rem;
+  font-weight: 700;
+  border-radius: 20px;
+  margin-top: 22px;
+  margin-left: 0;
+  margin-bottom: 0;
+  background: #2471A3;
+  border: 2px solid #3893d3;
+  color: #fff;
+  box-sizing: border-box;
+  transition: background 0.18s, border-color 0.18s;
+}
+.btn-primary:hover {
+  background-color: #1a3d7c;
+}
+
+/* Área para link de login abaixo do formulário */
+.login-link {
+  margin-top: 10px;
+  text-align: center;
+}
+.login-link a {
+  color: #2471A3;
+  text-decoration: none;
+  font-weight: 600;
+}
+.login-link a:hover {
+  text-decoration: underline;
+}
+
+/* Lado direito com fundo azul e ondas animadas */
+.project-side {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(160deg, #1a3d7c 0%, #4091f7 100%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  color: white;
+  font-weight: 700;
+  font-size: 2rem;
+  padding: 2rem;
+  user-select: none;
+  height: 100%;
+  flex: 1;
+}
+
+/* SVG das ondas */
+.waves {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  left: 0;
+  overflow: visible;
+  z-index: 0;
+}
+
+/* Estilo das ondas - animação e posicionamento */
+.waves path {
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+  transform-origin: center bottom;
+}
+
+/* Animação específica para cada camada de onda */
+.wave1 {
+  animation-name: waveAnimation1;
+  animation-duration: 7000ms;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+.wave2 {
+  animation-name: waveAnimation2;
+  animation-duration: 10500ms;
+  animation-delay: 2000ms;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+.wave3 {
+  animation-name: waveAnimation3;
+  animation-duration: 13000ms;
+  animation-delay: 3500ms;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+/* Keyframes: movimento das ondas */
+@keyframes waveAnimation1 {
+  0%   { transform: translateX(0) translateY(0) scale(1); }
+  50%  { transform: translateX(-15px) translateY(10px) scale(1.05); }
+  100% { transform: translateX(0) translateY(0) scale(1); }
+}
+@keyframes waveAnimation2 {
+  0%   { transform: translateX(0) translateY(0) scale(1); }
+  50%  { transform: translateX(18px) translateY(15px) scale(1.1); }
+  100% { transform: translateX(0) translateY(0) scale(1); }
+}
+@keyframes waveAnimation3 {
+  0%   { transform: translateX(0) translateY(0) scale(1); }
+  50%  { transform: translateX(-10px) translateY(5px) scale(1.03); }
+  100% { transform: translateX(0) translateY(0) scale(1); }
+}
+.wave-transition {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 99999;
+  pointer-events: none;
+  background: transparent;
+  display: none;
+}
+.transition-waves {
+  position: absolute;
+  left: -100vw; /* Começa do lado esquerdo fora da tela */
+  width: 200vw;
+  height: 100%;
+  transition: left 0.8s cubic-bezier(.6,1,.5,-0.5);
+}
+.wave-transition.show .transition-waves {
+  left: 0; /* desliza até cobrir toda a tela */
+}
+.wave-transition.reverse .transition-waves {
+  left: 100vw; /* desliza da direita para esquerda */
+}
+
+
+
 .email-verify-overlay {
     position: fixed;
     top: 0;
