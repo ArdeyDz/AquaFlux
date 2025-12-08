@@ -136,66 +136,54 @@
       <div class="status-label offline" id="statusLabel">DESLIGADO</div>
     </div>
 
-   <!-- CARD 3: DADOS AMBIENTAIS (FIXO, SEM ABRIR/FECHAR) -->
-<!-- CARD 3: DADOS AMBIENTAIS (NOVO) -->
-<div class="card dados-ambientais-card">
-  <div class="card-icon">
-    <img src="img/af_icon7.png" alt="icone de clima" style="width:32px;height:32px;">
+    <!-- CARD 3: DADOS METEOROLÓGICOS (home.js integração) -->
+   <div class="card weather-card">
+  <div class="card-icon weather-icon-wrapper">
+    <svg viewBox="0 0 24 24">
+      <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+    </svg>
   </div>
-  <h3>Dados Ambientais</h3>
-  <p>Monitoramento climático em tempo real da sua área.</p>
 
-  <div class="weather-forecast">
-    <h4>Previsão para Hoje</h4>
-    <div class="forecast-item">
-      <img src="img/icon-sol.png" alt="icone de clima" class="forecast-icon" id="weatherIcon">
-      <div class="forecast-info">
-        <span class="forecast-desc" id="weatherDescription">céu limpo</span>
-        <span class="forecast-rain" id="rainChance">Chuva: 68%</span>
-      </div>
-      <div class="forecast-temp">
-        <span id="maxTemp">29°</span>
-        <span id="minTemp">27°</span>
-      </div>
+  <div class="weather-header">
+    <h3>Dados Meteorológicos</h3>
+    <span class="weather-badge">Tempo real</span>
+  </div>
+
+  <div class="weather-main">
+    <span class="weather-temp" id="temperature">--°C</span>
+    <div class="weather-extra">
+      <span id="weatherDescription">Carregando...</span>
+      <span class="dot-separator">•</span>
+      <span id="humidity">--%</span>
     </div>
   </div>
 
-  <div class="environmental-data">
-    <div class="env-item">
-      <img src="img/icon-temp.png" class="env-icon">
-      <div class="env-info">
-        <span class="env-label">Temperatura:</span>
-        <span class="env-value" id="temperature">27°C</span>
-      </div>
-    </div>
-    <div class="env-item">
-      <img src="img/icon-vento.png" class="env-icon">
-      <div class="env-info">
-        <span class="env-label">Vento:</span>
-        <span class="env-value" id="windSpeed">13 km/h</span>
-      </div>
-    </div>
-    <div class="env-item">
-      <img src="img/icon-gota.png" class="env-icon">
-      <div class="env-info">
-        <span class="env-label">Umidade:</span>
-        <span class="env-value" id="humidity">57%</span>
-      </div>
-    </div>
-    <div class="env-item">
-      <img src="img/icon-press.png" class="env-icon">
-      <div class="env-info">
-        <span class="env-label">Pressão:</span>
-        <span class="env-value" id="pressure">1012 hPa</span>
-      </div>
-    </div>
-  </div>
-
-  <div class="location-info">
-    <span id="locationName">São Paulo, São Paulo, BR</span>
+  <div class="weather-footer">
+    <span class="weather-location-label">Localização</span>
+    <span class="location-name" id="locationName">São Paulo, SP</span>
   </div>
 </div>
 
+
+  </div>
+            <div class="terra-promo-card" onclick="navigateToTerra()">
+                <div class="terra-promo-icon">
+                    <svg viewBox="0 0 24 24">
+                        ircle cx="12" cy="12" r="10"/>
+                        <path d="M2 12h20"/>
+                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                    </svg>
+                </div>
+                <div class="terra-promo-content">
+                    <h3>Precisa de ajuda? Pergunte à <span class="terra-name">Terra IA</span></h3>
+                    <p>Tire dúvidas sobre AquaFlux, irrigação inteligente, configuração de bombas e economia de água.</p>
+                </div>
+                <a href="#" class="terra-promo-btn" onclick="event.stopPropagation(); navigateToTerra();">
+                    <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    Conversar
+                </a>
+            </div>
+        </div>
 
    <!-- ========== SEÇÃO DADOS - VERSÃO CORRIGIDA ========== -->
         <!-- SEO DE DADOS - 100% CORRIGIDO -->
