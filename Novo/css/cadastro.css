@@ -1,8 +1,192 @@
 /* General Reset and body setup */
 /* MODAL DE VERIFICAÇÃO DE E-MAIL - ESTILO MODERNO */
-body { display: none; }
 
+.email-verify-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 9999;
+    display: none;
+    justify-content: center;
+    align-items: center;
+}
 
+.email-verify-overlay[style*="display: flex"] {
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.email-verify-backdrop {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 1;
+}
+
+.email-verify-modal {
+    position: relative;
+    background: white;
+    border-radius: 20px;
+    padding: 40px 35px;
+    width: 90%;
+    max-width: 500px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    z-index: 2;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(50px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.email-verify-modal .spinner {
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 25px;
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #4091f7;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.email-verify-modal h2 {
+    color: #333;
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+.email-verify-modal > p {
+    color: #666;
+    font-size: 15px;
+    text-align: center;
+    margin-bottom: 25px;
+    line-height: 1.6;
+}
+
+.email-verify-modal ol {
+    background: #f8f9fa;
+    padding: 25px 25px 25px 45px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    border-left: 4px solid #4091f7;
+}
+
+.email-verify-modal li {
+    color: #555;
+    font-size: 14px;
+    line-height: 1.8;
+    margin-bottom: 12px;
+}
+
+.email-verify-modal li:last-child {
+    margin-bottom: 0;
+}
+
+.email-verify-modal strong {
+    color: #333;
+    font-weight: 600;
+}
+
+/* Estilo para o botão "Ir para o Login" */
+#goToLoginBtn {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #4091f7 0%, #1976d2 100%);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    margin-top: 10px;
+}
+
+#goToLoginBtn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(64, 145, 247, 0.4);
+}
+
+/* Nota importante */
+.email-verify-modal .important-note {
+    background: #fff3cd;
+    border-left: 4px solid #ffc107;
+    padding: 15px;
+    margin-top: 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #856404;
+    line-height: 1.6;
+}
+
+.email-verify-modal .important-note strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #856404;
+}
+
+/* Ícone de sucesso (se quiser adicionar) */
+.email-verify-modal .success-icon {
+    width
+
+.cadastro-wrapper {
+  overflow: hidden;
+}
+
+@media (max-width: 768px) {
+
+  /* Permitir rolagem no mobile */
+  html, body {
+    height: auto;
+    overflow-y: auto;
+  }
+
+  .cadastro-wrapper {
+    height: auto;         /* deixa o conteúdo crescer */
+    overflow-y: auto;     /* ativa scroll vertical */
+    overflow-x: hidden;
+  }
+
+.form-side {
+  padding: 2rem 1.5rem;
+    align-items: flex-start; /* libera crescimento vertical */
+    overflow-y: auto;        /* permite rolagem dentro da área do formulário */
+    padding-bottom: 3rem;    /* garante espaço para o link aparecer */
+  }
+
+  .container {
+    padding-bottom: 40px; /* extra segurança pro login-link não sumir */
+  }
+}
 
 
 body {
@@ -360,191 +544,5 @@ input:focus {
   .mobile-menu.open {
     display: flex;  /* Torna visível o menu */
     flex-direction: column;
-  }
-}
-.email-verify-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 9999;
-    display: none;
-    justify-content: center;
-    align-items: center;
-}
-
-.email-verify-overlay[style*="display: flex"] {
-    animation: fadeIn 0.3s ease;
-}
-
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-    }
-    to {
-        opacity: 1;
-    }
-}
-
-.email-verify-backdrop {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.6);
-    z-index: 1;
-}
-
-.email-verify-modal {
-    position: relative;
-    background: white;
-    border-radius: 20px;
-    padding: 40px 35px;
-    width: 90%;
-    max-width: 500px;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-    z-index: 2;
-    max-height: 90vh;
-    overflow-y: auto;
-    animation: slideUp 0.3s ease;
-}
-
-@keyframes slideUp {
-    from {
-        transform: translateY(50px);
-        opacity: 0;
-    }
-    to {
-        transform: translateY(0);
-        opacity: 1;
-    }
-}
-
-.email-verify-modal .spinner {
-    width: 60px;
-    height: 60px;
-    margin: 0 auto 25px;
-    border: 4px solid #f3f3f3;
-    border-top: 4px solid #4091f7;
-    border-radius: 50%;
-    animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
-}
-
-.email-verify-modal h2 {
-    color: #333;
-    font-size: 26px;
-    font-weight: 700;
-    margin-bottom: 15px;
-    text-align: center;
-}
-
-.email-verify-modal > p {
-    color: #666;
-    font-size: 15px;
-    text-align: center;
-    margin-bottom: 25px;
-    line-height: 1.6;
-}
-
-.email-verify-modal ol {
-    background: #f8f9fa;
-    padding: 25px 25px 25px 45px;
-    border-radius: 12px;
-    margin-bottom: 25px;
-    border-left: 4px solid #4091f7;
-}
-
-.email-verify-modal li {
-    color: #555;
-    font-size: 14px;
-    line-height: 1.8;
-    margin-bottom: 12px;
-}
-
-.email-verify-modal li:last-child {
-    margin-bottom: 0;
-}
-
-.email-verify-modal strong {
-    color: #333;
-    font-weight: 600;
-}
-
-/* Estilo para o botão "Ir para o Login" */
-#goToLoginBtn {
-    width: 100%;
-    padding: 14px;
-    background: linear-gradient(135deg, #4091f7 0%, #1976d2 100%);
-    color: white;
-    border: none;
-    border-radius: 10px;
-    font-size: 16px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: transform 0.2s, box-shadow 0.2s;
-    margin-top: 10px;
-}
-
-#goToLoginBtn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 25px rgba(64, 145, 247, 0.4);
-}
-
-/* Nota importante */
-.email-verify-modal .important-note {
-    background: #fff3cd;
-    border-left: 4px solid #ffc107;
-    padding: 15px;
-    margin-top: 20px;
-    border-radius: 8px;
-    font-size: 13px;
-    color: #856404;
-    line-height: 1.6;
-}
-
-.email-verify-modal .important-note strong {
-    display: block;
-    margin-bottom: 5px;
-    color: #856404;
-}
-
-/* Ícone de sucesso (se quiser adicionar) */
-.email-verify-modal .success-icon {
-    width
-
-.cadastro-wrapper {
-  overflow: hidden;
-}
-
-@media (max-width: 768px) {
-
-  /* Permitir rolagem no mobile */
-  html, body {
-    height: auto;
-    overflow-y: auto;
-  }
-
-  .cadastro-wrapper {
-    height: auto;         /* deixa o conteúdo crescer */
-    overflow-y: auto;     /* ativa scroll vertical */
-    overflow-x: hidden;
-  }
-
-.form-side {
-  padding: 2rem 1.5rem;
-    align-items: flex-start; /* libera crescimento vertical */
-    overflow-y: auto;        /* permite rolagem dentro da área do formulário */
-    padding-bottom: 3rem;    /* garante espaço para o link aparecer */
-  }
-
-  .container {
-    padding-bottom: 40px; /* extra segurança pro login-link não sumir */
   }
 }}
