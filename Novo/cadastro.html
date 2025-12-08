@@ -49,30 +49,7 @@ document.querySelectorAll('a').forEach(link => {
 
 window.addEventListener('DOMContentLoaded', () => {
   document.body.classList.add('visible');
-
-  // Máscara para documento (movido para dentro do DOMContentLoaded)
-  const docInput = document.getElementById('documento');
-  if (docInput) {
-    docInput.addEventListener('input', function(e) {
-      let v = e.target.value.replace(/\D/g, '');
-      if (v.length > 11) {
-        v = v.slice(0, 11);
-      }
-
-      if (v.length > 9) {
-        v = v.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, '$1.$2.$3-$4');
-      } else if (v.length > 6) {
-        v = v.replace(/(\d{3})(\d{3})(\d{1,3})/, '$1.$2.$3');
-      } else if (v.length > 3) {
-        v = v.replace(/(\d{3})(\d{1,3})/, '$1.$2');
-      }
-
-      e.target.value = v;
-    });
-  }
 });
-
-
 
 document.getElementById('documento').addEventListener('input', function(e) {
   let v = e.target.value.replace(/\D/g, ''); // remove tudo que não for número
@@ -90,11 +67,6 @@ document.getElementById('documento').addEventListener('input', function(e) {
   
   e.target.value = v;
 });
-
-
-
-
-
 
 </script>
 
@@ -196,7 +168,7 @@ document.getElementById('documento').addEventListener('input', function(e) {
 </div>
 
 
-<!-- Script removido - funcionalidade já existe no cadastro.js 
+<!-- Script removido - funcionalidade já existe no cadastro.js -->
 <div id="emailVerifyOverlay" class="email-verify-overlay" style="display:none;">
   <div class="email-verify-backdrop"></div>
   <div class="email-verify-modal">
@@ -212,7 +184,7 @@ document.getElementById('documento').addEventListener('input', function(e) {
     <button id="goToLoginBtn" class="btn-go-login">Ir para tela de login</button>
   </div>
 </div>
--->
+
 
 </body>
 </html>
