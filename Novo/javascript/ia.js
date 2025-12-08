@@ -406,7 +406,7 @@ Responda SEMPRE em português brasileiro, de forma técnica mas acessível.`;
 
     loadUserData() {
         try {
-            const userData = localStorage.getItem('aquaflux_user_data');
+            const userData = localStorage.getItem('aquaflux-userdata');
             if (!userData) return null;
             
             const user = JSON.parse(userData);
