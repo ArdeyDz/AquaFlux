@@ -2464,7 +2464,7 @@
                     const statusDot = document.querySelector('.status-dot');
                     const statusText = document.getElementById('statusText');
                     
-                    if (this.classList.contains('active')) {
+                    if (this.checked) {
                         statusLabel.textContent = 'LIGADO';
                         statusLabel.classList.remove('offline');
                         statusLabel.classList.add('active');
