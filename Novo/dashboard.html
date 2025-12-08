@@ -2458,7 +2458,7 @@
             // Toggle do sistema
             const systemToggle = document.getElementById('relaySwitch');
             if (systemToggle) {
-                systemToggle.addEventListener('click', function() {
+                systemToggle.addEventListener('change', function() {
                     this.classList.toggle('active');
                     const statusLabel = document.getElementById('statusLabel');
                     const statusDot = document.querySelector('.status-dot');
