@@ -13294,7 +13294,7 @@ body.dark-mode .device-card button:last-of-type {
     backdrop-filter: blur(10px);
     display: flex;
     align-items: center;
-    justify-content center;
+    justify-content: center;
     border-radius: var(--radius-lg);
     font-size: 24px;
 }
