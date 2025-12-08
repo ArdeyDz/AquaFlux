@@ -50,7 +50,7 @@ class TerraAIAssistant {
         }
 
         // ✅ GEMINI API KEY - Coloque sua chave aqui
-        this.GEMINI_API_KEY = 'AIzaSyCz15brDhjGXdIhq1Citjs9qvJCf1trhrtU';
+        this.GEMINI_API_KEY = 'AIzaSyD-pfe4n2dc-mrQyYbQrgpauwBG9CVOJoM';
         this.ai = new GoogleGenAI({ apiKey: this.GEMINI_API_KEY });
 
         this.currentConversationId = null;
