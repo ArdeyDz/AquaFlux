@@ -895,7 +895,7 @@ Qual é sua dúvida ou projeto?`;
     }
 }
 
-// ========== TERRA IA - FUNCIONALIDADE ==========
+// ========== TERRA IA - FUNCIONALIDADE CORRIGIDA ==========
 document.addEventListener('DOMContentLoaded', () => {
     const messageInput = document.getElementById('messageInput');
     const sendBtn = document.getElementById('sendBtn');
@@ -903,6 +903,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const messagesContainer = document.getElementById('messagesContainer');
     const chatMessages = document.getElementById('chatMessages');
     const topicButtons = document.querySelectorAll('.topic-btn');
+
+    let isSending = false; // Flag para evitar duplicação
 
     // Auto-resize textarea
     if (messageInput) {
@@ -918,7 +920,7 @@ document.addEventListener('DOMContentLoaded', () => {
         messageInput.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
-                if (messageInput.value.trim()) {
+                if (messageInput.value.trim() && !isSending) {
                     sendMessage(messageInput.value.trim());
                 }
             }
@@ -928,7 +930,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Click no botão de enviar
     if (sendBtn) {
         sendBtn.addEventListener('click', () => {
-            if (messageInput.value.trim()) {
+            if (messageInput.value.trim() && !isSending) {
                 sendMessage(messageInput.value.trim());
             }
         });
@@ -938,14 +940,17 @@ document.addEventListener('DOMContentLoaded', () => {
     topicButtons.forEach(btn => {
         btn.addEventListener('click', () => {
             const topic = btn.dataset.topic;
-            if (topic) {
+            if (topic && !isSending) {
                 sendMessage(topic);
             }
         });
     });
 
-    // Função para enviar mensagem
+    // Função para enviar mensagem (CORRIGIDA - SEM DUPLICAÇÃO)
     function sendMessage(message) {
+        if (isSending) return; // Previne duplicação
+        isSending = true;
+
         // Esconder welcome screen
         if (welcomeScreen) {
             welcomeScreen.style.display = 'none';
@@ -967,10 +972,11 @@ document.addEventListener('DOMContentLoaded', () => {
         // Mostrar typing indicator
         showTypingIndicator();
 
-        // Simular resposta da IA (aqui você conectaria com sua API real)
+        // Simular resposta da IA
         setTimeout(() => {
             hideTypingIndicator();
             addMessage(getAIResponse(message), 'assistant');
+            isSending = false; // Libera para nova mensagem
         }, 1500);
     }
 
@@ -989,10 +995,12 @@ document.addEventListener('DOMContentLoaded', () => {
         messagesContainer.appendChild(messageDiv);
         
         // Scroll suave para o final
-        chatMessages.scrollTo({
-            top: chatMessages.scrollHeight,
-            behavior: 'smooth'
-        });
+        setTimeout(() => {
+            chatMessages.scrollTo({
+                top: chatMessages.scrollHeight,
+                behavior: 'smooth'
+            });
+        }, 100);
     }
 
     // Mostrar indicador de digitação
@@ -1012,10 +1020,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         messagesContainer.appendChild(typingDiv);
         
-        chatMessages.scrollTo({
-            top: chatMessages.scrollHeight,
-            behavior: 'smooth'
-        });
+        setTimeout(() => {
+            chatMessages.scrollTo({
+                top: chatMessages.scrollHeight,
+                behavior: 'smooth'
+            });
+        }, 100);
     }
 
     // Esconder indicador de digitação
@@ -1026,24 +1036,22 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // Respostas simuladas da IA (substitua por chamadas reais à API)
+    // Respostas da IA
     function getAIResponse(userMessage) {
         const responses = {
-            'vazão': 'Para calcular a vazão ideal do seu sistema de irrigação, você precisa considerar: <strong>1) Área a ser irrigada</strong>, <strong>2) Tipo de cultura</strong>, <strong>3) Clima da região</strong>. A fórmula básica é: Vazão (L/h) = Área (m²) × Taxa de aplicação (mm/h) × 1000.',
-            'horário': 'O melhor horário para irrigar é durante o <strong>amanhecer (5h-7h)</strong> ou <strong>fim da tarde (17h-19h)</strong>. Evite irrigar durante o meio-dia, pois isso aumenta a evaporação em até 40%. No AquaFlux, você pode programar horários automáticos!',
-            'economizar': 'Para economizar água: <strong>1) Use sensores de umidade do solo</strong>, <strong>2) Irrigue nos horários corretos</strong>, <strong>3) Ajuste a vazão conforme a necessidade</strong>, <strong>4) Monitore vazamentos</strong>. Com irrigação inteligente, você pode reduzir o consumo em até 30%!',
-            'sensores': 'Os sensores essenciais para um sistema IoT de irrigação são: <strong>1) Sensor de umidade do solo</strong> (monitoramento em tempo real), <strong>2) Sensor de chuva</strong> (evita irrigação desnecessária), <strong>3) Sensor de vazão</strong> (controla consumo de água). O AquaFlux integra todos esses dados!'
+            'vazão': 'Para calcular a vazão ideal do seu sistema de irrigação, você precisa considerar: <strong>1) Área a ser irrigada</strong>, <strong>2) Tipo de cultura</strong>, <strong>3) Clima da região</strong>.<br><br>A fórmula básica é:<br><strong>Vazão (L/h) = Área (m²) × Taxa de aplicação (mm/h) × 1000</strong>',
+            'horário': 'O melhor horário para irrigar é durante o <strong>amanhecer (5h-7h)</strong> ou <strong>fim da tarde (17h-19h)</strong>.<br><br>Evite irrigar durante o meio-dia, pois isso aumenta a evaporação em até 40%.<br><br>💡 <em>No AquaFlux, você pode programar horários automáticos!</em>',
+            'economizar': 'Para economizar água com irrigação inteligente:<br><br><strong>1. Use sensores de umidade do solo</strong> - monitore em tempo real<br><strong>2. Irrigue nos horários corretos</strong> - menos evaporação<br><strong>3. Ajuste a vazão</strong> - conforme necessidade da cultura<br><strong>4. Monitore vazamentos</strong> - desperdício zero<br><br>💧 <em>Com irrigação inteligente, você pode reduzir o consumo em até 30%!</em>',
+            'sensores': 'Os sensores essenciais para um sistema IoT de irrigação são:<br><br><strong>1. Sensor de umidade do solo</strong><br>→ Monitoramento em tempo real da necessidade hídrica<br><br><strong>2. Sensor de chuva</strong><br>→ Evita irrigação desnecessária<br><br><strong>3. Sensor de vazão</strong><br>→ Controla consumo de água<br><br>🌱 <em>O AquaFlux integra todos esses dados automaticamente!</em>'
         };
 
-        // Buscar resposta baseada em palavras-chave
         for (const [key, response] of Object.entries(responses)) {
             if (userMessage.toLowerCase().includes(key)) {
                 return response;
             }
         }
 
-        // Resposta padrão
-        return `Entendo sua pergunta sobre "${userMessage}". Como assistente especializado em irrigação do AquaFlux, posso ajudar com: <strong>cálculo de vazão, horários de irrigação, economia de água, sensores IoT, configuração de bombas e muito mais</strong>. Como posso ser mais específico?`;
+        return `Entendo sua pergunta sobre <strong>"${message}"</strong>.<br><br>Como assistente especializado em irrigação do AquaFlux, posso ajudar com:<br><br>• Cálculo de vazão<br>• Horários de irrigação<br>• Economia de água<br>• Sensores IoT<br>• Configuração de bombas<br><br>Como posso ser mais específico? 🌿`;
     }
 });
 
