@@ -3072,6 +3072,16 @@ document.querySelectorAll('.menu-item').forEach(item => {
     }
   });
 });
+// Função global para enviar mensagem dos tópicos
+function sendTopicMessage(message) {
+    const messageInput = document.getElementById('messageInput');
+    if (messageInput && window.terraAI) {
+        messageInput.value = message;
+        // Trigger o envio através da classe TerraAIAssistant
+        window.terraAI.sendMessage();
+    }
+}
+
 </script>
 </html>
 

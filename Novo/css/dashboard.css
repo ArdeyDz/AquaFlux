@@ -13261,7 +13261,7 @@ body.dark-mode .device-card button:last-of-type {
   background: #d1fae5;
   color: #065f46;
 }/* ========================================
-   TERRA IA - VERSÃO DEFINITIVA IMPECÁVEL
+   TERRA IA - VERSÃO ULTRA PREMIUM
    ======================================== */
 
 /* Ocultar por padrão */
@@ -13278,77 +13278,120 @@ body.dark-mode .device-card button:last-of-type {
     padding: 0;
     height: 100%;
     overflow: hidden;
-    background: #f9fafb;
+    background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 50%, #f9fafb 100%);
+    animation: backgroundShift 15s ease infinite;
+}
+
+@keyframes backgroundShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
 }
 
 body.dark-mode #terra-ia.content-section {
-    background: rgba(20, 20, 30, 0.95);
+    background: linear-gradient(135deg, rgba(20, 30, 25, 0.98) 0%, rgba(25, 35, 30, 0.95) 100%);
 }
 
-/* ========== HEADER ========== */
+/* ========== HEADER PREMIUM ========== */
 .terra-ia-header {
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    background: linear-gradient(135deg, #10b981 0%, #059669 50%, #047857 100%);
     border: none;
-    padding: 24px 40px;
+    padding: 26px 45px;
     border-radius: 0;
     margin: 0;
-    box-shadow: 0 4px 16px rgba(16, 185, 129, 0.15);
+    box-shadow: 
+        0 8px 32px rgba(16, 185, 129, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    position: relative;
+    overflow: hidden;
+}
+
+.terra-ia-header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+    animation: headerGlow 8s ease infinite;
+}
+
+@keyframes headerGlow {
+    0%, 100% { transform: translate(0, 0); opacity: 0.3; }
+    50% { transform: translate(20%, 20%); opacity: 0.6; }
 }
 
 .terra-ia-header .header-content {
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: 22px;
+    position: relative;
+    z-index: 1;
 }
 
 .terra-ia-header .header-icon.terra {
-    width: 56px;
-    height: 56px;
+    width: 60px;
+    height: 60px;
     background: rgba(255, 255, 255, 0.25);
-    backdrop-filter: blur(10px);
+    backdrop-filter: blur(15px);
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 14px;
+    border-radius: 18px;
     box-shadow: 
-        0 4px 12px rgba(0, 0, 0, 0.1),
-        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        0 6px 20px rgba(0, 0, 0, 0.15),
+        inset 0 2px 4px rgba(255, 255, 255, 0.3);
+    animation: iconPulse 3s ease infinite;
+}
+
+@keyframes iconPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
 }
 
 .terra-ia-header .header-icon.terra svg {
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
     stroke: white;
-    stroke-width: 2;
+    stroke-width: 2.5;
     fill: none;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
 }
 
 .terra-ia-header .header-text h2 {
     color: white;
-    font-size: 26px;
-    margin: 0 0 4px 0;
-    font-weight: 800;
-    letter-spacing: -0.5px;
+    font-size: 28px;
+    margin: 0 0 5px 0;
+    font-weight: 900;
+    letter-spacing: -0.8px;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
 .terra-ia-header .header-text p {
     color: rgba(255, 255, 255, 0.95);
-    font-size: 14px;
+    font-size: 14.5px;
     margin: 0;
-    font-weight: 500;
+    font-weight: 600;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
 }
 
 .terra-ia-header .header-badge.terra {
     background: rgba(255, 255, 255, 0.3);
     color: white;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    padding: 8px 18px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    padding: 9px 20px;
     font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 1px;
-    border-radius: 20px;
-    backdrop-filter: blur(10px);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    font-weight: 900;
+    letter-spacing: 1.2px;
+    border-radius: 25px;
+    backdrop-filter: blur(15px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    animation: badgeFloat 2s ease infinite;
+}
+
+@keyframes badgeFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-3px); }
 }
 
 /* ========== CHAT WRAPPER ========== */
@@ -13357,13 +13400,20 @@ body.dark-mode #terra-ia.content-section {
     flex-direction: column;
     background: white;
     overflow: hidden;
-    height: calc(100vh - 240px);
-    max-height: calc(100vh - 240px);
-    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.05);
+    height: calc(100vh - 250px);
+    max-height: calc(100vh - 250px);
+    border-radius: 32px 32px 0 0;
+    box-shadow: 
+        0 -8px 40px rgba(0, 0, 0, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    margin: 0 20px;
 }
 
 body.dark-mode .terra-chat-wrapper {
-    background: rgba(30, 30, 46, 0.98);
+    background: rgba(30, 35, 40, 0.98);
+    box-shadow: 
+        0 -8px 40px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 .terra-chat-main {
@@ -13378,252 +13428,56 @@ body.dark-mode .terra-chat-wrapper {
     flex: 1;
     overflow-y: auto;
     overflow-x: hidden;
-    padding: 40px;
+    padding: 45px;
     background: 
-        radial-gradient(circle at 10% 20%, rgba(16, 185, 129, 0.03) 0%, transparent 40%),
-        radial-gradient(circle at 90% 80%, rgba(59, 130, 246, 0.03) 0%, transparent 40%),
-        linear-gradient(180deg, #f9fafb 0%, #ffffff 100%);
+        radial-gradient(circle at 15% 25%, rgba(16, 185, 129, 0.04) 0%, transparent 50%),
+        radial-gradient(circle at 85% 75%, rgba(59, 130, 246, 0.04) 0%, transparent 50%),
+        linear-gradient(180deg, #fafafa 0%, #ffffff 100%);
     position: relative;
     min-height: 0;
 }
 
 body.dark-mode .chat-messages {
     background: 
-        radial-gradient(circle at 10% 20%, rgba(16, 185, 129, 0.05) 0%, transparent 40%),
-        radial-gradient(circle at 90% 80%, rgba(59, 130, 246, 0.05) 0%, transparent 40%),
-        linear-gradient(180deg, rgba(30, 30, 46, 0.8) 0%, rgba(39, 39, 60, 0.6) 100%);
+        radial-gradient(circle at 15% 25%, rgba(16, 185, 129, 0.08) 0%, transparent 50%),
+        radial-gradient(circle at 85% 75%, rgba(59, 130, 246, 0.08) 0%, transparent 50%),
+        linear-gradient(180deg, rgba(30, 35, 40, 0.9) 0%, rgba(35, 40, 45, 0.95) 100%);
 }
 
-/* Scrollbar Premium */
+/* Scrollbar Ultra Premium */
 .chat-messages::-webkit-scrollbar {
-    width: 10px;
+    width: 12px;
 }
 
 .chat-messages::-webkit-scrollbar-track {
-    background: rgba(0, 0, 0, 0.02);
-    border-radius: 10px;
-    margin: 8px 0;
+    background: rgba(16, 185, 129, 0.05);
+    border-radius: 20px;
+    margin: 12px 0;
 }
 
 .chat-messages::-webkit-scrollbar-thumb {
     background: linear-gradient(180deg, #10b981 0%, #059669 100%);
-    border-radius: 10px;
-    border: 2px solid transparent;
-    background-clip: padding-box;
+    border-radius: 20px;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
 }
 
 .chat-messages::-webkit-scrollbar-thumb:hover {
     background: linear-gradient(180deg, #059669 0%, #047857 100%);
-    background-clip: padding-box;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.5);
 }
 
-/* ========== WELCOME SCREEN ========== */
+/* ========== WELCOME SCREEN LINDA ========== */
 .welcome-screen {
     display: flex;
     align-items: center;
     justify-content: center;
     min-height: 100%;
-    padding: 60px 40px 40px;
+    padding: 60px 45px 45px;
+    animation: welcomeFadeIn 1s ease-out;
 }
 
-.welcome-content {
-    max-width: 900px;
-    width: 100%;
-    text-align: center;
-}
-
-/* ========== LOGO TERRA IA - VERSÃO IMPECÁVEL ========== */
-.terra-avatar-big {
-    width: 160px;
-    height: 160px;
-    margin: 0 auto 50px;
-    position: relative;
-    animation: terraFloat 8s ease-in-out infinite;
-    filter: drop-shadow(0 15px 40px rgba(16, 185, 129, 0.25));
-}
-
-@keyframes terraFloat {
-    0%, 100% { 
-        transform: translateY(0px) rotate(0deg); 
-    }
-    25% {
-        transform: translateY(-18px) rotate(3deg);
-    }
-    50% { 
-        transform: translateY(-15px) rotate(-2deg); 
-    }
-    75% {
-        transform: translateY(-20px) rotate(2deg);
-    }
-}
-
-/* Círculo de fundo animado */
-.terra-avatar-big::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 200px;
-    height: 200px;
-    background: radial-gradient(
-        circle,
-        rgba(16, 185, 129, 0.25) 0%,
-        rgba(16, 185, 129, 0.15) 30%,
-        rgba(59, 130, 246, 0.08) 60%,
-        transparent 100%
-    );
-    border-radius: 50%;
-    animation: terraGlow 4s ease-in-out infinite;
-    z-index: -1;
-}
-
-@keyframes terraGlow {
-    0%, 100% { 
-        transform: translate(-50%, -50%) scale(1);
-        opacity: 0.6;
-    }
-    50% { 
-        transform: translate(-50%, -50%) scale(1.4);
-        opacity: 1;
-    }
-}
-
-/* Anel externo pulsante */
-.terra-avatar-big::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 180px;
-    height: 180px;
-    border: 3px solid rgba(16, 185, 129, 0.3);
-    border-radius: 50%;
-    animation: terraRing 6s ease-in-out infinite;
-    z-index: -1;
-}
-
-@keyframes terraRing {
-    0%, 100% {
-        transform: translate(-50%, -50%) scale(1);
-        opacity: 0.3;
-        border-width: 3px;
-    }
-    50% {
-        transform: translate(-50%, -50%) scale(1.15);
-        opacity: 0.6;
-        border-width: 1px;
-    }
-}
-
-/* Logo do Globo - VERSÃO MELHORADA */
-.terra-avatar-big .terra-globe {
-    width: 160px;
-    height: 160px;
-    position: relative;
-    background: linear-gradient(135deg, #10b981 0%, #059669 50%, #047857 100%);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 
-        0 10px 40px rgba(16, 185, 129, 0.4),
-        inset 0 -20px 40px rgba(0, 0, 0, 0.1),
-        inset 0 10px 30px rgba(255, 255, 255, 0.2);
-    animation: globeRotate 20s linear infinite;
-    overflow: hidden;
-}
-
-@keyframes globeRotate {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-}
-
-/* Brilho no globo */
-.terra-avatar-big .terra-globe::before {
-    content: '';
-    position: absolute;
-    top: 10%;
-    left: 15%;
-    width: 50%;
-    height: 50%;
-    background: radial-gradient(circle, rgba(255, 255, 255, 0.4) 0%, transparent 70%);
-    border-radius: 50%;
-    animation: shine 3s ease-in-out infinite;
-}
-
-@keyframes shine {
-    0%, 100% { opacity: 0.4; }
-    50% { opacity: 0.7; }
-}
-
-/* Emoji do globo - SEMPRE VISÍVEL */
-.terra-avatar-big .terra-globe .globe-emoji {
-    font-size: 100px;
-    position: relative;
-    z-index: 2;
-    animation: emojiSpin 25s linear infinite reverse;
-    filter: drop-shadow(0 5px 15px rgba(0, 0, 0, 0.2));
-}
-
-@keyframes emojiSpin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(-360deg); }
-}
-
-/* Linhas do meridiano */
-.terra-avatar-big .terra-globe .meridian {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 100%;
-    height: 100%;
-    border: 2px solid rgba(255, 255, 255, 0.15);
-    border-radius: 50%;
-}
-
-.terra-avatar-big .terra-globe .meridian:nth-child(2) {
-    transform: translate(-50%, -50%) rotate(60deg);
-}
-
-.terra-avatar-big .terra-globe .meridian:nth-child(3) {
-    transform: translate(-50%, -50%) rotate(120deg);
-}
-
-/* Linha do equador */
-.terra-avatar-big .terra-globe .equator {
-    position: absolute;
-    top: 50%;
-    left: 0;
-    right: 0;
-    height: 2px;
-    background: rgba(255, 255, 255, 0.15);
-}
-
-/* ========== TÍTULO E DESCRIÇÃO ========== */
-.welcome-content h2 {
-    font-size: 48px;
-    font-weight: 900;
-    margin-bottom: 24px;
-    letter-spacing: -1.5px;
-    line-height: 1.1;
-    background: linear-gradient(135deg, #1f2937 0%, #10b981 60%, #059669 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    animation: fadeInUp 0.8s ease-out 0.2s backwards;
-}
-
-body.dark-mode .welcome-content h2 {
-    background: linear-gradient(135deg, #f9fafb 0%, #10b981 60%, #34d399 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-}
-
-@keyframes fadeInUp {
+@keyframes welcomeFadeIn {
     from {
         opacity: 0;
         transform: translateY(30px);
@@ -13634,181 +13488,461 @@ body.dark-mode .welcome-content h2 {
     }
 }
 
+.welcome-content {
+    max-width: 950px;
+    width: 100%;
+    text-align: center;
+}
+
+/* ========== LOGO PLANETA TERRA - PERFEITA ========== */
+.terra-avatar-big {
+    width: 180px;
+    height: 180px;
+    margin: 0 auto 55px;
+    position: relative;
+    animation: planetFloat 10s ease-in-out infinite;
+    filter: drop-shadow(0 20px 50px rgba(16, 185, 129, 0.35));
+}
+
+@keyframes planetFloat {
+    0%, 100% { 
+        transform: translateY(0px) rotate(0deg); 
+    }
+    25% {
+        transform: translateY(-22px) rotate(4deg);
+    }
+    50% { 
+        transform: translateY(-18px) rotate(-3deg); 
+    }
+    75% {
+        transform: translateY(-25px) rotate(3deg);
+    }
+}
+
+/* Anéis orbitais animados */
+.terra-avatar-big::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 220px;
+    height: 220px;
+    border: 2px solid rgba(16, 185, 129, 0.25);
+    border-radius: 50%;
+    animation: orbitRing1 8s linear infinite;
+}
+
+@keyframes orbitRing1 {
+    0% {
+        transform: translate(-50%, -50%) scale(1) rotate(0deg);
+        opacity: 0.4;
+    }
+    50% {
+        opacity: 0.7;
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(1.2) rotate(360deg);
+        opacity: 0.4;
+    }
+}
+
+/* Halo luminoso pulsante */
+.terra-avatar-big::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 240px;
+    height: 240px;
+    background: radial-gradient(
+        circle,
+        rgba(16, 185, 129, 0.3) 0%,
+        rgba(16, 185, 129, 0.2) 25%,
+        rgba(59, 130, 246, 0.15) 50%,
+        rgba(139, 92, 246, 0.08) 75%,
+        transparent 100%
+    );
+    border-radius: 50%;
+    animation: haloExpand 5s ease-in-out infinite;
+    z-index: -1;
+}
+
+@keyframes haloExpand {
+    0%, 100% { 
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 0.6;
+    }
+    50% { 
+        transform: translate(-50%, -50%) scale(1.5);
+        opacity: 1;
+    }
+}
+
+/* Globo terrestre 3D */
+.terra-avatar-big .terra-globe {
+    width: 180px;
+    height: 180px;
+    position: relative;
+    background: linear-gradient(135deg, #10b981 0%, #059669 40%, #047857 70%, #065f46 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 
+        0 15px 50px rgba(16, 185, 129, 0.5),
+        inset 0 -30px 50px rgba(0, 0, 0, 0.15),
+        inset 0 15px 40px rgba(255, 255, 255, 0.25),
+        inset -10px 0 30px rgba(6, 95, 70, 0.4);
+    animation: globeRotateSlow 30s linear infinite;
+    overflow: hidden;
+}
+
+@keyframes globeRotateSlow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* Brilho realista do sol */
+.terra-globe::before {
+    content: '';
+    position: absolute;
+    top: 12%;
+    left: 18%;
+    width: 55%;
+    height: 55%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.2) 40%, transparent 70%);
+    border-radius: 50%;
+    animation: sunShine 4s ease-in-out infinite;
+    z-index: 10;
+}
+
+@keyframes sunShine {
+    0%, 100% { 
+        opacity: 0.5;
+        transform: scale(1);
+    }
+    50% { 
+        opacity: 0.8;
+        transform: scale(1.1);
+    }
+}
+
+/* Reflexo no globo */
+.terra-globe::after {
+    content: '';
+    position: absolute;
+    bottom: 15%;
+    right: 20%;
+    width: 35%;
+    height: 35%;
+    background: radial-gradient(circle, rgba(0, 0, 0, 0.15) 0%, transparent 60%);
+    border-radius: 50%;
+    z-index: 5;
+}
+
+/* Emoji do planeta - SEMPRE VISÍVEL E GRANDE */
+.terra-globe .globe-emoji {
+    font-size: 115px;
+    position: relative;
+    z-index: 8;
+    animation: emojiRotateReverse 35s linear infinite reverse;
+    filter: drop-shadow(0 6px 20px rgba(0, 0, 0, 0.3));
+    display: block;
+}
+
+@keyframes emojiRotateReverse {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(-360deg); }
+}
+
+/* Meridianos do globo */
+.terra-globe .meridian {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    height: 100%;
+    border: 2px solid rgba(255, 255, 255, 0.12);
+    border-radius: 50%;
+    z-index: 3;
+}
+
+.terra-globe .meridian:nth-child(2) {
+    transform: translate(-50%, -50%) rotate(60deg);
+}
+
+.terra-globe .meridian:nth-child(3) {
+    transform: translate(-50%, -50%) rotate(120deg);
+}
+
+/* Linha do equador */
+.terra-globe .equator {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.2) 50%, transparent 100%);
+    z-index: 4;
+}
+
+/* Partículas orbitando */
+.terra-avatar-big .orbit-particle {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+    border-radius: 50%;
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.8);
+    animation: orbit 6s linear infinite;
+}
+
+@keyframes orbit {
+    from {
+        transform: rotate(0deg) translateX(110px) rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg) translateX(110px) rotate(-360deg);
+    }
+}
+
+/* ========== TÍTULO E DESCRIÇÃO ========== */
+.welcome-content h2 {
+    font-size: 52px;
+    font-weight: 900;
+    margin-bottom: 28px;
+    letter-spacing: -2px;
+    line-height: 1.1;
+    background: linear-gradient(135deg, #1a1a1a 0%, #10b981 45%, #059669 75%, #047857 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: titleSlideIn 1s ease-out 0.3s backwards;
+    text-shadow: 0 4px 12px rgba(16, 185, 129, 0.15);
+}
+
+@keyframes titleSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+body.dark-mode .welcome-content h2 {
+    background: linear-gradient(135deg, #ffffff 0%, #10b981 45%, #34d399 75%, #6ee7b7 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
 .welcome-content > p {
-    font-size: 18px;
+    font-size: 19px;
     color: var(--gray-600);
-    line-height: 1.8;
-    max-width: 680px;
-    margin: 0 auto 60px;
-    font-weight: 500;
-    animation: fadeInUp 0.8s ease-out 0.4s backwards;
+    line-height: 1.85;
+    max-width: 720px;
+    margin: 0 auto 65px;
+    font-weight: 600;
+    animation: textFadeIn 1s ease-out 0.5s backwards;
+}
+
+@keyframes textFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 body.dark-mode .welcome-content > p {
-    color: var(--gray-400);
+    color: var(--gray-300);
 }
 
-/* ========== TÓPICOS SUGERIDOS ========== */
+/* ========== TÓPICOS SUGERIDOS PREMIUM ========== */
 .suggested-topics {
-    margin-top: 60px;
-    animation: fadeInUp 0.8s ease-out 0.6s backwards;
+    margin-top: 65px;
+    animation: topicsFadeIn 1s ease-out 0.7s backwards;
+}
+
+@keyframes topicsFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .suggested-topics h3 {
-    font-size: 13px;
-    font-weight: 800;
+    font-size: 14px;
+    font-weight: 900;
     color: var(--gray-500);
     text-transform: uppercase;
-    letter-spacing: 2px;
-    margin-bottom: 32px;
+    letter-spacing: 2.5px;
+    margin-bottom: 36px;
 }
 
 .topics-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 20px;
-    max-width: 850px;
+    gap: 24px;
+    max-width: 900px;
     margin: 0 auto;
 }
 
 .topic-btn {
     position: relative;
-    padding: 30px 26px;
-    border-radius: 20px;
-    border: 2px solid rgba(16, 185, 129, 0.1);
+    padding: 34px 28px;
+    border-radius: 24px;
+    border: 2px solid rgba(16, 185, 129, 0.15);
     background: white;
     cursor: pointer;
-    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
     text-align: left;
     box-shadow: 
-        0 2px 8px rgba(0, 0, 0, 0.04),
-        0 1px 2px rgba(0, 0, 0, 0.06);
+        0 4px 16px rgba(0, 0, 0, 0.06),
+        0 2px 6px rgba(0, 0, 0, 0.04);
     overflow: hidden;
 }
 
 body.dark-mode .topic-btn {
-    background: rgba(40, 40, 60, 0.6);
-    border-color: rgba(16, 185, 129, 0.2);
+    background: rgba(40, 45, 50, 0.7);
+    border-color: rgba(16, 185, 129, 0.25);
     box-shadow: 
-        0 2px 8px rgba(0, 0, 0, 0.3),
-        0 1px 2px rgba(0, 0, 0, 0.4);
+        0 4px 16px rgba(0, 0, 0, 0.4),
+        0 2px 6px rgba(0, 0, 0, 0.5);
 }
 
+/* Shimmer effect */
 .topic-btn::before {
     content: '';
     position: absolute;
     top: 0;
-    left: -100%;
+    left: -150%;
     width: 100%;
     height: 100%;
     background: linear-gradient(90deg, 
         transparent 0%, 
-        rgba(16, 185, 129, 0.15) 50%, 
+        rgba(16, 185, 129, 0.2) 50%, 
         transparent 100%);
-    transition: left 0.6s ease;
+    transition: left 0.8s ease;
 }
 
 .topic-btn:hover::before {
-    left: 100%;
+    left: 150%;
 }
 
 .topic-btn:hover {
-    border-color: rgba(16, 185, 129, 0.4);
-    transform: translateY(-8px) scale(1.03);
+    border-color: rgba(16, 185, 129, 0.5);
+    transform: translateY(-10px) scale(1.04);
     box-shadow: 
-        0 20px 40px rgba(16, 185, 129, 0.18),
-        0 8px 16px rgba(16, 185, 129, 0.12);
+        0 24px 48px rgba(16, 185, 129, 0.22),
+        0 12px 24px rgba(16, 185, 129, 0.15);
 }
 
 .topic-btn:active {
-    transform: translateY(-4px) scale(0.98);
+    transform: translateY(-6px) scale(0.98);
 }
 
 .topic-icon {
-    width: 60px;
-    height: 60px;
-    border-radius: 16px;
+    width: 66px;
+    height: 66px;
+    border-radius: 20px;
     background: linear-gradient(135deg, #10b981 0%, #059669 100%);
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 20px;
+    margin-bottom: 22px;
     box-shadow: 
-        0 8px 24px rgba(16, 185, 129, 0.3),
-        inset 0 -2px 8px rgba(0, 0, 0, 0.1);
-    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        0 10px 30px rgba(16, 185, 129, 0.35),
+        inset 0 -3px 10px rgba(0, 0, 0, 0.15);
+    transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
     position: relative;
+    overflow: hidden;
 }
 
+/* Brilho no ícone */
 .topic-icon::after {
     content: '';
     position: absolute;
-    top: 8%;
-    left: 12%;
-    width: 40%;
-    height: 40%;
-    background: radial-gradient(circle, rgba(255, 255, 255, 0.3) 0%, transparent 70%);
+    top: 10%;
+    left: 15%;
+    width: 45%;
+    height: 45%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.4) 0%, transparent 70%);
     border-radius: 50%;
 }
 
 .topic-icon svg {
-    width: 30px;
-    height: 30px;
+    width: 34px;
+    height: 34px;
     stroke: white;
     fill: none;
-    stroke-width: 2.5;
+    stroke-width: 2.8;
     stroke-linecap: round;
     stroke-linejoin: round;
     position: relative;
     z-index: 1;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.2));
 }
 
 .topic-btn:hover .topic-icon {
-    transform: rotate(-10deg) scale(1.15);
+    transform: rotate(-12deg) scale(1.2);
     box-shadow: 
-        0 12px 32px rgba(16, 185, 129, 0.4),
-        inset 0 -2px 8px rgba(0, 0, 0, 0.15);
+        0 15px 40px rgba(16, 185, 129, 0.5),
+        inset 0 -3px 10px rgba(0, 0, 0, 0.2);
 }
 
 .topic-text {
-    font-size: 15.5px;
-    font-weight: 700;
+    font-size: 16px;
+    font-weight: 800;
     color: var(--gray-800);
     line-height: 1.5;
-    letter-spacing: -0.2px;
+    letter-spacing: -0.3px;
 }
 
 body.dark-mode .topic-text {
-    color: var(--gray-200);
+    color: var(--gray-100);
 }
 
 .topic-btn:hover .topic-text {
     color: #10b981;
 }
 
-/* ========== MENSAGENS ========== */
+/* ========== MENSAGENS PREMIUM ========== */
 .messages-container {
     padding: 0;
-    max-width: 1100px;
+    max-width: 1150px;
     margin: 0 auto;
     width: 100%;
     display: flex;
     flex-direction: column;
-    gap: 36px;
+    gap: 40px;
 }
 
 .message {
     display: flex;
-    gap: 18px;
-    animation: messageSlideIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    gap: 20px;
+    animation: messageAppear 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
     opacity: 0;
     animation-fill-mode: forwards;
 }
 
-@keyframes messageSlideIn {
+@keyframes messageAppear {
     from {
         opacity: 0;
-        transform: translateY(40px) scale(0.92);
+        transform: translateY(50px) scale(0.9);
     }
     to {
         opacity: 1;
@@ -13823,142 +13957,118 @@ body.dark-mode .topic-text {
 .message.user .message-content {
     background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
     color: white;
-    border-radius: 24px 24px 6px 24px;
+    border-radius: 28px 28px 8px 28px;
     box-shadow: 
-        0 4px 16px rgba(59, 130, 246, 0.3),
-        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        0 6px 20px rgba(59, 130, 246, 0.35),
+        inset 0 2px 4px rgba(255, 255, 255, 0.25);
 }
 
 .message.assistant .message-content {
     background: white;
     color: var(--gray-800);
-    border-radius: 24px 24px 24px 6px;
-    border: 1px solid rgba(16, 185, 129, 0.1);
+    border-radius: 28px 28px 28px 8px;
+    border: 2px solid rgba(16, 185, 129, 0.12);
     box-shadow: 
-        0 2px 12px rgba(0, 0, 0, 0.06),
-        0 1px 3px rgba(0, 0, 0, 0.04);
+        0 4px 16px rgba(0, 0, 0, 0.08),
+        0 2px 6px rgba(0, 0, 0, 0.05);
 }
 
 body.dark-mode .message.assistant .message-content {
-    background: rgba(40, 40, 60, 0.8);
-    border-color: rgba(16, 185, 129, 0.2);
-    color: var(--gray-200);
+    background: rgba(40, 45, 50, 0.9);
+    border-color: rgba(16, 185, 129, 0.25);
+    color: var(--gray-100);
 }
 
-/* Avatar das Mensagens */
+/* Avatar Premium */
 .message-avatar {
-    width: 46px;
-    height: 46px;
+    width: 50px;
+    height: 50px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 24px;
+    font-size: 26px;
     flex-shrink: 0;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    transition: transform 0.3s ease;
+    box-shadow: 
+        0 6px 18px rgba(0, 0, 0, 0.2),
+        inset 0 1px 2px rgba(255, 255, 255, 0.3);
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .message:hover .message-avatar {
-    transform: scale(1.1) rotate(5deg);
+    transform: scale(1.15) rotate(8deg);
 }
 
 .message.assistant .message-avatar {
     background: linear-gradient(135deg, #10b981 0%, #059669 100%);
     box-shadow: 
-        0 4px 12px rgba(16, 185, 129, 0.4),
-        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        0 6px 18px rgba(16, 185, 129, 0.5),
+        inset 0 2px 4px rgba(255, 255, 255, 0.3);
 }
 
 .message.assistant .message-avatar::before {
     content: '🌍';
-    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.3));
 }
 
 .message.user .message-avatar {
     background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
     box-shadow: 
-        0 4px 12px rgba(59, 130, 246, 0.4),
-        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        0 6px 18px rgba(59, 130, 246, 0.5),
+        inset 0 2px 4px rgba(255, 255, 255, 0.3);
 }
 
 .message.user .message-avatar::before {
     content: '👤';
-    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.3));
 }
 
-/* Conteúdo da Mensagem */
+/* Conteúdo Premium */
 .message-content {
-    padding: 20px 26px;
-    max-width: 68%;
-    line-height: 1.8;
-    font-size: 15.5px;
+    padding: 22px 28px;
+    max-width: 70%;
+    line-height: 1.85;
+    font-size: 16px;
     word-wrap: break-word;
-    font-weight: 500;
-    transition: all 0.3s ease;
+    font-weight: 600;
+    transition: all 0.4s ease;
 }
 
 .message:hover .message-content {
-    transform: translateY(-2px);
+    transform: translateY(-4px);
 }
 
 .message-content p {
-    margin: 0 0 16px 0;
+    margin: 0 0 18px 0;
 }
 
 .message-content p:last-child {
     margin-bottom: 0;
 }
 
-.message-content strong {
-    font-weight: 800;
-    color: inherit;
-}
-
-.message-content em {
-    font-style: italic;
-    opacity: 0.95;
-}
-
-.message-content br {
-    display: block;
-    content: "";
-    margin: 8px 0;
-}
-
 /* Typing Indicator */
 .typing-indicator {
     display: flex;
-    gap: 18px;
-    animation: fadeIn 0.4s ease;
-}
-
-@keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
+    gap: 20px;
+    animation: fadeIn 0.5s ease;
 }
 
 .typing-indicator .message-content {
     background: white;
-    border: 1px solid rgba(16, 185, 129, 0.1);
-    padding: 24px 32px;
+    border: 2px solid rgba(16, 185, 129, 0.12);
+    padding: 26px 36px;
     display: flex;
-    gap: 10px;
+    gap: 12px;
     align-items: center;
 }
 
-body.dark-mode .typing-indicator .message-content {
-    background: rgba(40, 40, 60, 0.8);
-    border-color: rgba(16, 185, 129, 0.2);
-}
-
 .typing-dot {
-    width: 11px;
-    height: 11px;
+    width: 13px;
+    height: 13px;
     border-radius: 50%;
     background: linear-gradient(135deg, #10b981 0%, #059669 100%);
     animation: typingBounce 1.4s infinite ease-in-out;
-    box-shadow: 0 2px 6px rgba(16, 185, 129, 0.4);
+    box-shadow: 0 3px 8px rgba(16, 185, 129, 0.5);
 }
 
 .typing-dot:nth-child(1) { animation-delay: 0s; }
@@ -13968,43 +14078,43 @@ body.dark-mode .typing-indicator .message-content {
 @keyframes typingBounce {
     0%, 60%, 100% {
         transform: translateY(0) scale(1);
-        opacity: 0.6;
+        opacity: 0.7;
     }
     30% {
-        transform: translateY(-16px) scale(1.4);
+        transform: translateY(-20px) scale(1.5);
         opacity: 1;
     }
 }
 
-/* ========== INPUT AREA ========== */
+/* ========== INPUT AREA PREMIUM ========== */
 .chat-input-area {
-    padding: 32px 40px;
+    padding: 36px 45px;
     background: white;
-    border-top: 1px solid rgba(16, 185, 129, 0.1);
+    border-top: 2px solid rgba(16, 185, 129, 0.1);
     flex-shrink: 0;
-    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.03);
+    box-shadow: 0 -6px 30px rgba(0, 0, 0, 0.05);
 }
 
 body.dark-mode .chat-input-area {
-    background: rgba(30, 30, 46, 0.98);
+    background: rgba(30, 35, 40, 0.98);
     border-top-color: rgba(16, 185, 129, 0.2);
 }
 
 .input-container {
-    max-width: 1100px;
+    max-width: 1150px;
     margin: 0 auto;
     display: flex;
-    gap: 14px;
+    gap: 16px;
     align-items: flex-end;
     background: var(--gray-50);
-    border: 2px solid var(--gray-200);
-    border-radius: 20px;
-    padding: 12px 12px 12px 24px;
-    transition: all 0.3s ease;
+    border: 3px solid var(--gray-200);
+    border-radius: 26px;
+    padding: 14px 14px 14px 26px;
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 body.dark-mode .input-container {
-    background: rgba(40, 40, 60, 0.5);
+    background: rgba(40, 45, 50, 0.6);
     border-color: rgba(16, 185, 129, 0.2);
 }
 
@@ -14012,45 +14122,45 @@ body.dark-mode .input-container {
     border-color: #10b981;
     background: white;
     box-shadow: 
-        0 0 0 5px rgba(16, 185, 129, 0.12),
-        0 10px 30px rgba(16, 185, 129, 0.15);
-    transform: translateY(-2px);
+        0 0 0 6px rgba(16, 185, 129, 0.15),
+        0 12px 36px rgba(16, 185, 129, 0.2);
+    transform: translateY(-4px);
 }
 
 body.dark-mode .input-container:focus-within {
-    background: rgba(40, 40, 60, 0.8);
+    background: rgba(40, 45, 50, 0.9);
 }
 
 #messageInput {
     flex: 1;
     border: none;
     outline: none;
-    font-size: 15.5px;
+    font-size: 16px;
     font-family: 'Inter', sans-serif;
     resize: none;
-    max-height: 150px;
-    min-height: 26px;
+    max-height: 160px;
+    min-height: 28px;
     background: transparent;
     color: var(--gray-800);
-    padding: 10px 0;
-    line-height: 1.6;
-    font-weight: 500;
+    padding: 11px 0;
+    line-height: 1.7;
+    font-weight: 600;
 }
 
 body.dark-mode #messageInput {
-    color: var(--gray-200);
+    color: var(--gray-100);
 }
 
 #messageInput::placeholder {
     color: var(--gray-400);
-    font-weight: 500;
+    font-weight: 600;
 }
 
-/* Botão de Envio Premium */
+/* Botão Premium com Animação */
 .send-btn {
-    width: 54px;
-    height: 54px;
-    border-radius: 16px;
+    width: 60px;
+    height: 60px;
+    border-radius: 20px;
     border: none;
     background: linear-gradient(135deg, #10b981 0%, #059669 100%);
     color: white;
@@ -14058,11 +14168,11 @@ body.dark-mode #messageInput {
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
     flex-shrink: 0;
     box-shadow: 
-        0 4px 16px rgba(16, 185, 129, 0.35),
-        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        0 6px 20px rgba(16, 185, 129, 0.4),
+        inset 0 2px 4px rgba(255, 255, 255, 0.3);
     position: relative;
     overflow: hidden;
 }
@@ -14070,13 +14180,10 @@ body.dark-mode #messageInput {
 .send-btn::before {
     content: '';
     position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.3) 0%, transparent 100%);
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.4) 0%, transparent 100%);
     opacity: 0;
-    transition: opacity 0.3s ease;
+    transition: opacity 0.4s ease;
 }
 
 .send-btn:hover:not(:disabled)::before {
@@ -14084,14 +14191,14 @@ body.dark-mode #messageInput {
 }
 
 .send-btn:hover:not(:disabled) {
-    transform: translateY(-5px) scale(1.1) rotate(5deg);
+    transform: translateY(-8px) scale(1.15) rotate(8deg);
     box-shadow: 
-        0 10px 30px rgba(16, 185, 129, 0.5),
-        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        0 15px 40px rgba(16, 185, 129, 0.6),
+        inset 0 2px 4px rgba(255, 255, 255, 0.4);
 }
 
 .send-btn:active:not(:disabled) {
-    transform: translateY(-2px) scale(0.95) rotate(0deg);
+    transform: translateY(-4px) scale(0.95);
 }
 
 .send-btn:disabled {
@@ -14108,130 +14215,133 @@ body.dark-mode #messageInput {
 
 .send-icon::before {
     content: '➤';
-    font-size: 26px;
-    font-weight: 700;
+    font-size: 28px;
+    font-weight: 900;
     display: block;
     transform: rotate(45deg);
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
 }
 
-/* Footer Info */
+/* Footer */
 .input-footer {
-    max-width: 1100px;
-    margin: 16px auto 0;
+    max-width: 1150px;
+    margin: 18px auto 0;
     text-align: center;
-    font-size: 12px;
+    font-size: 13px;
     color: var(--gray-500);
-    font-weight: 500;
+    font-weight: 700;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 8px;
 }
 
 .input-footer::before {
     content: '✨';
-    font-size: 14px;
+    font-size: 16px;
+    animation: sparkle 2s ease infinite;
+}
+
+@keyframes sparkle {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    50% { transform: scale(1.2) rotate(180deg); }
 }
 
 /* ========== RESPONSIVIDADE ========== */
 @media (max-width: 1024px) {
-    .topics-grid {
-        gap: 16px;
-    }
-    
     .terra-chat-wrapper {
-        height: calc(100vh - 220px);
-    }
-
-    .messages-container {
-        max-width: 100%;
+        height: calc(100vh - 230px);
+        margin: 0 15px;
+        border-radius: 28px 28px 0 0;
     }
 }
 
 @media (max-width: 768px) {
     .terra-chat-wrapper {
-        height: calc(100vh - 200px);
+        height: calc(100vh - 210px);
+        margin: 0 10px;
+        border-radius: 24px 24px 0 0;
     }
 
     .terra-ia-header {
-        padding: 20px 24px;
+        padding: 22px 28px;
     }
 
     .chat-messages {
-        padding: 28px 20px;
+        padding: 32px 24px;
     }
 
     .welcome-screen {
-        padding: 40px 24px 30px;
+        padding: 45px 24px 32px;
     }
 
     .terra-avatar-big {
-        width: 120px;
-        height: 120px;
-        margin-bottom: 36px;
+        width: 140px;
+        height: 140px;
+        margin-bottom: 42px;
     }
 
     .terra-avatar-big .terra-globe {
-        width: 120px;
-        height: 120px;
+        width: 140px;
+        height: 140px;
     }
 
     .terra-avatar-big .terra-globe .globe-emoji {
-        font-size: 75px;
+        font-size: 85px;
     }
 
     .welcome-content h2 {
-        font-size: 36px;
-        margin-bottom: 18px;
+        font-size: 40px;
+        margin-bottom: 22px;
     }
 
     .welcome-content > p {
-        font-size: 16px;
-        margin-bottom: 40px;
+        font-size: 17px;
+        margin-bottom: 48px;
     }
 
     .topics-grid {
         grid-template-columns: 1fr;
-        gap: 14px;
+        gap: 18px;
     }
 
     .topic-btn {
-        padding: 24px 20px;
+        padding: 28px 24px;
     }
 
     .topic-icon {
-        width: 52px;
-        height: 52px;
-        margin-bottom: 16px;
+        width: 58px;
+        height: 58px;
+        margin-bottom: 18px;
     }
 
     .topic-icon svg {
-        width: 26px;
-        height: 26px;
+        width: 30px;
+        height: 30px;
     }
 
     .messages-container {
-        gap: 28px;
+        gap: 32px;
     }
 
     .message-content {
-        max-width: 78%;
-        font-size: 14.5px;
-        padding: 16px 20px;
+        max-width: 80%;
+        font-size: 15px;
+        padding: 18px 22px;
     }
 
     .message-avatar {
-        width: 40px;
-        height: 40px;
-        font-size: 20px;
+        width: 44px;
+        height: 44px;
+        font-size: 22px;
     }
 
     .chat-input-area {
-        padding: 24px 20px;
+        padding: 28px 24px;
     }
 
     .input-container {
-        padding: 10px 10px 10px 18px;
+        padding: 12px 12px 12px 20px;
     }
 
     #messageInput {
@@ -14239,32 +14349,32 @@ body.dark-mode #messageInput {
     }
 
     .send-btn {
-        width: 50px;
-        height: 50px;
+        width: 56px;
+        height: 56px;
     }
 }
 
 @media (max-width: 480px) {
     .welcome-content h2 {
-        font-size: 30px;
+        font-size: 34px;
     }
 
     .terra-avatar-big {
-        width: 100px;
-        height: 100px;
+        width: 120px;
+        height: 120px;
     }
 
     .terra-avatar-big .terra-globe {
-        width: 100px;
-        height: 100px;
+        width: 120px;
+        height: 120px;
     }
 
     .terra-avatar-big .terra-globe .globe-emoji {
-        font-size: 60px;
+        font-size: 72px;
     }
 
     .message-content {
-        max-width: 82%;
+        max-width: 84%;
     }
 }
 
