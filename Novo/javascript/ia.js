@@ -895,5 +895,158 @@ Qual é sua dúvida ou projeto?`;
     }
 }
 
+// ========== TERRA IA - FUNCIONALIDADE ==========
+document.addEventListener('DOMContentLoaded', () => {
+    const messageInput = document.getElementById('messageInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const welcomeScreen = document.getElementById('welcomeScreen');
+    const messagesContainer = document.getElementById('messagesContainer');
+    const chatMessages = document.getElementById('chatMessages');
+    const topicButtons = document.querySelectorAll('.topic-btn');
+
+    // Auto-resize textarea
+    if (messageInput) {
+        messageInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 160) + 'px';
+            
+            // Habilitar/desabilitar botão
+            sendBtn.disabled = !this.value.trim();
+        });
+
+        // Enviar com Enter (Shift+Enter para quebra de linha)
+        messageInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                if (messageInput.value.trim()) {
+                    sendMessage(messageInput.value.trim());
+                }
+            }
+        });
+    }
+
+    // Click no botão de enviar
+    if (sendBtn) {
+        sendBtn.addEventListener('click', () => {
+            if (messageInput.value.trim()) {
+                sendMessage(messageInput.value.trim());
+            }
+        });
+    }
+
+    // Click nos tópicos sugeridos
+    topicButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const topic = btn.dataset.topic;
+            if (topic) {
+                sendMessage(topic);
+            }
+        });
+    });
+
+    // Função para enviar mensagem
+    function sendMessage(message) {
+        // Esconder welcome screen
+        if (welcomeScreen) {
+            welcomeScreen.style.display = 'none';
+        }
+        
+        // Mostrar container de mensagens
+        if (messagesContainer) {
+            messagesContainer.style.display = 'flex';
+        }
+
+        // Adicionar mensagem do usuário
+        addMessage(message, 'user');
+
+        // Limpar input
+        messageInput.value = '';
+        messageInput.style.height = 'auto';
+        sendBtn.disabled = true;
+
+        // Mostrar typing indicator
+        showTypingIndicator();
+
+        // Simular resposta da IA (aqui você conectaria com sua API real)
+        setTimeout(() => {
+            hideTypingIndicator();
+            addMessage(getAIResponse(message), 'assistant');
+        }, 1500);
+    }
+
+    // Adicionar mensagem ao chat
+    function addMessage(text, sender) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message ${sender}`;
+        
+        messageDiv.innerHTML = `
+            <div class="message-avatar"></div>
+            <div class="message-content">
+                <p>${text}</p>
+            </div>
+        `;
+
+        messagesContainer.appendChild(messageDiv);
+        
+        // Scroll suave para o final
+        chatMessages.scrollTo({
+            top: chatMessages.scrollHeight,
+            behavior: 'smooth'
+        });
+    }
+
+    // Mostrar indicador de digitação
+    function showTypingIndicator() {
+        const typingDiv = document.createElement('div');
+        typingDiv.className = 'typing-indicator';
+        typingDiv.id = 'typingIndicator';
+        
+        typingDiv.innerHTML = `
+            <div class="message-avatar"></div>
+            <div class="message-content">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            </div>
+        `;
+
+        messagesContainer.appendChild(typingDiv);
+        
+        chatMessages.scrollTo({
+            top: chatMessages.scrollHeight,
+            behavior: 'smooth'
+        });
+    }
+
+    // Esconder indicador de digitação
+    function hideTypingIndicator() {
+        const indicator = document.getElementById('typingIndicator');
+        if (indicator) {
+            indicator.remove();
+        }
+    }
+
+    // Respostas simuladas da IA (substitua por chamadas reais à API)
+    function getAIResponse(userMessage) {
+        const responses = {
+            'vazão': 'Para calcular a vazão ideal do seu sistema de irrigação, você precisa considerar: <strong>1) Área a ser irrigada</strong>, <strong>2) Tipo de cultura</strong>, <strong>3) Clima da região</strong>. A fórmula básica é: Vazão (L/h) = Área (m²) × Taxa de aplicação (mm/h) × 1000.',
+            'horário': 'O melhor horário para irrigar é durante o <strong>amanhecer (5h-7h)</strong> ou <strong>fim da tarde (17h-19h)</strong>. Evite irrigar durante o meio-dia, pois isso aumenta a evaporação em até 40%. No AquaFlux, você pode programar horários automáticos!',
+            'economizar': 'Para economizar água: <strong>1) Use sensores de umidade do solo</strong>, <strong>2) Irrigue nos horários corretos</strong>, <strong>3) Ajuste a vazão conforme a necessidade</strong>, <strong>4) Monitore vazamentos</strong>. Com irrigação inteligente, você pode reduzir o consumo em até 30%!',
+            'sensores': 'Os sensores essenciais para um sistema IoT de irrigação são: <strong>1) Sensor de umidade do solo</strong> (monitoramento em tempo real), <strong>2) Sensor de chuva</strong> (evita irrigação desnecessária), <strong>3) Sensor de vazão</strong> (controla consumo de água). O AquaFlux integra todos esses dados!'
+        };
+
+        // Buscar resposta baseada em palavras-chave
+        for (const [key, response] of Object.entries(responses)) {
+            if (userMessage.toLowerCase().includes(key)) {
+                return response;
+            }
+        }
+
+        // Resposta padrão
+        return `Entendo sua pergunta sobre "${userMessage}". Como assistente especializado em irrigação do AquaFlux, posso ajudar com: <strong>cálculo de vazão, horários de irrigação, economia de água, sensores IoT, configuração de bombas e muito mais</strong>. Como posso ser mais específico?`;
+    }
+});
+
+
 console.log('🌱 Terra IA carregando...');
 new TerraAIAssistant();
