@@ -5,7 +5,7 @@
     box-sizing: border-box;
 }
 
-html, body {
+.html, body {
     height: 100%;
     width: 100%;
     overflow: hidden;
@@ -24,7 +24,7 @@ html, body {
     align-items: center;
 }
 
-email-verify-backdrop {
+.email-verify-backdrop {
     position: absolute;
     top: 0;
     left: 0;
@@ -34,7 +34,7 @@ email-verify-backdrop {
     z-index: 1;
 }
 
-email-verify-modal {
+.email-verify-modal {
     position: relative;
     background: white;
     border-radius: 20px;
