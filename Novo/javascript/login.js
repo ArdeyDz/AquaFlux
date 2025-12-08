@@ -154,7 +154,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
   // VERIFICAR SE JÁ ESTÁ LOGADO - usar chave 'aquaflux_user_data'
-  const currentUser = localStorage.getItem('aquaflux_user_data');
+  const currentUser = localStorage.getItem('aquaflux-userdata');
   if (currentUser) {
     try {
       const userData = JSON.parse(currentUser);
@@ -165,7 +165,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     } catch (error) {
       // Se houver erro ao parsear, limpar dados corrompidos
-      localStorage.removeItem('aquaflux_user_data');
+      localStorage.removeItem('aquaflux-userdata');
     }
   }
 
