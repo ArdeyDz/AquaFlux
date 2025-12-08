@@ -1,6 +1,3 @@
-<<<<<<< HEAD
-// ia.js - VERSÃO CORRIGIDA - linha 24-33
-=======
 // ========================================
 // 🔔 SISTEMA DE NOTIFICAÇÕES TOAST - AQUAFLUX
 // ========================================
