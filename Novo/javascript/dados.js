@@ -1,14 +1,15 @@
 // ============================================================
-// DADOS.JS - SISTEMA COMPLETO DE ANÁLISE AQUAFLUX v3.2
+// DADOS.JS - SISTEMA COMPLETO DE ANÁLISE AQUAFLUX v3.3 FINAL
 // Data: 08/12/2025
 // Desenvolvido para análise 100% funcional de irrigação
 // Gráficos dinâmicos com alternância de períodos
+// SEM ERROS DE DUPLICAÇÃO DE CANVAS
 // ============================================================
 
 (function() {
   'use strict';
 
-  console.log("🚀 [DADOS.JS] Iniciando carregamento completo v3.2...");
+  console.log("🚀 [DADOS.JS] Iniciando carregamento completo v3.3...");
 
   // ============================================================
   // CONFIGURAÇÃO FIREBASE
@@ -716,7 +717,7 @@
   }
 
   // ============================================================
-  // GRÁFICOS (Chart.js) - VERSÃO COMPLETA E CORRIGIDA
+  // GRÁFICOS (Chart.js) - VERSÃO CORRIGIDA SEM DUPLICAÇÃO
   // ============================================================
   
   function initializeCharts() {
@@ -738,10 +739,31 @@
     }
 
     // ============================================================
+    // DESTRUIR GRÁFICOS EXISTENTES ANTES DE RECRIAR
+    // ============================================================
+    
+    if (charts.activations) {
+      charts.activations.destroy();
+      charts.activations = null;
+    }
+    if (charts.time) {
+      charts.time.destroy();
+      charts.time = null;
+    }
+    if (charts.hourly) {
+      charts.hourly.destroy();
+      charts.hourly = null;
+    }
+    if (charts.efficiency) {
+      charts.efficiency.destroy();
+      charts.efficiency = null;
+    }
+
+    // ============================================================
     // 1. GRÁFICO DE ATIVAÇÕES POR PERÍODO (7D/30D/90D)
     // ============================================================
     
-    if (activationsCanvas && !charts.activations) {
+    if (activationsCanvas) {
       const stats7d = calculateStatisticsByPeriod(7);
       
       charts.activations = new Chart(activationsCanvas, {
@@ -773,7 +795,14 @@
           scales: {
             y: {
               beginAtZero: true,
-              ticks: { stepSize: 1 }
+              ticks: { 
+                stepSize: 1,
+                callback: function(value) {
+                  if (Number.isInteger(value)) {
+                    return value;
+                  }
+                }
+              }
             },
             x: {
               ticks: {
@@ -791,7 +820,7 @@
     // 2. GRÁFICO DE TEMPO (MANUAL vs AUTOMÁTICO) - POR DIA DA SEMANA
     // ============================================================
     
-    if (timeCanvas && !charts.time) {
+    if (timeCanvas) {
       const timeByDayManual = Array(7).fill(0);
       const timeByDayAuto = Array(7).fill(0);
       
@@ -850,7 +879,14 @@
             }
           },
           scales: {
-            y: { beginAtZero: true }
+            y: { 
+              beginAtZero: true,
+              ticks: {
+                callback: function(value) {
+                  return value.toFixed(0) + ' min';
+                }
+              }
+            }
           }
         }
       });
@@ -861,7 +897,7 @@
     // 3. GRÁFICO DE DISTRIBUIÇÃO HORÁRIA (TODAS as ativações)
     // ============================================================
     
-    if (hourlyCanvas && !charts.hourly) {
+    if (hourlyCanvas) {
       const activationsByHour = Array(24).fill(0);
       
       allHistory.forEach((record) => {
@@ -901,7 +937,14 @@
           scales: {
             y: {
               beginAtZero: true,
-              ticks: { stepSize: 1 }
+              ticks: { 
+                stepSize: 1,
+                callback: function(value) {
+                  if (Number.isInteger(value)) {
+                    return value;
+                  }
+                }
+              }
             }
           }
         }
@@ -913,7 +956,7 @@
     // 4. GRÁFICO DE EFICIÊNCIA
     // ============================================================
     
-    if (efficiencyCanvas && !charts.efficiency) {
+    if (efficiencyCanvas) {
       charts.efficiency = new Chart(efficiencyCanvas, {
         type: "doughnut",
         data: {
@@ -940,11 +983,17 @@
   }
 
   // ============================================================
-  // ATUALIZAR GRÁFICOS (VERSÃO FINAL)
+  // ATUALIZAR GRÁFICOS (VERSÃO FINAL E SEGURA)
   // ============================================================
   
   function updateChartsFixed(stats) {
     Logger.info("Atualizando todos os gráficos...");
+
+    // Só atualizar se os gráficos já existirem
+    if (!chartsInitialized) {
+      Logger.warning("Gráficos ainda não foram inicializados.");
+      return;
+    }
 
     // 1. Gráfico de Ativações (respeita período selecionado)
     updateActivationsChartByPeriod(selectedPeriod);
@@ -1114,11 +1163,6 @@
     updateStatCards(stats);
     updateWaterConsumption(stats);
     updateHistoryTable();
-
-    if (chartsInitialized) {
-      updateChartsFixed(stats);
-    }
-
     setupHistoryToggle();
 
     Logger.success("Dados processados e exibidos com sucesso.");
@@ -1249,13 +1293,13 @@
   }
 
   // ============================================================
-  // INICIALIZAÇÃO DA SEÇÃO DE DADOS
+  // INICIALIZAÇÃO DA SEÇÃO DE DADOS (CORRIGIDA)
   // ============================================================
   
   async function initializeDataSection(forceReload = false) {
     try {
       Logger.info("============================================");
-      Logger.info("INICIALIZANDO SEÇÃO DE DADOS - VERSÃO 3.2");
+      Logger.info("INICIALIZANDO SEÇÃO DE DADOS - VERSÃO 3.3");
       Logger.info("============================================");
 
       if (!currentUser) {
@@ -1270,17 +1314,23 @@
         await loadUserData();
         await loadUserDevices();
         await loadHistoryData();
-        processAndDisplayData();
       }
 
-      setTimeout(() => {
-        initializeCharts();
-        if (statsCache && chartsInitialized) {
+      // Processar dados ANTES de inicializar gráficos
+      processAndDisplayData();
+
+      // Inicializar gráficos SOMENTE UMA VEZ
+      if (!chartsInitialized) {
+        setTimeout(() => {
+          initializeCharts();
+          setupEventListeners();
+        }, 300);
+      } else {
+        // Se já foram inicializados, só atualizar
+        if (statsCache) {
           updateChartsFixed(statsCache);
         }
-      }, 300);
-
-      setupEventListeners();
+      }
 
       Logger.success("============================================");
       Logger.success("SEÇÃO DE DADOS INICIALIZADA COM SUCESSO!");
@@ -1297,14 +1347,14 @@
 
   // Auto-inicializar se a aba Dados já estiver visível
   document.addEventListener("DOMContentLoaded", () => {
-    Logger.info("DOM carregado. dados.js v3.2 pronto.");
+    Logger.info("DOM carregado. dados.js v3.3 pronto.");
     
     const dadosSection = document.getElementById("dados");
     if (dadosSection && !dadosSection.classList.contains("active")) {
       Logger.info("Aguardando ativação da aba Dados...");
     }
 
-    Logger.success("📊 dados.js v3.2 CARREGADO E PRONTO! 🚀");
+    Logger.success("📊 dados.js v3.3 CARREGADO E PRONTO! 🚀");
   });
 
 })();
