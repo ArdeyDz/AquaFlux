@@ -13149,3 +13149,115 @@ body.dark-mode .device-card button:last-of-type {
     z-index: 1000;
     display: none;
 }
+/* HISTÓRICO - CORREÇÃO DE VISIBILIDADE */
+.history-content {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: max-height 0.4s ease, opacity 0.3s ease;
+}
+
+.history-content.expanded {
+  max-height: 2000px !important;
+  opacity: 1 !important;
+}
+
+.history-toggle-btn {
+  transition: transform 0.3s ease;
+}
+
+.history-toggle-btn.rotated {
+  transform: rotate(180deg);
+}
+
+/* TABELA DE HISTÓRICO */
+.history-table-container {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 20px;
+}
+
+.history-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.history-table thead {
+  background: #f3f4f6;
+}
+
+.history-table th {
+  padding: 12px 16px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 14px;
+  color: #374151;
+}
+
+.history-table td {
+  padding: 12px 16px;
+  border-top: 1px solid #e5e7eb;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.history-table tbody tr:hover {
+  background: #f9fafb;
+}
+
+/* BADGES */
+.device-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  background: #eff6ff;
+  color: #1e40af;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.action-badge-auto {
+  display: inline-block;
+  padding: 4px 12px;
+  background: #dbeafe;
+  color: #1e40af;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.action-badge-manual {
+  display: inline-block;
+  padding: 4px 12px;
+  background: #d1fae5;
+  color: #065f46;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.origin-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  background: #f3f4f6;
+  color: #6b7280;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.status-badge.status-success {
+  background: #d1fae5;
+  color: #065f46;
+}
