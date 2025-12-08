@@ -1,13 +1,12 @@
 /**
  * RELATORIOS.JS - Sistema Completo de Geração de Relatórios
- * AquaFlux v2.0 - VERSÃO SEM ERROS
+ * AquaFlux v2.0 - SEM DUPLICAR FIREBASE
  */
 
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js';
+import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js';
 import { getDatabase, ref, get, set, push } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js';
-import { initializeAppCheck, ReCaptchaV3Provider } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check.js';
 
-// ========== CONFIGURAÇÃO FIREBASE ==========
+// ========== CONFIGURAÇÃO FIREBASE (REUTILIZAR SE JÁ EXISTIR) ==========
 const firebaseConfig = {
     apiKey: "AIzaSyBycnpeGWw-ecRDXLxdOrNAMhfQzLWwp4",
     authDomain: "aqua-flux.firebaseapp.com",
@@ -18,11 +17,16 @@ const firebaseConfig = {
     appId: "1:188013221293:web:c98dc4ef68966f95677d24"
 };
 
-const app = initializeApp(firebaseConfig);
-const appCheck = initializeAppCheck(app, {
-    provider: new ReCaptchaV3Provider('6LdmsvsrAAAAAKsOGim9zoPQxWCs6GxdEupSHelo'),
-    isTokenAutoRefreshEnabled: true
-});
+// Verificar se Firebase já foi inicializado
+let app;
+if (getApps().length === 0) {
+    app = initializeApp(firebaseConfig);
+    console.log('🔥 Firebase inicializado (novo)');
+} else {
+    app = getApp();
+    console.log('🔥 Firebase reutilizado (já existente)');
+}
+
 const database = getDatabase(app);
 
 // ========== VARIÁVEIS GLOBAIS ==========
@@ -43,7 +47,6 @@ const WATER_TARIFFS = {
 // ========== INICIALIZAÇÃO ==========
 console.log('📊 Relatórios.js iniciando...');
 
-// Aguardar DOM carregar
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
 } else {
